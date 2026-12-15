@@ -1,8 +1,8 @@
 {
   "name": "edgefx",
   "displayName": "EDGEfx",
-  "description": "An effects editor for Cyberpunk 2077: change the game's sparks, smoke and fire in plain terms, and see it in the running game. In early development.",
-  "version": "0.0.1",
+  "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, and play it in the running game. Changing them comes next.",
+  "version": "0.0.2",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -38,6 +38,9 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [],
+  "extensionDependencies": [
+    "edgemodders.redcode-cyberpunk"
+  ],
   "contributes": {
     "viewsContainers": {
       "activitybar": [
@@ -56,13 +59,53 @@
         }
       ]
     },
-    "viewsWelcome": [
-      {
-        "view": "edgefx.effects",
-        "contents": "EDGEfx is in early development: there is nothing to open yet.\nThe game's effects come here first: find one, and read what it plays in plain words.\n[Read the Plan](command:edgefx.openDocs)"
-      }
-    ],
     "commands": [
+      {
+        "command": "edgefx.openEffect",
+        "title": "Open an Effect",
+        "category": "EDGEfx",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "edgefx.find",
+        "title": "Find an Effect",
+        "category": "EDGEfx",
+        "icon": "$(search)"
+      },
+      {
+        "command": "edgefx.showAll",
+        "title": "Show All Effects",
+        "category": "EDGEfx",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgefx.play",
+        "title": "Play in the Game",
+        "category": "EDGEfx",
+        "icon": "$(play)"
+      },
+      {
+        "command": "edgefx.stop",
+        "title": "Stop What Plays in the Game",
+        "category": "EDGEfx",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "edgefx.copyPath",
+        "title": "Copy the Path",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.openInREDcode",
+        "title": "Open in REDcode",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.refresh",
+        "title": "Read the Game's Effects Again",
+        "category": "EDGEfx",
+        "icon": "$(refresh)"
+      },
       {
         "command": "edgefx.openDocs",
         "title": "Open the Docs",
@@ -73,9 +116,56 @@
     "menus": {
       "view/title": [
         {
+          "command": "edgefx.find",
+          "when": "view == edgefx.effects",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.showAll",
+          "when": "view == edgefx.effects && edgefx.finding",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.effects",
+          "group": "navigation@3"
+        },
+        {
+          "command": "edgefx.refresh",
+          "when": "view == edgefx.effects",
+          "group": "1_list"
+        },
+        {
           "command": "edgefx.openDocs",
           "when": "view == edgefx.effects",
-          "group": "navigation"
+          "group": "2_docs"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "edgefx.play",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "inline"
+        },
+        {
+          "command": "edgefx.play",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "1_play@1"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "1_play@2"
+        },
+        {
+          "command": "edgefx.copyPath",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "2_file@1"
+        },
+        {
+          "command": "edgefx.openInREDcode",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "2_file@2"
         }
       ]
     }

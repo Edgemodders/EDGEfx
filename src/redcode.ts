@@ -1,0 +1,42 @@
+// REDcode, which EDGEfx builds on (extensionDependencies): its running REDbridge reads the game's files.
+// Found at runtime and never imported: the interfaces below copy the parts of REDcodeApi version 1 that
+// EDGEfx uses (https://edgemodders.github.io/REDcode/api.html).
+import * as vscode from 'vscode';
+
+export const REDCODE = 'edgemodders.redcode-cyberpunk';
+
+export interface Bridge {
+  readonly running?: boolean;
+  search(query: string, limit?: number): Promise<{ items: { name?: string | null }[] }>;
+  toJson(path: string, outFile?: string): Promise<{ json: string | null }>;
+  toPng(path: string, outFile: string): Promise<unknown>;
+}
+
+interface REDcodeApi {
+  readonly apiVersion: 1;
+  bridge(): Bridge | undefined;
+  gamePath(): string | undefined;
+  /** Opens a file in REDcode's CR2W editor, read-only for a game path. */
+  openFile?(target: string): Promise<void>;
+}
+
+/** REDcode's API, activating REDcode if needed. Throws in words for the modder. */
+export async function redcode(): Promise<REDcodeApi> {
+  const ext = vscode.extensions.getExtension<Partial<REDcodeApi> | undefined>(REDCODE);
+  if (!ext) throw new Error('EDGEfx needs REDcode for Cyberpunk 2077. Install it from the Extensions view.');
+  const api = ext.isActive ? ext.exports : await ext.activate();
+  if (!api || api.apiVersion !== 1 || typeof api.bridge !== 'function') throw new Error('EDGEfx needs a newer REDcode. Update it in the Extensions view.');
+  return api as REDcodeApi;
+}
+
+/** REDcode's running REDbridge and the game folder it reads. REDcode may still be starting it, so this waits a little. */
+export async function game(): Promise<{ bridge: Bridge; dir: string }> {
+  const api = await redcode();
+  for (let i = 0; i < 40; i++) {
+    const bridge = api.bridge();
+    const dir = api.gamePath();
+    if (bridge && bridge.running !== false && dir) return { bridge, dir };
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(api.gamePath() ? "REDcode's REDbridge is not running. Open REDcode's side bar, or run REDcode: Restart REDbridge." : "REDcode does not know where Cyberpunk 2077 is. Open REDcode's side bar and pick the game folder.");
+}

@@ -1,14 +1,23 @@
 # EDGEfx
 
-An effects editor for Cyberpunk 2077, in VS Code: change the game's sparks, smoke and fire in plain terms, and see it in the running game. **In early development: there is nothing to open yet.**
+An effects editor for Cyberpunk 2077, in VS Code. **In early development:** it finds and reads the game's effects and plays them in the game; changing them comes next.
+
+What it does now:
+
+- **Find.** The game's effects in the side bar, by kind: sparks, fire, smoke and steam, explosions and the rest. Find one by its words, such as "looping steam with sound".
+- **Read.** A page for each effect says what it plays in plain words, with its timeline, every emitter and the picture sheets its particles are drawn from.
+- **Play in the Game.** The effect plays in front of V in the running game, and stops when you press Stop.
 
 What it is heading for:
 
-- **Find.** The game's effects, by name or by words, with what each one plays.
 - **Clone and Modify.** A copy of your own, so the game's files are not replaced.
 - **Change.** Colour, size, how many, how long and how fast, in plain terms.
 - **Pictures.** Another picture sheet for the particles, picked or made from words.
-- **Try in Game.** The effect played in front of V, in the running game, through REDnode.
+
+What it needs:
+
+- REDcode for Cyberpunk 2077, which VS Code installs with it, and the game.
+- For Play in the Game: REDnode with Codeware, and EDGEfx's small app for it ([how to set it up](https://edgemodders.github.io/EDGEfx/play.html)).
 
 Docs and the plan: https://edgemodders.github.io/EDGEfx/ · Source and issues: https://github.com/Edgemodders/EDGEfx
 

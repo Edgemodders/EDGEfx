@@ -1,0 +1,9 @@
+{
+  "name": "redcode-cyberpunk",
+  "displayName": "REDcode (stand-in for EDGEfx's smoke test)",
+  "version": "99.0.0",
+  "publisher": "edgemodders",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.js",
+  "activationEvents": []
+}

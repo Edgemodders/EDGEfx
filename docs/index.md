@@ -5,6 +5,7 @@ EDGEfx is an effects editor for Cyberpunk 2077 in VS Code: find one of the game'
 | Document | What it covers |
 |---|---|
 | [Design](design.html) | What an effect is in the game, what EDGEfx is to do, the phases, and what was settled |
+| [Play in the game](play.html) | Setting up EDGEfx's app for REDnode, and what Play does |
 | [The packed format](packed-format.html) | How the game keeps the settings it plays particles from, worked out from its files |
 | [Tests](testing.html) | Every test, with its steps and results |
 | [Dev setup](dev-setup.html) | Building, packaging and releasing EDGEfx |
@@ -17,7 +18,7 @@ As of 2026-12-15.
 | Phase | Status |
 |---|---|
 | X0 Probes and skeleton | Effects written by EDGEfx play in the game as its own do, and a change shows without a restart. The extension's skeleton installs and opens |
-| X1 Read | Planned: find a game effect, and read its timeline and emitters in plain words |
+| X1 Read | Built in 0.0.2, hand test not run: the game's effects by kind, found by words, read in plain words, and played in the game |
 | X2 Change | Planned: Clone and Modify, the plain-terms changes, Try in Game, Add to Project |
 | X3 Pictures | Planned: another picture sheet, or one made from words |
 | X4 New | Planned: an effect from nothing; emitters added and removed |

@@ -8,14 +8,39 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 
 | Test | Where | Result |
 |---|---|---|
+| [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Built 2026-12-15 (0.0.2). By script: pass. By hand: not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
-| The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script (`npm run package`, `npm run smoke`) | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
+| The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
 | [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15; the settings beside it, 97% to 100% each. Run `tools/probes/packed-check.mjs` |
 | [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Pass, 2026-12-15, but for two looks: the flies were seen and not compared, and "End softly" looked like "Stop at once" on the fire |
 | [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops passed the same day, with the ten effects |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
+
+## X1: find, read and play
+
+**Build:** EDGEfx 0.0.2 (`edgefx-0.0.2.vsix`, from `npm run package`), with the app EDGEfx 0.1.0 for REDnode inside it.
+
+**By script, 2026-12-15:** `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and stand-ins for REDcode and for the running game: pass, 13 of 13 checks. Besides, the page was made for all 4,382 effects of game 2.51 without an error, and 15 of 15 picture sheets tried could be read. **Not tried by script:** the real REDcode, and the app in the real game.
+
+**Before:** VS Code with REDcode, which knows the game folder. For steps 8 to 13: the game with REDnode 0.78.1 or later and Codeware, a save loaded, V somewhere open.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In VS Code: Extensions, `...`, **Install from VSIX...**, pick `E:\Modding\Cyberpunk 2077\EDGEfx\edgefx-0.0.2.vsix` | EDGEfx installed, and its icon (a burst of sparks) in the bar at the side |
+| 2 | Click the icon | A message that EDGEfx reads the game's effects, with a count, for about 20 seconds; then kinds with numbers, from Explosions 195 to Other 600 |
+| 3 | Reload the window and click the icon again | The list at once, with no reading |
+| 4 | Press the magnifying glass, type `looping steam with sound`, press Enter | Fewer effects, steam among them. **Look:** are these what you would expect from those words? |
+| 5 | Press **Show All Effects** (the icon beside the glass). Find `lib fire medium` and click `lib_fire_medium` | Its page: a light and particles on the timeline, 7 emitters, sheets of 8 by 8 pictures |
+| 6 | Read the first three emitters | **Look:** would somebody who does not mod understand these sentences? |
+| 7 | Click two or three other effects | The same page shows each in turn |
+| 8 | On any page press **Play in the Game** | A message that EDGEfx's app is not running in the game, with **Copy the App's Folder**. Press that |
+| 9 | In the game, add the copied folder to REDnode's Development folders, and switch **EDGEfx** on in the Mod Manager | **EDGEfx** in the Mod Manager, marked **DEV** |
+| 10 | Open `lib_fire_medium` and press **Play in the Game** | In the game, REDnode's **Editor request** window asks. Press **Allow**. **Look:** does a fire burn about 4 m in front of V? |
+| 11 | Press **Stop** | **Look:** is the fire gone? |
+| 12 | Set **Metres ahead of V** to 8 and play it again. Then press the play button beside another effect in the list | **Look:** was the fire farther away, and did the other effect take its place? |
+| 13 | Play an effect without "loops" beside its name, such as `dest_paper_document` (under Breaking things) | **Look:** does it play again and again until you press **Stop**? |
 
 ## P-F, files: written back with nothing lost
 

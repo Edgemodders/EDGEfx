@@ -10,6 +10,7 @@ EDGEfx follows the EDGE platform's shared setup: [REDnode's dev setup](https://e
 |---|---|---|
 | Node | 24 (24.11.1 tested) | Builds the extension, and runs `tools/probes/`, which load the TypeScript as it is |
 | VS Code | 1.90 or later | Runs it |
+| REDcode | 0.10.18 installed on the dev PC, not tried with EDGEfx yet | EDGEfx needs it (`extensionDependencies`): its REDbridge reads the game |
 | REDbridge | 0.23.0 tested | `tools/probes/packed-check.mjs` reads your own copy of the game through it |
 | Python | 3.13.9 tested | `tools/brand/badges.py` (the README badges) |
 | Chrome or Edge | Any recent | `tools/brand/render.ps1` renders the banner, social image, Nexus picture and icon headless |
@@ -36,7 +37,7 @@ npm run package
 npm run smoke
 ```
 
-Installs the `.vsix` into a VS Code of its own, with a scratch profile in `.vscode-test/smoke` (git-ignored), opens the side bar and checks what a modder sees. It never starts the installed VS Code: it takes `EFX_CODE`, or the newest build in `.vscode-test/` here or in the EDGEdeck repo beside this one.
+Installs the `.vsix` into a VS Code of its own, with a scratch profile in `.vscode-test/smoke` (git-ignored), and uses it as a modder does: reads the game's effects, finds one, opens its page, plays it. The game's files are really read, through REDbridge and a stand-in REDcode (`tools/smoke/stub`); the running game is a stand-in too. It never starts the installed VS Code: it takes `EFX_CODE`, or the newest build in `.vscode-test/` here or in the EDGEdeck repo beside this one. `EFX_BRIDGE` and `EFX_GAME` name REDbridge.exe and the game folder where the defaults do not fit.
 
 ## Check against the game
 

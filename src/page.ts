@@ -1,0 +1,87 @@
+// The effect page: what an effect plays, in plain words, with its timeline, its emitters and their
+// picture sheets. One page that shows the effect picked last, so browsing does not pile up tabs.
+import * as vscode from 'vscode';
+import type { Entry } from './effects/catalog.ts';
+import { esc, render } from './effects/pageHtml.ts';
+import type { Hub } from './hub.ts';
+import { requestFor } from './play.ts';
+
+export class EffectPage {
+  private static open: EffectPage | undefined;
+  private entry: Entry | undefined;
+  private textures: string[] = [];
+  private turn = 0;
+
+  private readonly panel: vscode.WebviewPanel;
+  private readonly hub: Hub;
+
+  private constructor(panel: vscode.WebviewPanel, hub: Hub) {
+    this.panel = panel;
+    this.hub = hub;
+    const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
+    panel.iconPath = { light: icon('light'), dark: icon('dark') };
+    panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number }) => {
+      if (m.do === 'ready') void this.pictures();
+      if (!this.entry) return;
+      if (m.do === 'play') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead);
+      if (m.do === 'stop') void vscode.commands.executeCommand('edgefx.stop');
+      if (m.do === 'copy') void vscode.commands.executeCommand('edgefx.copyPath', this.entry);
+      if (m.do === 'open') void vscode.commands.executeCommand('edgefx.openInREDcode', this.entry);
+    });
+  }
+
+  /** Shows an effect's page, in the page already open when there is one. */
+  static async show(hub: Hub, entry: Entry): Promise<void> {
+    if (!EffectPage.open) {
+      EffectPage.open = new EffectPage(vscode.window.createWebviewPanel('edgefx.effect', 'Effect', vscode.ViewColumn.Active, {
+        enableScripts: true, retainContextWhenHidden: true,
+        // The storage as a file: URI, or no picture in it would load.
+        localResourceRoots: [vscode.Uri.file(hub.pictures), vscode.Uri.joinPath(hub.extensionUri, 'media')],
+      }), hub);
+    }
+    const page = EffectPage.open;
+    page.panel.reveal(undefined, true);
+    await page.load(entry);
+  }
+
+  /** What the game said, on the page. */
+  static say(text: string): void {
+    void EffectPage.open?.panel.webview.postMessage({ said: text });
+  }
+
+  private async load(entry: Entry): Promise<void> {
+    const turn = ++this.turn;
+    this.entry = entry;
+    this.textures = [];
+    this.panel.title = entry.name;
+    this.panel.webview.html = this.shell('<p class="loading">Reading the effect from the game…</p>');
+    try {
+      const { entry: full, info } = await this.hub.effect(entry.path);
+      if (turn !== this.turn) return; // another effect was picked meanwhile
+      this.entry = full;
+      this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
+      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead));
+    } catch (e) {
+      if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);
+    }
+  }
+
+  private async pictures(): Promise<void> {
+    const turn = this.turn;
+    for (const texture of this.textures) {
+      const file = await this.hub.picture(texture);
+      if (turn !== this.turn) return;
+      void this.panel.webview.postMessage({ picture: texture, src: file && this.panel.webview.asWebviewUri(vscode.Uri.file(file)).toString() });
+    }
+  }
+
+  private shell(body: string): string {
+    const w = this.panel.webview;
+    const media = (f: string) => w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, 'media', f));
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource}; style-src ${w.cspSource}; script-src ${w.cspSource};">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${media('page.css')}"></head>
+<body>${body}<script src="${media('page.js')}"></script></body></html>`;
+  }
+}

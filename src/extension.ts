@@ -1,22 +1,91 @@
-// EDGEfx's extension, at X0: the side bar's Effects view (empty, with a link to the plan) and one
-// command. Finding and reading the game's effects is X1 (docs/design.md).
+// EDGEfx's extension, at X1 (docs/design.md): the game's effects in the side bar, each with a page that
+// says what it plays, and Play in the running game.
 import * as vscode from 'vscode';
-import { DOCS_URL } from './links.ts';
-
-/** The Effects view has no rows yet; its welcome text (package.json) says so. */
-class EffectsView implements vscode.TreeDataProvider<never> {
-  getTreeItem(): vscode.TreeItem {
-    throw new Error('The Effects view has no rows yet');
-  }
-  getChildren(): never[] {
-    return [];
-  }
-}
+import type { Entry } from './effects/catalog.ts';
+import { EffectsView, type Node } from './effectsView.ts';
+import { Hub } from './hub.ts';
+import { DOCS_URL, PLAY_URL } from './links.ts';
+import { EffectPage } from './page.ts';
+import { NotPlayed, requestFor } from './play.ts';
+import { redcode } from './redcode.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
+  const hub = new Hub(context);
+  const effects = new EffectsView(hub);
+  effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true });
+
+  /** An effect from a row, from the page, or picked from the list when the command came by itself. */
+  const chosen = async (from: Node | Entry | undefined): Promise<Entry | undefined> => {
+    if (from && 'entry' in from) return from.entry;
+    if (from && 'path' in from) return from;
+    const { entries } = await hub.catalog();
+    const pick = await vscode.window.showQuickPick(entries.map((entry) => ({ label: entry.name, description: `${entry.kind} · ${entry.place}`, entry })), { placeHolder: "One of the game's effects", matchOnDescription: true });
+    return pick?.entry;
+  };
+  const command = (id: string, run: (...args: any[]) => unknown) => vscode.commands.registerCommand(id, async (...args: any[]) => {
+    try { await run(...args); } catch (e) { void vscode.window.showErrorMessage(`EDGEfx: ${e instanceof Error ? e.message : String(e)}`); }
+  });
+
+  /** Says why the game did not play, and what to do about it. */
+  const notPlayed = async (e: NotPlayed): Promise<void> => {
+    EffectPage.say(e.message);
+    const how = 'How to Play in the Game';
+    const copy = "Copy the App's Folder";
+    const folder = vscode.Uri.joinPath(context.extensionUri, 'rednode').fsPath;
+    const text = {
+      noRednode: 'Start Cyberpunk 2077 with REDnode and load a save, then press Play again.',
+      oldRednode: `${e.message} Update REDnode.`,
+      noGame: 'The game is still starting. Load a save, then press Play again.',
+      noApp: "EDGEfx's app is not running in the game. Add its folder to REDnode's Development folders, and switch EDGEfx on in the Mod Manager.",
+      olderApp: `${e.message} Add this EDGEfx's app folder to REDnode's Development folders.`,
+      denied: "The game said no. EDGEfx's request was denied in REDnode's Editor request window; REDnode asks again after the game is restarted.",
+      failed: `The game could not play it: ${e.message}`,
+    }[e.why];
+    const buttons = e.why === 'noApp' || e.why === 'olderApp' ? [copy, how] : e.why === 'failed' ? [] : [how];
+    const pressed = await vscode.window.showWarningMessage(text, ...buttons);
+    if (pressed === how) void vscode.env.openExternal(vscode.Uri.parse(PLAY_URL));
+    if (pressed === copy) { await vscode.env.clipboard.writeText(folder); void vscode.window.showInformationMessage(`Copied: ${folder}`); }
+  };
+
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider('edgefx.effects', new EffectsView()),
-    vscode.commands.registerCommand('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
+    effects.view,
+    command('edgefx.openEffect', async (from) => { const e = await chosen(from); if (e) await EffectPage.show(hub, e); }),
+    command('edgefx.play', async (from, ahead?: number) => {
+      const e = await chosen(from);
+      if (!e) return;
+      const request = requestFor(e, typeof ahead === 'number' ? ahead : undefined);
+      EffectPage.say('Asking the game. The first time, press Allow in the game.');
+      try {
+        await hub.play(request);
+        EffectPage.say(`${e.name} plays ${request.ahead} m in front of V${request.again ? ', again and again' : ''}, until you press Stop.`);
+      } catch (err) {
+        if (err instanceof NotPlayed) await notPlayed(err);
+        else throw err;
+      }
+    }),
+    command('edgefx.stop', async () => {
+      try {
+        EffectPage.say((await hub.stop()) ? 'Stopped.' : 'Nothing was playing.');
+      } catch (err) {
+        if (err instanceof NotPlayed) await notPlayed(err);
+        else throw err;
+      }
+    }),
+    command('edgefx.find', async () => {
+      const text = await vscode.window.showInputBox({ title: 'Find an Effect', prompt: 'Words it should have, such as: steam, blue sparks, looping fire with sound', value: effects.text });
+      if (text !== undefined) effects.find(text);
+    }),
+    command('edgefx.showAll', () => effects.find('')),
+    command('edgefx.refresh', () => hub.refresh()),
+    command('edgefx.copyPath', async (from) => { const e = await chosen(from); if (e) { await vscode.env.clipboard.writeText(e.path); EffectPage.say('The path is on the clipboard.'); } }),
+    command('edgefx.openInREDcode', async (from) => {
+      const e = await chosen(from);
+      if (!e) return;
+      const api = await redcode();
+      if (!api.openFile) throw new Error('Opening a file needs a newer REDcode. Update it in the Extensions view.');
+      await api.openFile(e.path);
+    }),
+    command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
   );
 }
 

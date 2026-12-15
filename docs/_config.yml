@@ -22,6 +22,8 @@ defaults:
 nav:
   - title: Docs
     url: /
+  - title: Play in the game
+    url: /play.html
   - title: Design
     url: /design.html
   - title: The packed format

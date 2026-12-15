@@ -15,19 +15,19 @@ An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the res
 **[Docs](https://edgemodders.github.io/EDGEfx/)** &middot; [Design](docs/design.md) &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
 
 > [!NOTE]
-> **Status: in development. There is nothing to install yet.** The skeleton of the extension is built (phase X0): a side bar that is still empty. What it stands on is proven in the game ([tests](docs/testing.md), 2026-12-15): effects written by EDGEfx play as the game's own do, with more particles where asked, and a change shows without a restart. Next is X1: finding the game's effects and reading them in plain words.
+> **Status: in development. There is nothing to install yet.** Built so far (phase X1, its hand test not run yet): the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, with its timeline and its picture sheets, and **Play in the Game**. What comes next, changing them, stands on what is [tested in the game](docs/testing.md): effects written by EDGEfx play as the game's own do, and a change shows without a restart.
 
 ## The idea
 
 The game's effects are small timelines that play particle systems, lights, decals and sounds. Changing one today means editing raw files by hand. EDGEfx is planned to make that a few steps:
 
-| Planned | What it is |
+| | What it is |
 |---|---|
-| Find | The game's effects, by name or by words, with what each one plays |
+| Find (built) | The game's effects, by name or by words, with what each one plays |
 | Clone and Modify | A copy of your own, so the game's files are not replaced |
 | Change | Colour, size, how many, how long, how fast, in plain terms |
 | Pictures | Another picture sheet for the particles, picked or made from words |
-| Try in Game | The effect played in front of V, in the running game |
+| Play in the Game (built for the game's own effects) | The effect played in front of V, in the running game |
 
 Particle effects in the world come first. Screen effects come later.
 
@@ -36,8 +36,10 @@ Particle effects in the world come first. Screen effects come later.
 | Folder | What |
 |---|---|
 | `docs/` | The design, the tests, [the packed format](docs/packed-format.md) the game plays its particles from, and the brand images |
-| `src/` | The VS Code extension (`edgemodders.edgefx`). `particles/` writes that format from an emitter's readable side, copies an effect under new names, changes how many particles it has |
+| `src/` | The VS Code extension (`edgemodders.edgefx`). `effects/` lists and describes the game's effects; `particles/` writes that format from an emitter's readable side, copies an effect under new names, changes how many particles it has |
 | `test/` | Unit tests, `npm test` |
+| `media/` | The effect page's style and script |
+| `rednode/` | EDGEfx's app for REDnode: plays an effect in front of V ([how to set it up](docs/play.md)) |
 | `images/` | The extension's activity bar icon |
 | `nexus/` | The Nexus Mods page's source and upload settings (there is no page yet) |
 | `tools/smoke/` | Tries the packaged extension in a VS Code of its own |

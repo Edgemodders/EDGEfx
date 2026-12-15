@@ -1,0 +1,40 @@
+// A stand-in REDcode for the smoke test: the parts of its API EDGEfx uses, over the real REDbridge on
+// the real game. Environment: EFX_BRIDGE (REDbridge.exe), EFX_GAME (the game folder).
+const { spawn } = require('node:child_process');
+
+let child;
+exports.activate = () => {
+  child = spawn(process.env.EFX_BRIDGE, ['--game', process.env.EFX_GAME], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  let buffer = Buffer.alloc(0);
+  let n = 0;
+  const waiting = new Map();
+  child.stdout.on('data', (d) => {
+    buffer = Buffer.concat([buffer, d]);
+    for (;;) {
+      const h = buffer.indexOf('\r\n\r\n');
+      if (h < 0) return;
+      const size = Number(/content-length:\s*(\d+)/i.exec(buffer.subarray(0, h).toString())[1]);
+      if (buffer.length < h + 4 + size) return;
+      const a = JSON.parse(buffer.subarray(h + 4, h + 4 + size).toString());
+      buffer = buffer.subarray(h + 4 + size);
+      const w = waiting.get(a.id);
+      waiting.delete(a.id);
+      if (w) a.error ? w.no(new Error(a.error.message)) : w.ok(a.result);
+    }
+  });
+  const call = (method, params) => new Promise((ok, no) => {
+    const id = ++n;
+    waiting.set(id, { ok, no });
+    const body = Buffer.from(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    child.stdin.write(`Content-Length: ${body.length}\r\n\r\n`);
+    child.stdin.write(body);
+  });
+  const bridge = {
+    get running() { return child.exitCode === null; },
+    search: (query, limit = 200) => call('archive.search', { query, limit }),
+    toJson: (path) => call('cr2w.toJson', { path }),
+    toPng: (path, outFile) => call('texture.toPng', { path, outFile }),
+  };
+  return { apiVersion: 1, version: '99.0.0', bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {} };
+};
+exports.deactivate = () => child?.stdin.end();

@@ -106,6 +106,20 @@ It follows the other tools' pattern (EDGEhack's Clone and Modify, EDGEfab's Desk
 
 After that slice, in an order to agree: a new effect from nothing; an emitter added to an effect; putting an effect to use (handing it to EDGEbuilder to place in a scene, to EDGEdirector for a timeline, to EDGEhack for a quickhack); then screen effects.
 
+## X1: find, read and play
+
+Agreed with the owner on 2026-12-15, with **Play** brought forward from X2, since a name alone says little. Built the same day in EDGEfx 0.0.2; its hand test is not run.
+
+| Part | How it works |
+|---|---|
+| **The list** | Every `.effect` is read once through REDcode's REDbridge (about 20 s) and the list kept until the game's archives change. A kind comes from the effect's name, then its folders, then its emitters' names: 600 of 4,382 stay "Other" |
+| **Find** | Every word typed must begin one of the effect's words: its path, its kind and other words for it, where it belongs, its emitters, whether it loops, and whether it has light, sound or decals |
+| **The page** | Says only what the file says. A colour that comes out of a material's temperature and hue is given as that, not as a guess at what it looks like. A force whose unit is not known has no unit |
+| **Pictures** | The emitter's main texture as the game stores it, with the grid its material gives |
+| **Play** | REDnode's editor channel calls EDGEfx's app in the game (`rednode/`), after the player's Allow. The app plays through the game's own script operation, so the effect can be stopped |
+
+It reads the game's files and changes nothing.
+
 ## AI in EDGEfx
 
 | Use | How | Cost |

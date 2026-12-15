@@ -11,3 +11,11 @@ How to keep it (the Edgemodders convention):
 ## Unreleased
 
 Nothing is released yet.
+
+**New**
+
+- The game's effects in the side bar, by kind and by where they belong: 4,382 in game 2.51. They are read once, in about 20 seconds, and again after a game update.
+- **Find an Effect** leaves the ones that have every word you type, such as "looping steam with sound".
+- A page for each effect: what it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from.
+- **Play in the Game** plays an effect in front of V, and **Stop** stops it. Needs REDnode and EDGEfx's small app for it: https://edgemodders.github.io/EDGEfx/play.html
+- Needs REDcode, which reads the game's files.

@@ -1,0 +1,86 @@
+// What the list, the page and the commands share: the list of effects, an effect's reading, its
+// pictures, and what plays in the game.
+import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as vscode from 'vscode';
+import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, readCatalog, saveCatalog } from './effects/catalog.ts';
+import { type EffectInfo, describeEffect } from './effects/describe.ts';
+import { type PlayRequest, play, stop } from './play.ts';
+import { game } from './redcode.ts';
+
+export class Hub {
+  private reading: Promise<Catalog> | undefined;
+  private readonly changed = new vscode.EventEmitter<void>();
+  /** The list is there, or is read anew. */
+  readonly onDidChange = this.changed.event;
+  private readonly context: vscode.ExtensionContext;
+
+  constructor(context: vscode.ExtensionContext) {
+    this.context = context;
+  }
+
+  get extensionUri(): vscode.Uri { return this.context.extensionUri; }
+  get pictures(): string { return path.join(this.context.globalStorageUri.fsPath, 'pictures'); }
+  private get listFile(): string { return path.join(this.context.globalStorageUri.fsPath, 'effects.json'); }
+
+  /** The list of effects: the kept one, or read from the game once, with its progress shown. */
+  catalog(): Promise<Catalog> {
+    this.reading ??= this.read().catch((e) => { this.reading = undefined; throw e; });
+    return this.reading;
+  }
+
+  private async read(): Promise<Catalog> {
+    const { bridge, dir } = await game();
+    const stamp = gameStamp(dir);
+    const kept = loadCatalog(this.listFile, stamp);
+    if (kept) return kept;
+    return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "EDGEfx reads the game's effects, once", cancellable: true }, async (progress, token) => {
+      let before = 0;
+      const list = await readCatalog(stamp, bridge, (done, of) => {
+        progress.report({ message: `${done} of ${of}`, increment: ((done - before) / of) * 100 });
+        before = done;
+      }, () => token.isCancellationRequested);
+      saveCatalog(this.listFile, list);
+      return list;
+    });
+  }
+
+  /** Forgets the kept list, so it is read from the game again. */
+  refresh(): void {
+    fs.rmSync(this.listFile, { force: true });
+    this.reading = undefined;
+    this.changed.fire();
+  }
+
+  async effect(file: string): Promise<{ entry: Entry; info: EffectInfo }> {
+    const { bridge } = await game();
+    const json = JSON.parse((await bridge.toJson(file)).json ?? 'null');
+    if (!json) throw new Error(`${file} could not be read from the game.`);
+    let info = describeEffect(file, json);
+    if (info.elsewhere.length) {
+      const others = new Map<string, any>();
+      for (const p of info.elsewhere) await bridge.toJson(p).then((r) => { const j = JSON.parse(r.json ?? 'null'); if (j?.Data?.RootChunk?.emitters) others.set(p, j); }).catch(() => undefined); // named on the page as not read
+      if (others.size) info = describeEffect(file, json, others);
+    }
+    const known = (await this.catalog()).entries.find((e) => e.path === file);
+    return { entry: known ?? entryOf(file, json), info };
+  }
+
+  /** A texture as a PNG on disk, made once. */
+  async picture(texture: string): Promise<string | undefined> {
+    const file = path.join(this.pictures, `${crypto.createHash('sha1').update(texture.toLowerCase()).digest('hex')}.png`);
+    if (fs.existsSync(file)) return file;
+    try {
+      fs.mkdirSync(this.pictures, { recursive: true });
+      const { bridge } = await game();
+      await bridge.toPng(texture, file);
+      return fs.existsSync(file) ? file : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  play(request: PlayRequest): Promise<void> { return play(request); }
+  stop(): Promise<boolean> { return stop(); }
+}
