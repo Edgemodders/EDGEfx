@@ -4,7 +4,7 @@ title: Design
 
 # EDGEfx: design
 
-Draft 1, 2026-12-15, written by the EDGEweb session from a talk with the owner that day. Status: **a draft for the owner to read. Nothing here is agreed yet except what "The owner's direction" quotes.** Nothing is built. The owner made the repo the same day.
+Draft 2, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 adds what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions. Status: **the four answers under "Settled with the owner" are agreed (2026-12-15). The phases X0 to X6 are still a proposal.** Nothing is built.
 
 ## The owner's direction
 
@@ -17,18 +17,37 @@ From the owner, 2026-12-15:
 
 ## What an effect is in the game
 
-Read from the game's own type descriptions through REDcode on 2026-12-15 (game 2.51). Top level only: the particle modules were not read yet.
+Read from the game's own type descriptions and files through REDcode and REDbridge on 2026-12-15 (game 2.51).
 
 | File | Type | Holds |
 |---|---|---|
 | `.effect` | `worldEffect` | A small timeline: a `length`, a root group of tracks, a list of events on them, loops, and named input parameters. One effect plays particle systems, lights, decals, sounds and more at set times |
 | `.particle` | `CParticleSystem` | A list of emitters, a prewarming time, hide distances and a rendering plane (scene, background, weapon) |
 | An emitter | `CParticleEmitter` | A name, a list of modules (what makes the particles appear, move, change size and colour), a material, a drawer (a billboard by default), a maximum count, loops, wind influence, masks (inside a car, inside an interior, above or under water), levels of detail |
-| The picture | A material (`.mi` or `.mt`) with ordinary textures (`.xbm`) | Often a sheet of frames played in turn (not checked on a real file yet) |
+| The picture | A material with ordinary textures (`.xbm`), most often written inside the emitter rather than in a file of its own | Often a sheet of frames: see "The picture sheet" below |
 
 - The game keeps a shared library under `base\fx\_library\` and quest effects under `base\fx\quest\` and `ep1\fx\quest\`. A search for "explosion" alone finds 307 files.
 - **Ink is not part of this.** Ink is the game's UI system; its atlases are for HUD and menu art. (The owner asked whether effects use ink maps.)
-- How an effect is started is from general modding knowledge, **not checked**: a world node in a sector for an effect that is part of a place, an effect list on an entity that game code starts by name, and quest or scene events.
+- How an effect is started: the game's scripts have an effects system that plays an effect file at a place and gives back a handle to end it, and helper calls that start an effect on an entity by name (read in the scripts, **not tried**). A world node in a sector, for an effect that is part of a place, and quest or scene events are from general modding knowledge, **not checked**.
+
+### What a survey of the game's files showed
+
+All 4,382 `.effect` files and 5,000 of the 5,629 `.particle` files were read (the search stops at 5,000), with 18,829 emitters. An emitter in an effect's own copy and in its `.particle` file counts twice.
+
+| Found | What it means for EDGEfx |
+|---|---|
+| **An effect usually carries its own copy of its particle system.** 6,175 of 6,257 particle entries in effects are embedded | A clone changes the copy inside the `.effect`. Changing only the `.particle` file may do nothing |
+| **Every emitter holds its settings twice:** the readable modules, and a packed copy in its render data | The game may play only the packed copy (**not tried**). If so, EDGEfx writes both |
+| The packed copy looks like one record per module, in order. The start of one emitter's was decoded by hand. The shortest and longest life from the module were found as they stand in 14,284 of the 14,288 packed copies checked; the first start colour, in 2,320 of 2,808 | It looks writable, but the whole format is not decoded. Why 488 colours were not found is not known |
+| Modules carry the game's own plain labels ("Initial size", "Life time", "Color over life") | The plain-terms view can start from them |
+| There are 39 kinds of module. Size and life are on nearly every emitter; size over life, speed, frame animation and alpha over life on most | Those come first |
+| About half of the emitters (9,792) use one fire-and-smoke material, whose colour comes from a temperature and a hue | **Colour is often in the material, not in the modules.** Seen on a library spark the game has in red and in blue: the start colour is the same red in both, and the material's hue differs |
+
+### The picture sheet
+
+- About half of the emitters (9,710) have a material that splits its picture into a grid. The commonest grids are 8 by 8 (4,406) and 2 by 2 (2,796).
+- The material holds the columns and the rows. A module holds the first frame and the speed.
+- Not checked: how the frames blend, and what each channel of the sheet holds.
 
 ## What EDGEfx is
 
@@ -54,12 +73,17 @@ Drawing particles in VS Code so that they look like the game's would mean writin
 | **The editor** | The structure: the timeline, the emitters as rows, each module's numbers and curves, the picture sheet with its frames |
 | **Later, perhaps** | A rough sketch of an emitter in REDcode's 3D view (count, direction, size over life), labelled as a sketch |
 
-This makes two probes the first work, before any editor:
+This makes two probes the first work, before any editor. EDGEfx's own session runs them (the owner, 2026-12-15); REDbridge and REDnode are asked only if something turns out to be missing:
 
 | Probe | Question | Passes when |
 |---|---|---|
 | **P-F Files** | Can REDbridge read a `.effect` and a `.particle` and write them back with nothing lost, and change one value? | Ten game effects of different kinds go to JSON and back and the game plays them the same; one with a changed colour plays changed |
 | **P-P Play** | Can REDnode play an effect from a mod's archive at a place, stop it, and play it again after the archive is swapped, with no restart? | A cloned game effect in a test mod plays in front of V, is changed, swapped in with `archives.reload`, and plays changed |
+
+| Probe | So far |
+|---|---|
+| **P-F** | **The files half passed on 2026-12-15:** 91 of 91 library files came back with every value the same ([tests](testing.md)). Playing them, and playing one with a changed value, is not done |
+| **P-P** | Not run. REDnode can call the game's functions and swap an archive in, so it may need nothing new |
 
 P-P's answer decides the tool's feel: seconds from a change to seeing it, or a game restart each time. If it is a restart, the editor sketch matters more and moves up.
 
@@ -70,8 +94,8 @@ Agreed in outline with the owner (2026-12-15): start from the game's effects, in
 | Step | What the modder does | What EDGEfx does |
 |---|---|---|
 | 1 | Finds an effect by name or by words ("sparks", "smoke from a pipe") | Lists the game's effects, with what each plays |
-| 2 | **Clone and Modify** | Copies the effect and its particle systems into the project under new names, so the game's own files are not replaced |
-| 3 | Changes it in plain terms: colour, size, how many, how long, how fast | Finds the modules that hold those and changes them; the raw numbers stay reachable |
+| 2 | **Clone and Modify** | Copies the effect, with the particle systems it carries, into the project under new names, so the game's own files are not replaced |
+| 3 | Changes it in plain terms: colour, size, how many, how long, how fast | Finds what holds each one, a module or the material, and changes it, with the packed copy if the game reads that; the raw numbers stay reachable |
 | 4 | Changes the picture: picks another sheet, or asks for one in words | Sends the request to EDGEmat (below); sets the sheet on the emitter's material |
 | 5 | **Try in Game** | Packs, swaps the archive in, plays it in front of V |
 | 6 | **Add to Project** or **Add to Library** | Writes the files into the open REDcode project; in the Library an effect is an asset item (kind `effect`, to be agreed with EDGEbuilder, which keeps the Library's rules) |
@@ -92,7 +116,7 @@ Frames that read as one motion are the hard part of a sheet from words. A probe 
 
 ## Screen effects, later
 
-The owner wants them too, after particles in the world. They are a different kind of thing in the game (overlays and glitches on the whole picture, as quickhacks and cyberware show). What files hold them was **not read yet**. They get their own section and their own probe when the first slice works.
+The owner wants them too, after particles in the world. At least some of them are in the same `.effect` files, as other kinds of entry on the timeline: chromatic aberration (86 effects), exposure (74), motion blur (59), colour grading (70 entries, in two kinds), bloom (13), vignette (11) and film grain (10). Some emitters (797) also draw on the screen rather than in the world. So the same reader and timeline may serve both. Whether quickhacks and cyberware use these was **not read yet**. They get their own section and their own probe when the first slice works.
 
 ## The GPL border
 
@@ -109,7 +133,7 @@ The design above is written from the game's files and from the other EDGE tools,
 
 | Phase | Delivers | Needs first | Ends with |
 |---|---|---|---|
-| **X0** | The extension skeleton, the two probes' results written up | The owner's agreement | P-F and P-P answered |
+| **X0** | The two probes' results written up, then the extension skeleton | The owner's agreement | P-F and P-P answered |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
 | **X2 Change** | Clone and Modify, the plain-terms changes, Try in Game, Add to Project | P-P; REDbridge writing both files | A blue version of a game spark effect, playing in the game from a packed mod |
 | **X3 Pictures** | Another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
@@ -120,22 +144,32 @@ The design above is written from the game's files and from the other EDGE tools,
 
 ## What it needs from the other repos
 
-Each becomes a `request` issue once the owner agrees. None is filed.
+Each becomes a `request` issue once the owner agrees. None is filed. The two probes need none so far.
 
 | Repo | Need |
 |---|---|
-| REDbridge | P-F: round-trip of `.effect` and `.particle`; later, methods to list an effect's tracks and an emitter's modules in plain shapes, and to change them |
-| REDnode | P-P: play an effect at a place from a path, stop it; whether a swapped archive's effect plays without a restart |
+| REDbridge | Nothing for P-F: its file methods read and write both kinds. Later, perhaps, writing an emitter's packed copy from its modules |
+| REDnode | Nothing known for P-P. Only if the probe shows that an effect cannot be played or swapped with what REDnode has |
 | EDGEmat | A frame sheet as an output of its texture making; the emitter's material opened in EDGEmat from EDGEfx |
 | REDcode | The Project view convention; packing; perhaps the 3D view for a sketch later |
 | EDGEbuilder | An `effect` kind in the Library's shared rules; later, placing an effect in a scene |
 | EDGEweb | A dashboard entry (code `FX`), then a card, a platform section and a wiki section at the first release |
 
-## Open, for the owner
+## Settled with the owner
 
-| Question | Recommendation |
+The owner said yes to all four on 2026-12-15.
+
+| Question | Answer |
 |---|---|
-| May the two probes run first, as work for REDbridge's and REDnode's sessions, before any editor is built? | Yes: they decide the design's shape |
+| May the two probes run first, before any editor is built? | Yes, from EDGEfx's own session |
 | Does EDGEmat make the picture sheets, or does EDGEfx call the image service itself? | EDGEmat: one place for keys, spending questions and texture import |
 | Is a Desk wanted, as EDGEfab and EDGEhack have? | Yes |
-| Which effects first for the plain-terms changes? | Sparks, smoke, fire and steam from `base\fx\_library\`: the ones a scene builder reaches for |
+| Which effects first for the plain-terms changes? | Sparks, smoke, fire and steam from `base\fx\_library\`, starting with a small impact spark the game has in red and in blue |
+
+## Still open
+
+| Question | Settled by |
+|---|---|
+| Does the game play the modules or the packed copy? | The test mod (P-F's second half) |
+| Does a changed effect play after a swap, with no restart? | P-P |
+| The phases X0 to X6 and their order | The owner, once the probes are answered |
