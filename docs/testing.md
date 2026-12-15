@@ -10,8 +10,8 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 |---|---|---|
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
-| [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15. Run `tools/probes/packed-check.mjs` |
-| P-F, play: ten effects of different kinds play as the game's own do | In the game | Not built |
+| [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15; the settings beside it, 97% to 100% each. Run `tools/probes/packed-check.mjs` |
+| [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Built 2026-12-15, not run |
 | [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops was not tried |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
@@ -89,3 +89,32 @@ It plays copies of one small impact spark from the game's effects library, under
 **After:** with the game closed, remove `edgefx_probe.archive` from `archive\pc\mod`, and the development folder from REDnode's settings.
 
 **Not covered:** ten effects of different kinds played beside the game's own (the rest of P-F); stopping an effect that loops; changes other than size and hue.
+
+## P-F play: ten effects
+
+**Build:** EDGEfx ten effects 0.1.0, 2026-12-15, in `Projects\EDGEfx_Probe` beside the repos, never in one. Each copy was written whole by EDGEfx: new names, and every packed byte from its own packer, not copied from the game. The copies with four times the particles were changed by EDGEfx's "how many". The files were read back and hold what was asked; the app ran outside the game with stand-in functions only.
+
+**Before:** the development folder from the first probe still added in REDnode. A save loaded, V in a dark, open place with about 15 m free in front. Each press plays in front of where V stands then. The sides are never the same particle for particle, since the game rolls them anew: judge the kind, the size, the colour and the pace.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Start **EDGEfx ten effects** in the Mod Manager and allow its archives permission | Its window, with "ready" in the log |
+| 2 | Press **Add the test archive**. It takes the place of the first probe's file in the game's `archive\pc\mod` | "1 swapped" in the log |
+| 3 | Press **1 Impact sparks** | **Look:** do the left and the second look the same? **Look:** does the third have clearly more sparks? |
+| 4 | Press **2 Fire** | **Look:** do the left and the second look the same? **Look:** is the third clearly thicker? |
+| 5 | Press **3 Steam** | **Look:** do the left and the second look the same? **Look:** is the third clearly thicker? |
+| 6 | Press **4 Cold vapour, lying flat** | **Look:** do the left and the second look the same? **Look:** is the third clearly thicker? |
+| 7 | Press **5 Incense smoke, a thin trail** | **Look:** do the two look the same? |
+| 8 | Press **6 Flies** | **Look:** do the left and the second look the same? **Look:** does the third have clearly more flies? |
+| 9 | Press **7 Torn paper**. It plays four times | **Look:** do the left and the second look the same? **Look:** does the third have clearly more scraps? |
+| 10 | Press **8 Grenade explosion (loud)**. It plays four times, 12 m away | **Look:** do the two look the same? |
+| 11 | Press **9 Targeting laser, a beam** | **Look:** do the two look the same? |
+| 12 | Press **10 Broken cable, sparks that set off sparks** | **Look:** do the left and the second look the same? **Look:** does the third have clearly more sparks? |
+| 13 | Press **2 Fire**, wait a few seconds, press **End softly** | **Look:** do all three fires die down by themselves? |
+| 14 | Press **2 Fire** again, wait a few seconds, press **Stop at once** | **Look:** are all three gone at once? |
+
+If one shows nothing at all, on the left either, say so: that effect needs something the test does not give it.
+
+**After:** as for the first probe.
+
+**Not covered:** screen effects; effects on an entity; a change to anything but how many.

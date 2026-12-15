@@ -87,7 +87,7 @@ This makes two probes the first work, before any editor. EDGEfx's own session ru
 
 P-P's answer decides the tool's feel: seconds from a change to seeing it, not a game restart each time. So the game stays the preview, and the editor sketch stays "later, perhaps".
 
-P-F's answer adds a piece of work: **a writer for the packed copy**, which turns an emitter's modules into the form the game plays. It can be checked without the game: written from the modules of the game's own emitters, it must give the same bytes the game ships. **Written on 2026-12-15, for the modules' values:** right for 98.6% of the game's emitters ([the packed format](packed-format.md)). What the render data keeps beside them, how many particles among it, comes next.
+P-F's answer adds a piece of work: **a writer for the packed copy**, which turns an emitter's modules into the form the game plays. It can be checked without the game: written from the modules of the game's own emitters, it must give the same bytes the game ships. **Written on 2026-12-15, for the modules' values:** right for 98.6% of the game's emitters ([the packed format](packed-format.md)). What the render data keeps beside them is written too, how many particles among it.
 
 ## The first slice: change a game effect
 
@@ -173,5 +173,5 @@ The owner said yes to all of these on 2026-12-15: the first four before the prob
 
 | Question | Settled by |
 |---|---|
-| How the rest of an emitter's render data is written: how many particles, the first frame, collision, events | Reading the game's files, checked against the game's own |
+| How events and collision are written, and how modules are added and removed | Reading the game's files, checked against the game's own. Needed for X4 |
 | Do ten effects of different kinds play as the game's own do? | The rest of P-F |

@@ -29,7 +29,7 @@ What the different ones are, counted once each where emitters repeat:
 | 1, 2, 3 and 5 | 252 | Most have another length: those versions lay out something differently. Not worked out |
 | 7 | 3 | Another set of modules |
 
-**So EDGEfx must not repack an emitter whose shipped copy it cannot first reproduce.** Packing the untouched modules and comparing tells it, for any emitter, before it changes anything.
+**So EDGEfx does not repack an emitter whose shipped copy it cannot first reproduce.** Packing the untouched modules and comparing tells it, for any emitter, before it changes anything.
 
 ## The shape
 
@@ -109,8 +109,28 @@ Bits 28 and 29 stand for the texture animation's first frame and bit 30 for coll
 | Drag | 32 | The scale, then the drag as a record of 1 |
 | SizeByDistance | 33, mesh 34 | Six records of 1: near start, end and size, then far |
 
+## Beside `data`
+
+The render data keeps more settings under names of their own. EDGEfx writes the ones below (`src/particles/renderData.ts`). The right-hand column is how many of the 42,271 emitters say the same on both sides.
+
+| Setting | Written as | The same |
+|---|---|---|
+| The most particles at once | A copy | 42,260 |
+| Each level of detail: bursts, delay, duration, switch distance, sorting | Copies | 42,199, with the birth rate |
+| Birth rate | Sampled like any value; none is an empty list | |
+| Loops, particles at the start, wind, sub-frame emission, the four masks, priority, kill on collision | Copies | All |
+| Simulated in its own space | A copy | 42,258 |
+| First frame of a texture animation | Sampled like any value | All |
+| Turbulence: noise interval, duration | Copies; 0 without the module | 42,183 and 42,168 |
+| Wrap and back lighting | Copies | 40,802 and 40,955: all of those in version 10 and later |
+
+**How many** changes three of them together, since any one can be the limit: the bursts, the birth rate and the most at once.
+
+**Writing a change:** EDGEfx changes the readable side, then writes only what that changes in the render data. Where the two sides did not agree before the change, it refuses and says so. Disagreements elsewhere are left as they are.
+
 ## Not worked out
 
 - DepthCollision and VectorFieldAttractor (refused).
 - What versions 1, 2, 3 and 5 lay out differently.
-- The values the render data keeps beside `data`, which the game may also play from there: how many particles and how fast they appear, the first frame of a texture animation, collision, turbulence times and events. Most have the same name on both sides. **How many** is one of the first changes EDGEfx is to offer, so these come next.
+- Where the game reads a collision's friction, bounce and radius from: the render data has a place for each, and it is empty in every emitter.
+- Adding and removing modules: the number of each group and their seeds are kept beside `data` too.
