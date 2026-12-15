@@ -9,8 +9,9 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 | Test | Where | Result |
 |---|---|---|
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
-| [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Built 2026-12-15, not run |
-| [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Built 2026-12-15, not run |
+| [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
+| P-F, play: ten effects of different kinds play as the game's own do | In the game | Not built |
+| [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops was not tried |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
 
@@ -67,6 +68,23 @@ It plays copies of one small impact spark from the game's effects library, under
 | 12 yes | P-P passes: a change can be seen without a restart |
 | 12 no, 8 yes | The game kept the old effect after the swap: a question for REDnode |
 
+**Result, 2026-12-15: run by the owner, all 12 steps, on game 2.51.** Everything went as written, except step 7: the third sparks looked the same as the first. The test was made to tell the two apart there, so that is an answer and not a fault.
+
+| Step | Answer |
+|---|---|
+| 5 Original shows orange or red sparks | Yes |
+| 6 Hue is blue | Yes |
+| 7 Size, modules only, is bigger | **No**, the same as Original |
+| 8 Size, both, is bigger | Yes |
+| 12 After the swap, blue and bigger | Yes |
+
+| It shows | |
+|---|---|
+| A clone under its own names plays | With REDnode's own calls, nothing added to REDnode |
+| **The game plays the packed copy** | Tried with size only. A change in the modules alone does not show |
+| Colour changes in the material | The material is read where it stands; it has no packed copy |
+| **A changed effect plays after a swap, with no restart** | The log has each swap at about 0.14 s (136 and 140 ms) |
+
 **After:** with the game closed, remove `edgefx_probe.archive` from `archive\pc\mod`, and the development folder from REDnode's settings.
 
-**Not covered:** the rest of P-F in the design, ten effects of different kinds played beside the game's own.
+**Not covered:** ten effects of different kinds played beside the game's own (the rest of P-F); stopping an effect that loops; changes other than size and hue.
