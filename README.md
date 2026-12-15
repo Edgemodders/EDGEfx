@@ -1,8 +1,21 @@
-# EDGEfx
+<p align="center">
+  <img src="docs/assets/brand/banner.png" alt="EDGEfx: the EDGE platform's effects editor for Cyberpunk 2077. Change the game's sparks, smoke and fire, and see it in the running game." width="100%">
+</p>
+
+<p align="center">
+  <a href="docs/design.md"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
+  <img src="docs/assets/brand/badges/status.svg" alt="status: planned">
+  <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
+  <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
+  <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
+</p>
 
 An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the rest, changed in plain terms and tried in the running game. Part of the [EDGE platform](https://edgemodders.ai) by EDGEmodders.
 
-> **Status: planned. Nothing is built and nothing can be installed yet.** The design is a draft: [docs/design.md](docs/design.md).
+**[Design](docs/design.md)** &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
+
+> [!NOTE]
+> **Status: planned. There is nothing to install yet.** The design and its phases are agreed, and the first probe passed in the game on 2026-12-15: a changed copy of one of the game's sparks played bigger and in blue, swapped in without a restart ([tests](docs/testing.md)). The extension itself is not started.
 
 ## The idea
 
@@ -18,9 +31,17 @@ The game's effects are small timelines that play particle systems, lights, decal
 
 Particle effects in the world come first. Screen effects come later.
 
+## Repo layout
+
+| Folder | What |
+|---|---|
+| `docs/` | The design, the tests and the brand images |
+| `images/` | The extension's activity bar icon |
+| `tools/brand/` | Renders the banner, social image, Nexus picture, icon and badges: `.\tools\brand\render.ps1` |
+
 ## Credits
 
-Built on [REDcode](https://github.com/Edgemodders/REDcode), REDbridge, REDnode and [EDGEmat](https://github.com/Edgemodders/EDGEmat), and on [WolvenKit](https://github.com/WolvenKit/WolvenKit) and the work of the wider Cyberpunk 2077 modding community.
+Built on [REDcode](https://github.com/Edgemodders/REDcode), [REDbridge](https://github.com/Edgemodders/REDbridge), [REDnode](https://github.com/Edgemodders/REDnode) and [EDGEmat](https://github.com/Edgemodders/EDGEmat), and on [WolvenKit](https://github.com/WolvenKit/WolvenKit) and the work of the wider Cyberpunk 2077 modding community.
 
 Not affiliated with CD PROJEKT RED. Cyberpunk 2077 is a trademark of CD PROJEKT S.A.
 
