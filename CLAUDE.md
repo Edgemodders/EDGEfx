@@ -17,16 +17,15 @@ It is one of the Edgemodders repos, checked out side by side in `E:\Modding\Cybe
 
 ## Current status and next step
 
-- **2026-12-15, the start.** The owner described the tool to the EDGEweb session and made this repo. The EDGEweb session wrote `docs/design.md` (draft 1) and this scaffold for a new session to pick up. **The design is a draft: the owner has not agreed it. Nothing is built, no request is filed, and there is no dashboard entry.**
+- **2026-12-15, the start.** The owner described the tool to the EDGEweb session and made this repo. The EDGEweb session wrote `docs/design.md` (draft 1) and this scaffold for a new session to pick up. **Nothing is built and no request is filed.** The dashboard entry exists (code `FX`, added by the EDGEweb session).
 - **The owner's word on 2026-12-15** (quoted in the design): the name and purpose; AI for the pictures effects carry; both world and screen effects matter, "start with particle effects in the world".
 - **Agreed in outline that day:** the first slice is "clone a game effect and change it", previewed in the game.
-- **Not agreed yet:** everything under "Open, for the owner" in the design, and the phases X0 to X6.
+- **Agreed on 2026-12-15, in EDGEfx's own session:** the design's four open questions (the probes first, run from this session; EDGEmat makes the picture sheets; a Desk; sparks, smoke, fire and steam first). The design is at draft 2, with what was read from the game's files.
+- **Not agreed yet:** the phases X0 to X6.
 - **Next, in order:**
-  1. Read the design with the owner and settle its open questions. Change the design to what they say, and mark it agreed with the date.
-  2. Read deeper than the EDGEweb session did: the particle modules (`IParticleModule` and its kinds), a real effect's tracks and events, how a material plays a sheet of frames, and how the game starts an effect. The design marks each of these as not read or not checked. Use REDcode's tools (`cr2w_describe_type`, `archive_search`, `cr2w_read`); keep what is read from the game out of git.
-  3. The two probes (P-F with REDbridge's session, P-P with REDnode's), each as a `request` issue with the owner's OK. Their results go in `docs/testing.md` and change the design.
-  4. Only then: X0's skeleton. Copy the extension skeleton, workflows (Check, Release, Docs site, Verify publish tokens), docs site layout and brand tools from `../EDGEmap`. Enabling Pages in the repo's settings is the owner's to do.
-  5. Ask the EDGEweb session for a dashboard entry (two-letter code `FX`).
+  1. The two probes in the game, with a test mod kept outside the repo: whether the game plays an emitter's modules or its packed copy (the second half of P-F; the files half passed), and whether a changed effect plays after a swap with no restart (P-P). Results go in `docs/testing.md` and change the design. A `request` to REDbridge or REDnode only if something is missing, with the owner's OK.
+  2. The phases X0 to X6, agreed with the owner on the probes' results.
+  3. Only then: X0's skeleton. Copy the extension skeleton, workflows (Check, Release, Docs site, Verify publish tokens), docs site layout and brand tools from `../EDGEmap`. Pages is already enabled in the repo's settings (build by workflow).
 - **What a session here must not assume:** that a changed effect can be replayed without restarting the game. P-P decides it, and the tool's design depends on the answer.
 
 ## Safety
