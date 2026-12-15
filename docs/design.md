@@ -4,7 +4,7 @@ title: Design
 
 # EDGEfx: design
 
-Draft 3, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 adds the results of the probe in the game. Status: **agreed with the owner on 2026-12-15:** the answers under "Settled with the owner", and the phases X0 to X6 in their order, with the packed format worked out first. No part of the tool is built.
+Draft 4, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 added the results of the probe in the game; draft 4 adds the ten effects' results. Status: **agreed with the owner on 2026-12-15:** the answers under "Settled with the owner", and the phases X0 to X6 in their order, with the packed format worked out first. No part of the tool is built.
 
 ## The owner's direction
 
@@ -28,7 +28,7 @@ Read from the game's own type descriptions and files through REDcode and REDbrid
 
 - The game keeps a shared library under `base\fx\_library\` and quest effects under `base\fx\quest\` and `ep1\fx\quest\`. A search for "explosion" alone finds 307 files.
 - **Ink is not part of this.** Ink is the game's UI system; its atlases are for HUD and menu art. (The owner asked whether effects use ink maps.)
-- How an effect is started: the game's scripts have an effects system that plays an effect file at a place and gives back a handle to end it, and helper calls that start an effect on an entity by name. Playing one at a place works from REDnode ([tested](testing.md)); ending one and starting one on an entity were read in the scripts, **not tried**. A world node in a sector, for an effect that is part of a place, and quest or scene events are from general modding knowledge, **not checked**.
+- How an effect is started: the game's scripts have an effects system that plays an effect file at a place and gives back a handle to end it, and helper calls that start an effect on an entity by name. Playing one at a place works from REDnode ([tested](testing.md)); so does stopping it, where the game's own script operation for playing effects plays it and keeps its handle. Starting one on an entity was read in the scripts, **not tried**. A world node in a sector, for an effect that is part of a place, and quest or scene events are from general modding knowledge, **not checked**.
 
 ### What a survey of the game's files showed
 
@@ -82,8 +82,8 @@ This makes two probes the first work, before any editor. EDGEfx's own session ru
 
 | Probe | So far |
 |---|---|
-| **P-F** | **The files half passed on 2026-12-15:** 91 of 91 library files came back with every value the same ([tests](testing.md)). **A changed effect played changed in the game the same day**, in size and in hue, for one spark. Ten effects of different kinds are not done |
-| **P-P** | **Passed on 2026-12-15:** a changed effect played after a swap of about 0.14 s, with no restart and nothing new in REDnode. Stopping an effect that loops was not tried |
+| **P-F** | **The files half passed on 2026-12-15:** 91 of 91 library files came back with every value the same ([tests](testing.md)). **A changed effect played changed in the game the same day**, in size and in hue, for one spark. **Nine of ten effects of different kinds, written whole by EDGEfx, looked the same as the game's own;** the tenth, flies, was seen but is too small and fast to compare |
+| **P-P** | **Passed on 2026-12-15:** a changed effect played after a swap of about 0.14 s, with no restart and nothing new in REDnode. Stopping an effect that loops passed the same day; ending one softly was asked for, but a difference was not seen |
 
 P-P's answer decides the tool's feel: seconds from a change to seeing it, not a game restart each time. So the game stays the preview, and the editor sketch stays "later, perhaps".
 
@@ -151,7 +151,7 @@ Each becomes a `request` issue once the owner agrees. None is filed. The two pro
 | Repo | Need |
 |---|---|
 | REDbridge | Nothing for P-F: its file methods read and write both kinds. The packed copy's writer can be EDGEfx's own code, worked out from the game's files |
-| REDnode | Nothing for P-P: it plays and swaps effects with what it has |
+| REDnode | Nothing for P-P: it plays, stops and swaps effects with what it has. A handle from the effects system called directly is lost at once; the game's own script operation keeps it, so EDGEfx plays through that |
 | EDGEmat | A frame sheet as an output of its texture making; the emitter's material opened in EDGEmat from EDGEfx |
 | REDcode | The Project view convention; packing; perhaps the 3D view for a sketch later |
 | EDGEbuilder | An `effect` kind in the Library's shared rules; later, placing an effect in a scene |
@@ -174,4 +174,4 @@ The owner said yes to all of these on 2026-12-15: the first four before the prob
 | Question | Settled by |
 |---|---|
 | How events and collision are written, and how modules are added and removed | Reading the game's files, checked against the game's own. Needed for X4 |
-| Do ten effects of different kinds play as the game's own do? | The rest of P-F |
+| Does ending an effect softly look different from stopping it? | One look at the steam, when it matters |

@@ -11,8 +11,8 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15; the settings beside it, 97% to 100% each. Run `tools/probes/packed-check.mjs` |
-| [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Partly run, 2026-12-15: seven of ten pass on every look; incense, the laser, and ending and stopping to run with 0.3.0 |
-| [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops was not tried |
+| [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Pass, 2026-12-15, but for two looks: the flies were seen and not compared, and "End softly" looked like "Stop at once" on the fire |
+| [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops passed the same day, with the ten effects |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
 
@@ -137,7 +137,22 @@ If one shows nothing at all, on the left either, say so: that effect needs somet
 
 **What the log showed:** an effect's handle is gone before REDnode's very next call, so keeping it afterwards, as 0.2.0 tried, comes too late. Without it an effect cannot be ended, stopped or aimed. Whether the game also ends a loop nobody holds is not known; it would explain the incense, which needs some seconds to grow. 0.3.0 lets the game's own script operation for playing effects spawn the effect and keep its handle in one call.
 
-**To run with 0.3.0:** steps 1, 2, 7, 11, 13 and 14.
+**Third try, 2026-12-15, 0.3.0, steps 1, 2, 7, 11, 13 and 14, run by the owner:**
+
+| Step | Answer |
+|---|---|
+| 7 Incense: two trails that look the same | Yes |
+| 11 Targeting laser: two beams that look the same | Yes |
+| 13 End softly: the fires burn until then, and die down by themselves | **Not sure:** it looked the same as Stop at once. The log says all three were asked |
+| 14 Stop at once: all three gone at once | Yes |
+
+The fire may be the wrong effect to judge step 13 by: its loop is 2 s long and most of its flames live about a second, so there is little left to die down. The steam's particles live 15 to 17 s, so a soft end should show there. Not tried.
+
+| It shows | |
+|---|---|
+| EDGEfx's copies play as the game's own do | Nine of ten kinds, with every packed byte EDGEfx's own: flat and mesh particles, trails, beams, particles that set off others, light, sound and decals beside them |
+| "How many" shows in the game | On six of the seven it was tried on; the flies could not be judged |
+| An effect can be aimed and stopped from REDnode | Only where one of the game's own script operations plays it and keeps its handle. Called directly, the handle is lost at once |
 
 **After:** as for the first probe.
 
