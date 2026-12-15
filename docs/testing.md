@@ -11,7 +11,7 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15; the settings beside it, 97% to 100% each. Run `tools/probes/packed-check.mjs` |
-| [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Built 2026-12-15, started, to run again with 0.2.0 |
+| [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Partly run, 2026-12-15: seven of ten pass on every look; incense, the laser, and ending and stopping to run with 0.3.0 |
 | [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops was not tried |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
@@ -92,13 +92,13 @@ It plays copies of one small impact spark from the game's effects library, under
 
 ## P-F play: ten effects
 
-**Build:** EDGEfx ten effects 0.2.0, 2026-12-15, in `Projects\EDGEfx_Probe` beside the repos, never in one. Each copy was written whole by EDGEfx: new names, and every packed byte from its own packer, not copied from the game. The copies with four times the particles were changed by EDGEfx's "how many". The files were read back and hold what was asked; the app ran outside the game with stand-in functions only.
+**Build:** EDGEfx ten effects 0.3.0, 2026-12-15, in `Projects\EDGEfx_Probe` beside the repos, never in one. Each copy was written whole by EDGEfx: new names, and every packed byte from its own packer, not copied from the game. The copies with four times the particles were changed by EDGEfx's "how many". The files were read back and hold what was asked; the app ran outside the game with stand-in functions only.
 
-**Before:** the development folder from the first probe still added in REDnode. A save loaded, V in a dark, open place with about 15 m free in front. Each press plays in front of where V stands then. The sides are never the same particle for particle, since the game rolls them anew: judge the kind, the size, the colour and the pace.
+**Before:** REDnode 0.78.1 or later and Codeware. The development folder from the first probe still added in REDnode. A save loaded, V in a dark, open place with about 15 m free in front. Each press plays in front of where V stands then. The sides are never the same particle for particle, since the game rolls them anew: judge the kind, the size, the colour and the pace.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In the Mod Manager, allow **EDGEfx ten effects** to swap archives, and start it | Its window, with "0.2.0 ready" in the log |
+| 1 | In the Mod Manager, allow **EDGEfx ten effects** to swap archives, and start it | Its window, with "0.3.0 ready" in the log |
 | 2 | Press **Add the test archive**. It takes the place of the first probe's file in the game's `archive\pc\mod` | "1 swapped" in the log |
 | 3 | Press **1 Impact sparks** | **Look:** do the left and the second look the same? **Look:** does the third have clearly more sparks? |
 | 4 | Press **2 Fire** | **Look:** do the left and the second look the same? **Look:** is the third clearly thicker? |
@@ -122,6 +122,22 @@ It plays copies of one small impact spark from the game's effects library, under
 | The log was below the window's edge | The window had REDnode's default height | The window is taller, and the log fills what is left |
 
 If one shows nothing at all, on the left either, say so: that effect needs something the test does not give it.
+
+**Second try, 2026-12-15, 0.2.0, run by the owner on game 2.51:**
+
+| Effect | The copy looks the same as the game's own | Four times as many shows |
+|---|---|---|
+| Impact sparks | Yes | Yes ("bigger") |
+| Fire, steam, cold vapour, torn paper, broken cable | Yes | Yes |
+| Grenade explosion | Yes | Not part of the test |
+| Flies | Seen, but the groups could not be told apart: they are small and fast | The same |
+| Incense smoke | Nothing seen on either side | Not part of the test |
+| Targeting laser | Nothing seen on either side; the app failed with an error | Not part of the test |
+| Ending and stopping the fire | Could not work in 0.2.0 | |
+
+**What the log showed:** an effect's handle is gone before REDnode's very next call, so keeping it afterwards, as 0.2.0 tried, comes too late. Without it an effect cannot be ended, stopped or aimed. Whether the game also ends a loop nobody holds is not known; it would explain the incense, which needs some seconds to grow. 0.3.0 lets the game's own script operation for playing effects spawn the effect and keep its handle in one call.
+
+**To run with 0.3.0:** steps 1, 2, 7, 11, 13 and 14.
 
 **After:** as for the first probe.
 
