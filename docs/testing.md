@@ -9,8 +9,8 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 | Test | Where | Result |
 |---|---|---|
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
-| P-F, play: a changed effect plays changed | In the game | Not run |
-| P-P: a changed effect plays after a swap, with no restart | In the game | Not run |
+| [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Built 2026-12-15, not run |
+| [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Built 2026-12-15, not run |
 
 This page also holds the hand tests, as in the other Edgemodders repos: one section per test with its build, a "Before:" line and numbered steps (Do / Should see). A step whose result is a look is marked **Look:** with one yes or no question naming what to look at.
 
@@ -25,3 +25,48 @@ Run by a script on 2026-12-15, with REDbridge 0.23.0 and game 2.51. No file was 
 | Values | The same in all 91 |
 | Bytes | The same in 4. The other 87 came out a different size, with the same values |
 | Failed | None |
+
+## P-F play and P-P: the probe in the game
+
+**Build:** EDGEfx probe 0.1.0, 2026-12-15, in `Projects\EDGEfx_Probe` beside the repos. It holds changed copies of a game effect, so it stays out of every repo. The files were read back and hold what was asked; the app ran outside the game with stand-in functions only.
+
+It plays copies of one small impact spark from the game's effects library, under names of their own:
+
+| Copy | Changed | Tells |
+|---|---|---|
+| Original | Nothing | Whether a clone plays at all |
+| Hue | The material's hue, to the value in the game's own blue version | Whether colour can be changed in the material |
+| Size, modules only | Size times 4 in the readable modules | With the next one: which of the two the game plays |
+| Size, both | Size times 4 in the modules and in the packed copy | |
+| Swap | Version 1: nothing. Version 2: blue, and size times 4 in both | P-P |
+
+**Before:** REDnode 0.41.1 or later with REDswap, and the game closed or running.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In REDnode's Settings panel, under **Development folders**, add `E:\Modding\Cyberpunk 2077\Projects\EDGEfx_Probe\apps` | **EDGEfx probe** in the Mod Manager, marked **DEV** |
+| 2 | Load a save. Stand somewhere dark and open, with 4 m free in front of V. Start **EDGEfx probe** and allow its archives permission | Its window, with "ready" in the log |
+| 3 | Press **1 Add the test archive**. This writes `edgefx_probe.archive` into the game's `archive\pc\mod` | "1 swapped" in the log |
+| 4 | Press **2 Play the four copies** | Four places in front of V, a burst at each every second for 15 s. The log says "4 of 4" |
+| 5 | **Look:** does the first from the left (Original) show orange or red sparks? | |
+| 6 | **Look:** is the second (Hue) blue? | |
+| 7 | **Look:** are the third's sparks (Size, modules only) clearly bigger than the first's? | |
+| 8 | **Look:** are the fourth's sparks (Size, both) clearly bigger than the first's? | |
+| 9 | Press **3 Play the swap copy** | The same small sparks as Original, in one place |
+| 10 | Press **4 Swap in version 2**, without leaving the game | "1 swapped" in the log |
+| 11 | Press **5 Play the swap copy again** | A burst every second |
+| 12 | **Look:** is it now blue and bigger? | |
+
+**What the answers mean**
+
+| Seen | Then |
+|---|---|
+| 7 no, 8 yes | The game plays the packed copy: EDGEfx must write it |
+| 7 yes, 8 yes | The game reads the modules: the packed copy can be left alone |
+| 7 no, 8 no | Neither is the whole story; read further before building |
+| 12 yes | P-P passes: a change can be seen without a restart |
+| 12 no, 8 yes | The game kept the old effect after the swap: a question for REDnode |
+
+**After:** with the game closed, remove `edgefx_probe.archive` from `archive\pc\mod`, and the development folder from REDnode's settings.
+
+**Not covered:** the rest of P-F in the design, ten effects of different kinds played beside the game's own.
