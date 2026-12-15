@@ -4,7 +4,7 @@ title: Design
 
 # EDGEfx: design
 
-Draft 3, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 adds the results of the probe in the game. Status: **the four answers under "Settled with the owner" are agreed (2026-12-15). The phases X0 to X6 are still a proposal.** Nothing is built.
+Draft 3, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 adds the results of the probe in the game. Status: **agreed with the owner on 2026-12-15:** the answers under "Settled with the owner", and the phases X0 to X6 in their order, with the packed format worked out first. No part of the tool is built.
 
 ## The owner's direction
 
@@ -135,7 +135,7 @@ The design above is written from the game's files and from the other EDGE tools,
 
 | Phase | Delivers | Needs first | Ends with |
 |---|---|---|---|
-| **X0** | The two probes' results written up, then the extension skeleton | The owner's agreement | P-F and P-P answered |
+| **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
 | **X2 Change** | Clone and Modify, the plain-terms changes, Try in Game, Add to Project | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
 | **X3 Pictures** | Another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
@@ -159,7 +159,7 @@ Each becomes a `request` issue once the owner agrees. None is filed. The two pro
 
 ## Settled with the owner
 
-The owner said yes to all four on 2026-12-15.
+The owner said yes to all of these on 2026-12-15: the first four before the probe, the last one after it.
 
 | Question | Answer |
 |---|---|
@@ -167,6 +167,7 @@ The owner said yes to all four on 2026-12-15.
 | Does EDGEmat make the picture sheets, or does EDGEfx call the image service itself? | EDGEmat: one place for keys, spending questions and texture import |
 | Is a Desk wanted, as EDGEfab and EDGEhack have? | Yes |
 | Which effects first for the plain-terms changes? | Sparks, smoke, fire and steam from `base\fx\_library\`, starting with a small impact spark the game has in red and in blue |
+| The phases X0 to X6 and their order | As listed above, with the packed format first |
 
 ## Still open
 
@@ -174,4 +175,3 @@ The owner said yes to all four on 2026-12-15.
 |---|---|
 | How every kind of module is packed | Reading the game's files, checked against the game's own bytes |
 | Do ten effects of different kinds play as the game's own do? | The rest of P-F |
-| The phases X0 to X6 and their order | The owner: the two probes' main questions are answered |

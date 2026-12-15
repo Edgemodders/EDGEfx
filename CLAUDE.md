@@ -20,13 +20,15 @@ It is one of the Edgemodders repos, checked out side by side in `E:\Modding\Cybe
 - **2026-12-15, the start.** The owner described the tool to the EDGEweb session and made this repo. The EDGEweb session wrote `docs/design.md` (draft 1) and this scaffold for a new session to pick up. **Nothing is built and no request is filed.** The dashboard entry exists (code `FX`, added by the EDGEweb session).
 - **The owner's word on 2026-12-15** (quoted in the design): the name and purpose; AI for the pictures effects carry; both world and screen effects matter, "start with particle effects in the world".
 - **Agreed in outline that day:** the first slice is "clone a game effect and change it", previewed in the game.
-- **Agreed on 2026-12-15, in EDGEfx's own session:** the design's four open questions (the probes first, run from this session; EDGEmat makes the picture sheets; a Desk; sparks, smoke, fire and steam first). The design is at draft 2, with what was read from the game's files.
-- **Not agreed yet:** the phases X0 to X6.
+- **Agreed on 2026-12-15, in EDGEfx's own session:** the design's four open questions (the probes first, run from this session; EDGEmat makes the picture sheets; a Desk; sparks, smoke, fire and steam first). The design is at draft 3, with what was read from the game's files and the probe's results.
+- **Agreed on 2026-12-15, after the probe:** the phases X0 to X6 in the design's order, with the packed format worked out first.
+- **The probe passed in the game on 2026-12-15 (FX2, the owner's run):** the game plays an emitter's packed copy, not its readable modules, so a change goes into both; a changed effect plays after a swap of about 0.14 s, with no restart; colour can be changed through the material's hue. One spark only. Results in `docs/testing.md`.
 - **Next, in order:**
-  1. The two probes in the game. **Built 2026-12-15, waiting on the owner's run (FX2):** `../Projects/EDGEfx_Probe` (the builder `tools/build.mjs`, two archives, a REDnode app), never in a repo since it holds changed game files. Steps in `docs/testing.md` and on the private page https://claude.ai/artifact/Py54CMswwh26En5kER4GpM#edgefx (republish that one, never a new one). It asks: whether the game plays an emitter's modules or its packed copy (the second half of P-F; the files half passed), and whether a changed effect plays after a swap with no restart (P-P). Results go in `docs/testing.md` and change the design. A `request` to REDbridge or REDnode only if something is missing, with the owner's OK.
-  2. The phases X0 to X6, agreed with the owner on the probes' results.
-  3. Only then: X0's skeleton. Copy the extension skeleton, workflows (Check, Release, Docs site, Verify publish tokens), docs site layout and brand tools from `../EDGEmap`. Pages is already enabled in the repo's settings (build by workflow).
-- **What a session here must not assume:** that a changed effect can be replayed without restarting the game. P-P decides it, and the tool's design depends on the answer.
+  1. **The packed format:** how each kind of module is written into an emitter's packed copy. Checked without the game: packing the modules of the game's own emitters must give the bytes the game ships.
+  2. Ten effects of different kinds played in the game beside the game's own (the rest of P-F), and stopping one that loops.
+  3. X0's skeleton. Copy the extension skeleton, workflows (Check, Release, Docs site, Verify publish tokens), docs site layout and brand tools from `../EDGEmap`. Pages is already enabled in the repo's settings (build by workflow). Then X1 to X6 in the design's order.
+- **The probe's files:** `../Projects/EDGEfx_Probe` (the builder `tools/build.mjs`, two archives, a REDnode app that runs from a development folder), never in a repo since it holds changed game files. Its `edgefx_probe.archive` is in the game's `archive/pc/mod` until the owner says to remove it.
+- **The Current Tests page:** https://claude.ai/artifact/Py54CMswwh26En5kER4GpM#edgefx (republish that one, never a new one).
 
 ## Safety
 
