@@ -38,7 +38,7 @@ All 4,382 `.effect` files and 5,000 of the 5,629 `.particle` files were read (th
 |---|---|
 | **An effect usually carries its own copy of its particle system.** 6,175 of 6,257 particle entries in effects are embedded | A clone changes the copy inside the `.effect`. Changing only the `.particle` file may do nothing |
 | **Every emitter holds its settings twice:** the readable modules, and a packed copy in its render data | **The game plays the packed copy** ([tested](testing.md) with size). EDGEfx writes both, so the modules still say what plays |
-| The packed copy looks like one record per module, in order. The start of one emitter's was decoded by hand. The shortest and longest life from the module were found as they stand in 14,284 of the 14,288 packed copies checked; the first start colour, in 2,320 of 2,808 | It looks writable, but the whole format is not decoded. Why 488 colours were not found is not known |
+| The packed copy is the modules' values, one after the other. Packed again from the modules, 98.6% of the game's emitters come out as the game ships them ([the packed format](packed-format.md)) | EDGEfx can write it. An emitter that it cannot reproduce untouched is not repacked |
 | Modules carry the game's own plain labels ("Initial size", "Life time", "Color over life") | The plain-terms view can start from them |
 | There are 39 kinds of module. Size and life are on nearly every emitter; size over life, speed, frame animation and alpha over life on most | Those come first |
 | About half of the emitters (9,792) use one fire-and-smoke material, whose colour comes from a temperature and a hue | **Colour is often in the material, not in the modules.** Seen on a library spark the game has in red and in blue: the start colour is the same red in both, and the material's hue differs |
@@ -87,7 +87,7 @@ This makes two probes the first work, before any editor. EDGEfx's own session ru
 
 P-P's answer decides the tool's feel: seconds from a change to seeing it, not a game restart each time. So the game stays the preview, and the editor sketch stays "later, perhaps".
 
-P-F's answer adds a piece of work: **a writer for the packed copy**, which turns an emitter's modules into the form the game plays. It can be checked without the game: written from the modules of the game's own emitters, it must give the same bytes the game ships.
+P-F's answer adds a piece of work: **a writer for the packed copy**, which turns an emitter's modules into the form the game plays. It can be checked without the game: written from the modules of the game's own emitters, it must give the same bytes the game ships. **Written on 2026-12-15, for the modules' values:** right for 98.6% of the game's emitters ([the packed format](packed-format.md)). What the render data keeps beside them, how many particles among it, comes next.
 
 ## The first slice: change a game effect
 
@@ -173,5 +173,5 @@ The owner said yes to all of these on 2026-12-15: the first four before the prob
 
 | Question | Settled by |
 |---|---|
-| How every kind of module is packed | Reading the game's files, checked against the game's own bytes |
+| How the rest of an emitter's render data is written: how many particles, the first frame, collision, events | Reading the game's files, checked against the game's own |
 | Do ten effects of different kinds play as the game's own do? | The rest of P-F |

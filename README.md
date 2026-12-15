@@ -35,8 +35,11 @@ Particle effects in the world come first. Screen effects come later.
 
 | Folder | What |
 |---|---|
-| `docs/` | The design, the tests and the brand images |
+| `docs/` | The design, the tests, [the packed format](docs/packed-format.md) the game plays its particles from, and the brand images |
+| `src/particles/` | Packs an emitter's modules into that format |
+| `test/` | Unit tests: `node --test test/packed.test.ts` (Node 24) |
 | `images/` | The extension's activity bar icon |
+| `tools/probes/` | Checks against your own copy of the game, through REDbridge |
 | `tools/brand/` | Renders the banner, social image, Nexus picture, icon and badges: `.\tools\brand\render.ps1` |
 
 ## Credits

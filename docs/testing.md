@@ -10,6 +10,7 @@ No part of the tool is built yet. The two probes in [the design](design.md) come
 |---|---|---|
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
+| [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15. Run `tools/probes/packed-check.mjs` |
 | P-F, play: ten effects of different kinds play as the game's own do | In the game | Not built |
 | [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops was not tried |
 
