@@ -82,7 +82,7 @@ It plays copies of one small impact spark from the game's effects library, under
 |---|---|
 | A clone under its own names plays | With REDnode's own calls, nothing added to REDnode |
 | **The game plays the packed copy** | Tried with size only. A change in the modules alone does not show |
-| Colour changes in the material | The material is read where it stands; it has no packed copy |
+| Colour can be changed in the material | Only the material's hue was changed, and it showed; the packed copy was left as it was |
 | **A changed effect plays after a swap, with no restart** | The log has each swap at about 0.14 s (136 and 140 ms) |
 
 **After:** with the game closed, remove `edgefx_probe.archive` from `archive\pc\mod`, and the development folder from REDnode's settings.
