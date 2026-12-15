@@ -4,7 +4,7 @@ title: Design
 
 # EDGEfx: design
 
-Draft 4, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 added the results of the probe in the game; draft 4 adds the ten effects' results. Status: **agreed with the owner on 2026-12-15:** the answers under "Settled with the owner", and the phases X0 to X6 in their order, with the packed format worked out first. No part of the tool is built.
+Draft 4, 2026-12-15. Draft 1 was written by the EDGEweb session from a talk with the owner that day; draft 2 added what EDGEfx's own session read from the game's files, and the owner's answers to the four open questions; draft 3 added the results of the probe in the game; draft 4 adds the ten effects' results. Status: **agreed with the owner on 2026-12-15:** the answers under "Settled with the owner", and the phases X0 to X6 in their order, with the packed format worked out first. X0 is built; the tool itself starts with X1.
 
 ## The owner's direction
 
@@ -135,7 +135,7 @@ The design above is written from the game's files and from the other EDGE tools,
 
 | Phase | Delivers | Needs first | Ends with |
 |---|---|---|---|
-| **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered |
+| **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered. **Done 2026-12-15** |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
 | **X2 Change** | Clone and Modify, the plain-terms changes, Try in Game, Add to Project | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
 | **X3 Pictures** | Another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |

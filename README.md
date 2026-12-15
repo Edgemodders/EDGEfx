@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="docs/design.md"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: planned">
+  <a href="https://edgemodders.github.io/EDGEfx/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
+  <img src="docs/assets/brand/badges/status.svg" alt="status: in development">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -12,10 +12,10 @@
 
 An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the rest, changed in plain terms and tried in the running game. Part of the [EDGE platform](https://edgemodders.ai) by EDGEmodders.
 
-**[Design](docs/design.md)** &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
+**[Docs](https://edgemodders.github.io/EDGEfx/)** &middot; [Design](docs/design.md) &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
 
 > [!NOTE]
-> **Status: planned. There is nothing to install yet.** The design and its phases are agreed, and the first probe passed in the game on 2026-12-15: a changed copy of one of the game's sparks played bigger and in blue, swapped in without a restart ([tests](docs/testing.md)). The extension itself is not started.
+> **Status: in development. There is nothing to install yet.** The skeleton of the extension is built (phase X0): a side bar that is still empty. What it stands on is proven in the game ([tests](docs/testing.md), 2026-12-15): effects written by EDGEfx play as the game's own do, with more particles where asked, and a change shows without a restart. Next is X1: finding the game's effects and reading them in plain words.
 
 ## The idea
 
@@ -36,11 +36,25 @@ Particle effects in the world come first. Screen effects come later.
 | Folder | What |
 |---|---|
 | `docs/` | The design, the tests, [the packed format](docs/packed-format.md) the game plays its particles from, and the brand images |
-| `src/particles/` | Writes that format from an emitter's readable side, copies an effect under new names, changes how many particles it has |
-| `test/` | Unit tests: `node --test test/*.test.ts` (Node 24) |
+| `src/` | The VS Code extension (`edgemodders.edgefx`). `particles/` writes that format from an emitter's readable side, copies an effect under new names, changes how many particles it has |
+| `test/` | Unit tests, `npm test` |
 | `images/` | The extension's activity bar icon |
+| `nexus/` | The Nexus Mods page's source and upload settings (there is no page yet) |
+| `tools/smoke/` | Tries the packaged extension in a VS Code of its own |
 | `tools/probes/` | Checks against your own copy of the game, through REDbridge |
+| `tools/release/`, `release-notes.mjs`, `nexus-zip.mjs`, `check-bbcode.mjs` | Serve the Release workflow |
 | `tools/brand/` | Renders the banner, social image, Nexus picture, icon and badges: `.\tools\brand\render.ps1` |
+
+## Build
+
+```powershell
+npm install
+npm run typecheck
+npm run build
+npm test
+```
+
+Press F5 in VS Code to run it. More in [Dev setup](docs/dev-setup.md).
 
 ## Credits
 
