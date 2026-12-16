@@ -8,7 +8,6 @@ import { DOCS_URL, LIBRARY_URL, PLAY_URL, WORK_URL } from './links.ts';
 import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor } from './play.ts';
 import { redcode } from './redcode.ts';
-import { LIBRARY_OPEN } from './work/items.ts';
 import { registerWork } from './workCommands.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
@@ -20,7 +19,6 @@ export function activate(context: vscode.ExtensionContext): void {
   const project = new ProjectView();
   const library = new LibraryView();
   project.view = vscode.window.createTreeView('edgefx.project', { treeDataProvider: project });
-  void vscode.commands.executeCommand('setContext', 'edgefx.libraryOpen', LIBRARY_OPEN);
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
   const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {

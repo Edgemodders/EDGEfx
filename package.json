@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -323,12 +323,12 @@
         },
         {
           "command": "edgefx.addToLibrary",
-          "when": "view == edgefx.desk && viewItem == edgefx.desk && edgefx.libraryOpen",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
           "group": "inline@2"
         },
         {
           "command": "edgefx.addToLibrary",
-          "when": "view == edgefx.desk && viewItem == edgefx.desk && edgefx.libraryOpen",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
           "group": "navigation@3"
         },
         {
@@ -358,7 +358,7 @@
         },
         {
           "command": "edgefx.addToLibrary",
-          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/ && edgefx.libraryOpen",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/",
           "group": "navigation@2"
         },
         {
@@ -477,13 +477,7 @@
       },
       {
         "view": "edgefx.library",
-        "when": "edgefx.libraryOpen",
-        "contents": "Effects you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on an effect on the Desk puts one here. The first time, it asks where the Library goes.\n[About the EDGE Library](command:edgefx.docs.library)"
-      },
-      {
-        "view": "edgefx.library",
-        "when": "!edgefx.libraryOpen",
-        "contents": "Effects you keep for good will wait here, in the [EDGE Library](command:edgefx.docs.library) that every EDGE tool shares. EDGEfx cannot add to it yet: the Library has to know effects first."
+        "contents": "Effects you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on an effect on the Desk puts one here.\n[About the EDGE Library](command:edgefx.docs.library)"
       }
     ]
   },

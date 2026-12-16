@@ -2,19 +2,13 @@
 // waits, or in the EDGE Library, one folder of the modder's that every EDGE tool shares. Both hold the
 // same shape, so Add to Library is a copy: a folder <name>.effect.asset\ with asset.json and the effect at
 // its game path under source\archive. The Library's rules are EDGEbuilder's (docs/library.md, "Shared
-// rules"), and the root and the folders are handled as EDGEhack's library.ts does (MIT).
+// rules", the kind effect), and the root and the folders are handled as EDGEhack's library.ts does (MIT).
 // No VS Code imports.
 import { execFileSync } from 'node:child_process';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-
-/**
- * Whether `effect` is one of the kinds in the Library's shared rules. Asked for in EDGEbuilder #16. Until it
- * is, EDGEfx puts nothing into the Library. EDGEFX_LIBRARY=1 turns it on for the smoke test.
- */
-export const LIBRARY_OPEN = process.env.EDGEFX_LIBRARY === '1';
 
 const SUFFIX = '.effect.asset';
 const ANY_ITEM = /\.(asset|bake)$/i;

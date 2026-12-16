@@ -20,5 +20,5 @@ Nothing is released yet.
 - **Play in the Game** plays an effect in front of V, and **Stop** stops it. Needs REDnode and EDGEfx's small app for it: https://edgemodders.github.io/EDGEfx/play.html
 - **Clone to the Desk** makes a copy of a game effect under a name of your own. The **Desk** keeps the effects you work on, and **Add to Project** takes one into your REDcode project, under the mod's own name. A copy cannot be changed or played in the game yet.
 - The **Project** view shows the effects and particle systems of the project open in REDcode.
-- The **Library** view, for effects in the EDGE Library. EDGEfx cannot add to it yet: https://edgemodders.github.io/EDGEfx/desk-library.html
+- **Add to Library** keeps an effect for good in the EDGE Library, the folder every EDGE tool shares, for use in any project. **Refresh from Library** brings a project up to the Library's version: https://edgemodders.github.io/EDGEfx/desk-library.html
 - Needs REDcode, which reads the game's files.

@@ -23,6 +23,7 @@ A copy cannot be changed or played in the game yet. Both come with the next phas
 |---|---|
 | A click | Opens its page |
 | **Add to Project** | Copies it into the project open in REDcode |
+| **Add to Library** | Keeps it in the EDGE Library, for use in any project |
 | **Duplicate...** | Makes another copy on the Desk, under another name |
 | **Open in REDcode** | Opens the file in REDcode's editor |
 | **Remove from the Desk...** | Moves it to the Recycle Bin, after asking |
@@ -37,6 +38,7 @@ Shows the `.effect` and `.particle` files in the open project's `source/archive`
 |---|---|
 | A click | Opens an effect's page. A particle system opens in REDcode |
 | **Refresh from Library** | Shows when the Library has a newer version than the one the project took. Takes it, after asking |
+| **Add to Library** | Keeps the project's version in the EDGE Library. An effect that came from there takes its place again, with a higher version, after asking |
 | **Reveal in File Explorer** | Shows the file in its folder |
 | **Copy the Path** | Copies its path in the game's files |
 | **Open in REDcode** | Opens the file in REDcode's editor |
@@ -48,7 +50,13 @@ Shows the `.effect` and `.particle` files in the open project's `source/archive`
 
 One folder of your own that every EDGE tool shares, for work you keep: [The EDGE Library](https://edgemodders.ai/wiki/library.html) in the EDGE wiki.
 
-**EDGEfx cannot add to it yet.** The Library's shared rules have to name effects first, which EDGEfx has [asked for](https://github.com/Edgemodders/EDGEbuilder/issues/16). Until then **Add to Library** is hidden.
+**Add to Library**, on an effect on the Desk or in a project, asks where:
+
+1. The first time any EDGE tool needs the Library, where its folder goes.
+2. Which of your folders in it the effect goes in. The one used last comes first, and **New Folder...** makes one.
+3. **In that folder**, or **Use the game path**, which puts it in the game's own folders under the one you picked.
+
+An effect already in the Library is replaced where it is, with its version raised, after asking. A project that took the older version shows **Refresh from Library** beside it.
 
 | On an effect in the Library | What it does |
 |---|---|

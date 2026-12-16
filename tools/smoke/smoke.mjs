@@ -68,7 +68,7 @@ fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
 fs.mkdirSync(library);
 fs.mkdirSync(path.join(T, 'edge'));
 fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: library }));
-Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json'), EDGEFX_LIBRARY: '1' });
+Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
 const dirs = ['--user-data-dir', path.join(T, 'ud'), '--extensions-dir', path.join(T, 'ex')];
 
 // A VS Code started from another folder registers itself as the vscode:// link handler of this

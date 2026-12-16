@@ -29,11 +29,6 @@ test('every command a menu uses is there, and the pictures are', () => {
   for (const file of [pkg.icon, pkg.contributes.viewsContainers.activitybar[0].icon]) assert.ok(fs.existsSync(file), file);
 });
 
-test('nothing offers Add to Library until its rules have effects (src/work/items.ts, LIBRARY_OPEN)', () => {
-  const adds = pkg.contributes.menus['view/item/context'].filter((i: { command: string }) => i.command === 'edgefx.addToLibrary');
-  assert.ok(adds.length && adds.every((i: { when: string }) => i.when.endsWith('&& edgefx.libraryOpen')));
-});
-
 test("the app for the game has what the extension calls, and the version it says", () => {
   const manifest = JSON.parse(fs.readFileSync('rednode/rednode-app.json', 'utf8'));
   assert.deepEqual([manifest.id, manifest.version], [APP, APP_VERSION]);

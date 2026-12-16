@@ -130,7 +130,7 @@ Agreed with the owner on 2026-12-15, who asked that EDGEfx take the views the ot
 | **Cloning** | Brought forward from X2, or the Desk would be empty. The copy is the same effect under a new path. Every one of the game's 4,382 effects was cloned and read back with the same values ([tests](testing.md#the-desk-project-and-library-views)) |
 | **Paths** | `edgefx\<name>.effect` on the Desk and in the Library, `<mod name>\fx\<name>.effect` in a project, so two mods never ship the same path |
 | **The item** | The Library's shape on the Desk too: `<name>.effect.asset` with `asset.json` and `source/archive`. EDGEfx adds one field, `from`: the game effect it was copied from |
-| **The Library** | Built, and tried by script. **Add to Library** is hidden until `effect` is one of the kinds in the Library's shared rules, asked in [EDGEbuilder #16](https://github.com/Edgemodders/EDGEbuilder/issues/16). To open it: `LIBRARY_OPEN` in `src/work/items.ts` |
+| **The Library** | `effect` is one of the kinds in the Library's [shared rules](https://edgemodders.github.io/EDGEbuilder/library.html#items) since their draft 6, 2026-12-15 ([EDGEbuilder #16](https://github.com/Edgemodders/EDGEbuilder/issues/16)), and **Add to Library** shows since EDGEfx 0.0.5 |
 
 Not taken: a **Game Assets** view, since Effects is that for EDGEfx. A **Properties** view, with the selected emitter's colour, size, count and time, comes with X2, when there is something to edit.
 
@@ -174,7 +174,7 @@ The design above is written from the game's files and from the other EDGE tools,
 
 ## What it needs from the other repos
 
-Each becomes a `request` issue once the owner agrees. One is filed, EDGEbuilder's.
+Each becomes a `request` issue once the owner agrees. One was filed, EDGEbuilder's, and is done.
 
 | Repo | Need |
 |---|---|
@@ -182,7 +182,7 @@ Each becomes a `request` issue once the owner agrees. One is filed, EDGEbuilder'
 | REDnode | Nothing for P-P: it plays, stops and swaps effects with what it has. A handle from the effects system called directly is lost at once; the game's own script operation keeps it, so EDGEfx plays through that |
 | EDGEmat | A frame sheet as an output of its texture making; the emitter's material opened in EDGEmat from EDGEfx |
 | REDcode | The Project view convention; packing; perhaps the 3D view for a sketch later |
-| EDGEbuilder | An `effect` kind in the Library's shared rules ([#16](https://github.com/Edgemodders/EDGEbuilder/issues/16), filed 2026-12-15); later, placing an effect in a scene |
+| EDGEbuilder | An `effect` kind in the Library's shared rules: done 2026-12-15 ([#16](https://github.com/Edgemodders/EDGEbuilder/issues/16)); later, placing an effect in a scene |
 | EDGEweb | A dashboard entry (code `FX`), then a card, a platform section and a wiki section at the first release |
 
 ## Settled with the owner

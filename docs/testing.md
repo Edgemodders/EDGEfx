@@ -21,7 +21,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## X1: find, read and play
 
-**Build:** EDGEfx 0.0.4 (`npm run package`). What steps 8 to 13 test is the same since 0.0.2. With the app EDGEfx 0.1.0 for REDnode inside it.
+**Build:** EDGEfx 0.0.5 (`npm run package`). What steps 8 to 13 test is the same since 0.0.2. With the app EDGEfx 0.1.0 for REDnode inside it.
 
 **By script, 2026-12-15, on 0.0.2:** `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and stand-ins for REDcode and for the running game: pass, 13 of 13 checks. Besides, the page was made for all 4,382 effects of game 2.51 without an error, and 15 of 15 picture sheets tried could be read. **Not tried by script:** the real REDcode, and the app in the real game.
 
@@ -31,7 +31,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In VS Code: Extensions, `...`, **Install from VSIX...**, pick `E:\Modding\Cyberpunk 2077\EDGEfx\edgefx-0.0.4.vsix` | EDGEfx installed, and its icon (a burst of sparks) in the bar at the side |
+| 1 | In VS Code: Extensions, `...`, **Install from VSIX...**, pick `E:\Modding\Cyberpunk 2077\EDGEfx\edgefx-0.0.5.vsix` | EDGEfx installed, and its icon (a burst of sparks) in the bar at the side |
 | 2 | Click the icon | A message that EDGEfx reads the game's effects, with a count, for about 20 seconds; then kinds with numbers, from Explosions 195 to Other 600 |
 | 3 | Reload the window and click the icon again | The list at once, with no reading |
 | 4 | Press the magnifying glass, type `looping steam with sound`, press Enter | Fewer effects, steam among them. **Look:** are these what you would expect from those words? |
@@ -47,13 +47,13 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## The Desk, Project and Library views
 
-**Build:** EDGEfx 0.0.4 (`edgefx-0.0.4.vsix`, from `npm run package`): 0.0.3 with shorter texts in the empty Desk and Library, which were cut off in a narrow side bar.
+**Build:** EDGEfx 0.0.5 (`edgefx-0.0.5.vsix`, from `npm run package`). Since 0.0.3, which the steps below were run on: shorter texts in the empty Desk and Library, and **Add to Library** shows (steps 10 to 13).
 
 **By EDGEfx's own scripts, 2026-12-15:**
 
 | Check | Result |
 |---|---|
-| `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and REDbridge 0.23.0, and stand-ins for REDcode and the running game. It clones an effect, adds it to a project and to a Library of its own, and refreshes the project from there. The Library part is switched on for the test only | Pass, 32 of 32 |
+| `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and REDbridge 0.23.0, and stand-ins for REDcode and the running game. It clones an effect, adds it to a project and to a Library of its own, and refreshes the project from there. The Library part was switched on for the test only until 0.0.5 | Pass, 32 of 32 |
 | `tools/probes/clone-check.mjs`: each of the game's 4,382 effects cloned, read back and compared | 4,380 the same. In 2, two emitters share one drawer object, which REDbridge writes twice with the same values; it does so too when the effect is not changed |
 
 **All 9 steps, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. Step 8 was stopped at its questions with **Cancel**, since the Recycle Bin is the owner's own. Step 1's look is the owner's, from pictures.
@@ -70,7 +70,11 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 6 | Press **Add to Project** on **Test Fire** again | A question whether to replace it. Press **Cancel** |
 | 7 | Right-click **Test Fire**, **Duplicate...**, press Enter | **Test Fire copy** on top of the Desk |
 | 8 | Remove `test_fire` from the Project view, and both effects from the Desk, with the bin beside each | A question each time, then they are gone, and in the Recycle Bin |
-| 9 | Read the Library view | It says EDGEfx cannot add to the Library yet. There was no **Add to Library** on the Desk |
+| 9 | On 0.0.3 only: read the Library view | It says EDGEfx cannot add to the Library yet. There was no **Add to Library** on the Desk |
+| 10 | Clone `lib_fire_medium` to the Desk as `Test Fire` again. Point at it and press **Add to Library** | A list of the Library's folders, or first where the Library should go when there is none. Pick one |
+| 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
+| 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
+| 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
 
 ## P-F, files: written back with nothing lost
 
