@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -463,7 +463,7 @@
     "viewsWelcome": [
       {
         "view": "edgefx.desk",
-        "contents": "Effects you work on wait here, until you add them to a project.\n[Clone an Effect to the Desk](command:edgefx.desk.clone)\nOr press the plus beside an effect in the Effects view."
+        "contents": "Effects you work on wait here, until you add them to a project.\n[Clone an Effect to the Desk](command:edgefx.desk.clone)"
       },
       {
         "view": "edgefx.project",
@@ -483,7 +483,7 @@
       {
         "view": "edgefx.library",
         "when": "!edgefx.libraryOpen",
-        "contents": "Effects you keep for good will wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nEDGEfx cannot add to it yet: the Library has to know effects first.\n[About the EDGE Library](command:edgefx.docs.library)"
+        "contents": "Effects you keep for good will wait here, in the [EDGE Library](command:edgefx.docs.library) that every EDGE tool shares. EDGEfx cannot add to it yet: the Library has to know effects first."
       }
     ]
   },

@@ -23,6 +23,8 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
   private words: string[] = [];
+  /** A search that left few effects shows them all at once. */
+  private few = false;
   text = '';
   view: vscode.TreeView<Node> | undefined;
 
@@ -46,6 +48,7 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       let all: Entry[];
       try { all = (await this.hub.catalog()).entries; } catch (e) { this.tell(undefined); return [{ note: e instanceof Error ? e.message : String(e) }]; }
       const found = all.filter((e) => matches(e, this.words));
+      this.few = this.words.length > 0 && found.length <= 60;
       this.tell(this.words.length ? `${found.length} with "${this.text}"` : `${all.length}`);
       if (!found.length) return [{ note: 'No effect has all those words. Try fewer, such as "steam".' }];
       const kinds = group(found, (e) => e.kind);
@@ -74,8 +77,7 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       item.command = { command: 'edgefx.openEffect', title: 'Open', arguments: [e] };
       return item;
     }
-    const few = this.words.length > 0 && node.entries.length <= 12;
-    const item = new vscode.TreeItem('place' in node ? node.place : node.kind, few ? Expanded : Collapsed);
+    const item = new vscode.TreeItem('place' in node ? node.place : node.kind, this.few ? Expanded : Collapsed);
     // Opened or closed by hand is kept apart for each search.
     item.id = `${this.words.join(' ')}|${node.kind}|${'place' in node ? node.place : ''}`;
     item.description = String(node.entries.length);

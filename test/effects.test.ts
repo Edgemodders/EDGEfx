@@ -131,3 +131,12 @@ test('the page: every value escaped, no style in the HTML, the sheet and its gri
   assert.deepEqual(ticks(2), [0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2]);
   assert.deepEqual(ticks(0), [0]);
 });
+
+test('a short word is not found in the middle of things: "lib" is not Phantom Liberty', () => {
+  const at = (path: string) => entryOf(path, file([emitter()]));
+  const finds = (path: string, text: string) => matches(at(path), wanted(text));
+  assert.ok(finds('base\\fx\\_library\\fire\\lib_fire.effect', 'lib fire'));
+  assert.ok(!finds('ep1\\fx\\fire\\big_fire.effect', 'lib fire'));
+  assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'liberty fire'));
+  assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'ep1 fire'));
+});

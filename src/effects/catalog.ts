@@ -93,11 +93,15 @@ const SMALL = new Set(['a', 'an', 'the', 'of', 'from', 'in', 'on', 'at', 'to', '
 /** The words a search asks for, without the small ones. */
 export const wanted = (text: string): string[] => split(text).filter((w) => !SMALL.has(w));
 
-/** Whether an effect has every word asked for: each has to begin one of its words, a plural also its singular. */
+/**
+ * Whether an effect has every word asked for: each has to begin one of its words, a plural also its singular.
+ * Up to three letters have to begin a word of its path, or be a whole word besides: "lib" is not Phantom Liberty.
+ */
 export function matches(entry: Entry, words: string[]): boolean {
   if (!words.length) return true;
-  const has = ` ${split(entry.path).join(' ')} ${entry.words} `;
-  return words.every((w) => has.includes(` ${w}`) || (w.length > 3 && w.endsWith('s') && has.includes(` ${w.slice(0, -1)}`)));
+  const inPath = ` ${split(entry.path).join(' ')} `;
+  const has = `${inPath}${entry.words} `;
+  return words.every((w) => (w.length <= 3 ? inPath.includes(` ${w}`) || has.includes(` ${w} `) : has.includes(` ${w}`) || (w.endsWith('s') && has.includes(` ${w.slice(0, -1)}`))));
 }
 
 // ---- Reading ---------------------------------------------------------------------------------
