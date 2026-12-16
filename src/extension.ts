@@ -1,23 +1,34 @@
-// EDGEfx's extension, at X1 (docs/design.md): the game's effects in the side bar, each with a page that
-// says what it plays, and Play in the running game.
+// EDGEfx's extension (docs/design.md): the game's effects in the side bar, each with a page that says what
+// it plays, and Play in the running game (X1); and the modder's own effects, in the Desk, Project and
+// Library views every EDGE tool has.
 import * as vscode from 'vscode';
-import type { Entry } from './effects/catalog.ts';
 import { EffectsView, type Node } from './effectsView.ts';
-import { Hub } from './hub.ts';
-import { DOCS_URL, PLAY_URL } from './links.ts';
+import { Hub, type Shown } from './hub.ts';
+import { DOCS_URL, LIBRARY_URL, PLAY_URL, WORK_URL } from './links.ts';
 import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor } from './play.ts';
 import { redcode } from './redcode.ts';
+import { LIBRARY_OPEN } from './work/items.ts';
+import { registerWork } from './workCommands.ts';
+import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
   const hub = new Hub(context);
   const effects = new EffectsView(hub);
   effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true });
+  const desk = new DeskView();
+  const project = new ProjectView();
+  const library = new LibraryView();
+  project.view = vscode.window.createTreeView('edgefx.project', { treeDataProvider: project });
+  void vscode.commands.executeCommand('setContext', 'edgefx.libraryOpen', LIBRARY_OPEN);
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
-  const chosen = async (from: Node | Entry | undefined): Promise<Entry | undefined> => {
+  const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {
     if (from && 'entry' in from) return from.entry;
     if (from && 'path' in from) return from;
+    if (from && 'project' in from) return shownFile(from.project);
+    if (from && 'desk' in from) return shownItem(from.desk, 'desk');
+    if (from && 'library' in from) return shownItem(from.library, 'library');
     const { entries } = await hub.catalog();
     const pick = await vscode.window.showQuickPick(entries.map((entry) => ({ label: entry.name, description: `${entry.kind} · ${entry.place}`, entry })), { placeHolder: "One of the game's effects", matchOnDescription: true });
     return pick?.entry;
@@ -49,10 +60,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     effects.view,
+    vscode.window.createTreeView('edgefx.desk', { treeDataProvider: desk }), project.view, vscode.window.createTreeView('edgefx.library', { treeDataProvider: library }),
+    desk.watch(), project.watch(), library.watch(),
+    ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
     command('edgefx.openEffect', async (from) => { const e = await chosen(from); if (e) await EffectPage.show(hub, e); }),
     command('edgefx.play', async (from, ahead?: number) => {
       const e = await chosen(from);
       if (!e) return;
+      if (e.file) throw new Error('An effect of your own cannot be played yet. That comes with changing one.');
       const request = requestFor(e, typeof ahead === 'number' ? ahead : undefined);
       EffectPage.say('Asking the game. The first time, press Allow in the game.');
       try {
@@ -83,9 +98,12 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!e) return;
       const api = await redcode();
       if (!api.openFile) throw new Error('Opening a file needs a newer REDcode. Update it in the Extensions view.');
-      await api.openFile(e.path);
+      await api.openFile(e.file ?? e.path);
     }),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
+    command('edgefx.docs.desk', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-desk`))),
+    command('edgefx.docs.project', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-project`))),
+    command('edgefx.docs.library', () => vscode.env.openExternal(vscode.Uri.parse(LIBRARY_URL))),
   );
 }
 

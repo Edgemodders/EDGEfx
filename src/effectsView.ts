@@ -11,6 +11,8 @@ const ICONS: Record<string, string> = {
   Fire: 'flame', 'Smoke and steam': 'cloud', 'Water and liquids': 'beaker', 'Holograms and glitches': 'broadcast', 'Lights and lasers': 'lightbulb', 'Marks and decals': 'paintcan', Nature: 'bug', 'On the screen': 'device-desktop', Other: 'symbol-misc',
 };
 
+export const iconOf = (kind: string) => new vscode.ThemeIcon(ICONS[kind] ?? 'symbol-misc');
+
 const group = (entries: Entry[], by: (e: Entry) => string) => {
   const out = new Map<string, Entry[]>();
   for (const e of entries) { const k = by(e); const l = out.get(k); if (l) l.push(e); else out.set(k, [e]); }
@@ -77,7 +79,7 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
     // Opened or closed by hand is kept apart for each search.
     item.id = `${this.words.join(' ')}|${node.kind}|${'place' in node ? node.place : ''}`;
     item.description = String(node.entries.length);
-    item.iconPath = 'place' in node ? vscode.ThemeIcon.Folder : new vscode.ThemeIcon(ICONS[node.kind] ?? 'symbol-misc');
+    item.iconPath = 'place' in node ? vscode.ThemeIcon.Folder : iconOf(node.kind);
     return item;
   }
 }

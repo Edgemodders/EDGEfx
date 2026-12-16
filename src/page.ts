@@ -1,14 +1,13 @@
 // The effect page: what an effect plays, in plain words, with its timeline, its emitters and their
 // picture sheets. One page that shows the effect picked last, so browsing does not pile up tabs.
 import * as vscode from 'vscode';
-import type { Entry } from './effects/catalog.ts';
 import { esc, render } from './effects/pageHtml.ts';
-import type { Hub } from './hub.ts';
+import type { Hub, Shown } from './hub.ts';
 import { requestFor } from './play.ts';
 
 export class EffectPage {
   private static open: EffectPage | undefined;
-  private entry: Entry | undefined;
+  private entry: Shown | undefined;
   private textures: string[] = [];
   private turn = 0;
 
@@ -26,13 +25,14 @@ export class EffectPage {
       if (!this.entry) return;
       if (m.do === 'play') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead);
       if (m.do === 'stop') void vscode.commands.executeCommand('edgefx.stop');
+      if (m.do === 'clone') void vscode.commands.executeCommand('edgefx.desk.clone', this.entry);
       if (m.do === 'copy') void vscode.commands.executeCommand('edgefx.copyPath', this.entry);
       if (m.do === 'open') void vscode.commands.executeCommand('edgefx.openInREDcode', this.entry);
     });
   }
 
   /** Shows an effect's page, in the page already open when there is one. */
-  static async show(hub: Hub, entry: Entry): Promise<void> {
+  static async show(hub: Hub, entry: Shown): Promise<void> {
     if (!EffectPage.open) {
       EffectPage.open = new EffectPage(vscode.window.createWebviewPanel('edgefx.effect', 'Effect', vscode.ViewColumn.Active, {
         enableScripts: true, retainContextWhenHidden: true,
@@ -50,18 +50,18 @@ export class EffectPage {
     void EffectPage.open?.panel.webview.postMessage({ said: text });
   }
 
-  private async load(entry: Entry): Promise<void> {
+  private async load(entry: Shown): Promise<void> {
     const turn = ++this.turn;
     this.entry = entry;
     this.textures = [];
     this.panel.title = entry.name;
-    this.panel.webview.html = this.shell('<p class="loading">Reading the effect from the game…</p>');
+    this.panel.webview.html = this.shell('<p class="loading">Reading the effect…</p>');
     try {
-      const { entry: full, info } = await this.hub.effect(entry.path);
+      const { entry: full, info } = await this.hub.effect(entry);
       if (turn !== this.turn) return; // another effect was picked meanwhile
       this.entry = full;
       this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
-      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead));
+      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file));
     } catch (e) {
       if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);
     }

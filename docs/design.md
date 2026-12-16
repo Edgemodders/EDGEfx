@@ -120,6 +120,20 @@ Agreed with the owner on 2026-12-15, with **Play** brought forward from X2, sinc
 
 It reads the game's files and changes nothing.
 
+## The views: Desk, Project, Library, Effects
+
+Agreed with the owner on 2026-12-15, who asked that EDGEfx take the views the other EDGE tools share. Built the same day in EDGEfx 0.0.3; its hand test is not run. How they work, for modders: [The Desk, the Project and the Library](desk-library.md).
+
+| Part | How it works |
+|---|---|
+| **The look** | EDGEhack's order, icons, questions and empty-view texts. The Effects view stays as X1 made it, below the three |
+| **Cloning** | Brought forward from X2, or the Desk would be empty. The copy is the same effect under a new path. Every one of the game's 4,382 effects was cloned and read back with the same values ([tests](testing.md#the-desk-project-and-library-views)) |
+| **Paths** | `edgefx\<name>.effect` on the Desk and in the Library, `<mod name>\fx\<name>.effect` in a project, so two mods never ship the same path |
+| **The item** | The Library's shape on the Desk too: `<name>.effect.asset` with `asset.json` and `source/archive`. EDGEfx adds one field, `from`: the game effect it was copied from |
+| **The Library** | Built, and tried by script. **Add to Library** is hidden until `effect` is one of the kinds in the Library's shared rules, asked in [EDGEbuilder #16](https://github.com/Edgemodders/EDGEbuilder/issues/16). To open it: `LIBRARY_OPEN` in `src/work/items.ts` |
+
+Not taken: a **Game Assets** view, since Effects is that for EDGEfx. A **Properties** view, with the selected emitter's colour, size, count and time, comes with X2, when there is something to edit.
+
 ## AI in EDGEfx
 
 | Use | How | Cost |
@@ -151,7 +165,7 @@ The design above is written from the game's files and from the other EDGE tools,
 |---|---|---|---|
 | **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered. **Done 2026-12-15** |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
-| **X2 Change** | Clone and Modify, the plain-terms changes, Try in Game, Add to Project | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
+| **X2 Change** | The plain-terms changes, a Properties view for them, Try in Game. Cloning, Add to Project and the Desk, Project and Library views came first, in 0.0.3 | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
 | **X3 Pictures** | Another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
 | **X4 New** | An effect from nothing; emitters added and removed | X2 | |
 | **X5 Use** | Hand an effect to EDGEbuilder, EDGEdirector, EDGEhack | Each tool's own request | |
@@ -160,7 +174,7 @@ The design above is written from the game's files and from the other EDGE tools,
 
 ## What it needs from the other repos
 
-Each becomes a `request` issue once the owner agrees. None is filed. The two probes need none so far.
+Each becomes a `request` issue once the owner agrees. One is filed, EDGEbuilder's.
 
 | Repo | Need |
 |---|---|
@@ -168,7 +182,7 @@ Each becomes a `request` issue once the owner agrees. None is filed. The two pro
 | REDnode | Nothing for P-P: it plays, stops and swaps effects with what it has. A handle from the effects system called directly is lost at once; the game's own script operation keeps it, so EDGEfx plays through that |
 | EDGEmat | A frame sheet as an output of its texture making; the emitter's material opened in EDGEmat from EDGEfx |
 | REDcode | The Project view convention; packing; perhaps the 3D view for a sketch later |
-| EDGEbuilder | An `effect` kind in the Library's shared rules; later, placing an effect in a scene |
+| EDGEbuilder | An `effect` kind in the Library's shared rules ([#16](https://github.com/Edgemodders/EDGEbuilder/issues/16), filed 2026-12-15); later, placing an effect in a scene |
 | EDGEweb | A dashboard entry (code `FX`), then a card, a platform section and a wiki section at the first release |
 
 ## Settled with the owner

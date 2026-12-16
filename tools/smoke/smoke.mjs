@@ -1,7 +1,7 @@
 // EDGEfx's smoke test: installs the packaged extension into a VS Code of its own, with a scratch
 // profile, and uses it the way a modder does: the game's effects are read into the side bar, one is
-// found by a word, its page opens with its pictures, and Play reaches the game. Never the installed
-// VS Code. The game's files are really read, through REDbridge and a stand-in REDcode (stub/); the
+// found by a word, its page opens with its pictures, Play reaches the game, and a copy of it goes to the
+// Desk, into a project and into a Library of the test's own. Never the installed VS Code. The game's files are really read, through REDbridge and a stand-in REDcode (stub/); the
 // running game is a stand-in for REDnode's editor channel, which keeps what it is asked.
 //
 //   npm run package && npm run smoke
@@ -9,7 +9,7 @@
 // Environment: EFX_CODE (a Code.exe that is not the one in use; default the newest build in
 // .vscode-test/ here or in the EDGEdeck repo beside this one), EFX_BRIDGE (REDbridge.exe; default the
 // newest one EDGEdeck or REDcode fetched), EFX_GAME (the game folder). Everything it writes is in
-// .vscode-test/smoke (git-ignored), with pictures of the window, list.png and page.png.
+// .vscode-test/smoke (git-ignored), with pictures of the window: list.png, page.png, work.png.
 import { execFileSync, spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
@@ -38,7 +38,7 @@ fs.mkdirSync(path.join(T, 'ud', 'User'), { recursive: true });
 fs.mkdirSync(path.join(T, 'work'), { recursive: true });
 fs.writeFileSync(path.join(T, 'ud', 'User', 'settings.json'), JSON.stringify({
   'security.workspace.trust.enabled': false, 'workbench.startupEditor': 'none', 'telemetry.telemetryLevel': 'off',
-  'update.mode': 'none', 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false,
+  'update.mode': 'none', 'window.dialogStyle': 'custom', 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false,
 }));
 const log = (...a) => console.log('[smoke]', ...a);
 let failed = 0;
@@ -62,7 +62,13 @@ const rednode = http.createServer((req, res) => {
 await new Promise((r) => rednode.listen(0, '127.0.0.1', r));
 fs.mkdirSync(path.join(T, 'local', 'REDnode'), { recursive: true });
 fs.writeFileSync(path.join(T, 'local', 'REDnode', 'editor.json'), JSON.stringify({ port: rednode.address().port, token: 'smoke' }));
-Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME });
+const mod = path.join(T, 'mod');
+const library = path.join(T, 'library');
+fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
+fs.mkdirSync(library);
+fs.mkdirSync(path.join(T, 'edge'));
+fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: library }));
+Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json'), EDGEFX_LIBRARY: '1' });
 const dirs = ['--user-data-dir', path.join(T, 'ud'), '--extensions-dir', path.join(T, 'ex')];
 
 // A VS Code started from another folder registers itself as the vscode:// link handler of this
@@ -112,13 +118,41 @@ try {
     return true;
   };
   const shoot = async (name) => { const shot = (await send('Page.captureScreenshot', { format: 'png' })).result?.data; if (shot) { fs.writeFileSync(path.join(T, name), Buffer.from(shot, 'base64')); log('picture', path.join(T, name)); } };
+  const key = async (key, code = key, n = { Enter: 13, F1: 112, Escape: 27 }[key]) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: n }); };
+  /** Types into the box at the top, over what it holds, and presses Enter. */
+  const type = async (text) => {
+    await until("document.querySelector('.quick-input-widget input')?.offsetParent && document.activeElement?.closest('.quick-input-widget') ? true : null");
+    await wait(300);
+    if (text !== null) { await run("document.activeElement.select?.()"); await send('Input.insertText', { text }); await wait(600); }
+    await key('Enter');
+    await wait(500);
+  };
+  /** The rows of one view: what is in its part of the side bar. */
+  const pane = (name) => `[...document.querySelectorAll('.sidebar .pane')].find((p) => p.querySelector('.pane-header .title')?.innerText.toLowerCase() === '${name.toLowerCase()}')`;
+  const rowsOf = (name) => `[...(${pane(name)}?.querySelectorAll('.monaco-list-row') ?? [])]`;
+  /** A button on a view's row, as the mouse finds it: over the row first. */
+  const rowButton = async (view, label, button) => {
+    const row = `${rowsOf(view)}.find((e) => e.querySelector('.label-name')?.innerText === '${label}')`;
+    const p = await until(`(() => { const r = ${row}?.getBoundingClientRect(); return r ? { x: r.x + 40, y: r.y + r.height / 2 } : null; })()`, 20);
+    if (!p) return false;
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...p });
+    await wait(300);
+    return click(`${row}?.querySelector('.action-label[aria-label^="${button}"]')`);
+  };
+  const dialog = async (button) => { const ok = await click(`[...document.querySelectorAll('.monaco-dialog-box .monaco-button')].find((b) => b.innerText.trim() === '${button}')`); await wait(400); return ok; };
   const rows = "[...document.querySelectorAll('.sidebar .monaco-list-row')].map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())";
+  const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 4 ? h : null; })()");
+  check(heads?.join(' ') === 'desk project library effects', `the side bar has its views: ${heads}`);
   const t0 = Date.now();
   const kinds = await until(`(() => { const r = ${rows}; return r.includes('Explosions') ? r : null; })()`, 240);
   check(kinds, `the game's effects are listed by kind (${((Date.now() - t0) / 1000).toFixed(0)} s the first time): ${(kinds ?? []).slice(0, 4).join(', ')}`);
   await wait(800);
   await shoot('list.png');
 
+  // A view's buttons show once the mouse is over it.
+  const over = await until(`(() => { const r = ${pane('Effects')}?.getBoundingClientRect(); return r ? { x: r.x + 60, y: r.y + 60 } : null; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
   check(await click("document.querySelector('.sidebar .action-label[aria-label^=\"Find an Effect\"]')"), 'Find an Effect opens');
   await until("document.querySelector('.quick-input-widget input')?.offsetParent && document.activeElement?.closest('.quick-input-widget') ? true : null");
   await send('Input.insertText', { text: 'lib fire medium' });
@@ -163,6 +197,44 @@ try {
     check(asked.some((a) => a.call === 'stop'), 'Stop asks it to stop');
     await wait(500);
     await shoot('page.png');
+
+    // The Desk, the project and the Library.
+    await inner(`${doc}.querySelector('[data-do="clone"]').click()`);
+    await type('My Blue Fire');
+    const desk = path.join(T, 'local', 'EDGEfx', 'desk', 'my_blue_fire.effect.asset');
+    check(await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire') || null`), 'Clone to the Desk puts a copy on the Desk, under the name typed');
+    check(fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire.effect')), 'with its file at a game path of its own');
+    let own;
+    for (let i = 0; i < 20 && own?.h1 !== 'My Blue Fire'; i++) { await wait(500); own = await inner(`(() => { const d = ${doc}; return d.querySelector('h1') && { h1: d.querySelector('h1').innerText, kind: d.querySelector('.kind').innerText, emitters: d.querySelectorAll('.emitter').length, play: !!d.querySelector('[data-do="play"]') }; })()`); }
+    check(own?.h1 === 'My Blue Fire' && own.emitters === 7 && !own.play, `its page reads the copy: ${own?.kind}, ${own?.emitters} emitters, no Play`);
+
+    check(await until(`/No REDcode project is open/.test(${pane('Project')}?.innerText) || null`), 'with no project open, the Project view says so');
+    await key('F1');
+    await type('>Smoke: Open the Project');
+    check(await until(`/has no effects yet/.test(${pane('Project')}?.innerText) || null`), 'with one open, it says the project has no effects');
+    check(await rowButton('Desk', 'My Blue Fire', 'Add to Project'), 'Add to Project, on the Desk');
+    check(await until(`${rowsOf('Project')}.some((e) => e.querySelector('.label-name')?.innerText === 'my_blue_fire') || null`), 'shows the effect in the Project view');
+    const taken = path.join(mod, 'source', 'archive', 'smoke_mod', 'fx', 'my_blue_fire.effect');
+    check(fs.existsSync(taken) && fs.readFileSync(taken).includes('smoke_mod\\fx\\my_blue_fire.particle'), "under the mod's own name, its particles too");
+
+    check(await rowButton('Desk', 'My Blue Fire', 'Add to Library'), 'Add to Library, on the Desk');
+    await type(null); // the top folder
+    await type(null); // right in it
+    const kept = path.join(library, 'my_blue_fire.effect.asset', 'asset.json');
+    check(await until(`${rowsOf('Library')}.some((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire') || null`) && fs.existsSync(kept), 'shows it in the Library view');
+    check(await rowButton('Library', 'My Blue Fire', 'Add to Project'), 'Add to Project, in the Library');
+    check(await dialog('Replace'), 'asks before it writes over the project\'s');
+    const note = () => { try { return JSON.parse(fs.readFileSync(path.join(mod, 'source', 'library.json'), 'utf8')).items; } catch { return []; } };
+    for (let i = 0; i < 20 && !note().length; i++) await wait(250);
+    check(note()[0]?.by === 'edgefx' && note()[0].version === 1, `and notes where it came from: ${note()[0]?.path}`);
+    check(await rowButton('Desk', 'My Blue Fire', 'Add to Library') && await dialog('Replace'), 'Add to Library again asks, and replaces it');
+    check(await until(`${rowsOf('Project')}.some((e) => /newer in the Library \\(v2\\)/.test(e.innerText)) || null`), 'the Project view says the Library has a newer one');
+    await wait(500);
+    await shoot('work.png');
+    check(await rowButton('Project', 'my_blue_fire', 'Refresh from Library') && await dialog('Refresh'), 'Refresh from Library asks');
+    for (let i = 0; i < 20 && note()[0]?.version !== 2; i++) await wait(250);
+    check(note()[0]?.version === 2 && await until(`${rowsOf('Project')}.every((e) => !/newer/.test(e.innerText)) || null`), 'and takes version 2');
+    check(await rowButton('Desk', 'My Blue Fire', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(desk), 'Remove from the Desk asks, and Cancel leaves it');
   }
   await Promise.race([send('Browser.close'), wait(1000)]); // it closes without an answer
 } catch (err) {

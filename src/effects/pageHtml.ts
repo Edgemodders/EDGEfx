@@ -43,14 +43,14 @@ function emitter(e: EmitterInfo, i: number): string {
 /** The distances the page offers, in metres. */
 export const DISTANCES = [2, 4, 8, 12, 20];
 
-/** The page's body for an effect. */
-export function render(entry: Entry, info: EffectInfo, ahead: number): string {
+/** The page's body for an effect. One of the modder's own (`own`) is not in the game yet, so it has no Play. */
+export function render(entry: Entry, info: EffectInfo, ahead: number, own = false): string {
   const emitters = info.systems.map((s) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map(emitter).join('')}`).join('');
   return `<main>
 <header><div><p class="kind">${esc(entry.kind)} · ${esc(entry.place)}</p><h1>${esc(entry.name)}</h1><p class="path"><code>${esc(entry.path)}</code></p></div>
-<div class="play"><button data-do="play" class="main">Play in the Game</button><button data-do="stop">Stop</button><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label><p class="said" role="status"></p></div></header>
+<div class="play">${own ? '<p class="none">A copy of your own. Changing it, and playing it in the game, are not in EDGEfx yet.</p>' : `<button data-do="play" class="main">Play in the Game</button><button data-do="stop">Stop</button><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>`}<p class="said" role="status"></p></div></header>
 <p class="summary">${esc(info.summary)}</p>
-<nav><button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
+<nav>${own ? '' : '<button data-do="clone">Clone to the Desk</button>'}<button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
 <h2>Timeline</h2>${timeline(info)}
 <h2>Emitters</h2>${emitters.includes('data-picture') ? '<p class="none">The pictures are shown as the game stores them. For most materials they are data, such as where the fire is and how thick, so their colours are not the ones in the game.</p>' : ''}${emitters || `<p class="none">${info.elsewhere.length ? 'Its particles are in files EDGEfx could not read.' : 'This effect has no particles.'}</p>`}
 ${info.elsewhere.length ? `<p class="none">Not read: ${info.elsewhere.map((p) => `<code>${esc(p)}</code>`).join(', ')}</p>` : ''}

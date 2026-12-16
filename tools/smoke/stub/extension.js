@@ -1,9 +1,12 @@
 // A stand-in REDcode for the smoke test: the parts of its API EDGEfx uses, over the real REDbridge on
-// the real game. Environment: EFX_BRIDGE (REDbridge.exe), EFX_GAME (the game folder).
+// the real game. Environment: EFX_BRIDGE (REDbridge.exe), EFX_GAME (the game folder), EFX_PROJECT (the
+// folder of the project that REDcode (stand-in): Open the Project opens).
 const { spawn } = require('node:child_process');
+const path = require('node:path');
+const vscode = require('vscode');
 
 let child;
-exports.activate = () => {
+exports.activate = (context) => {
   child = spawn(process.env.EFX_BRIDGE, ['--game', process.env.EFX_GAME], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
   let buffer = Buffer.alloc(0);
   let n = 0;
@@ -34,7 +37,16 @@ exports.activate = () => {
     search: (query, limit = 200) => call('archive.search', { query, limit }),
     toJson: (path) => call('cr2w.toJson', { path }),
     toPng: (path, outFile) => call('texture.toPng', { path, outFile }),
+    fileToJson: (file) => call('cr2w.fileToJson', { file }),
+    fromJson: (outFile, source) => call('cr2w.fromJson', { outFile, ...source }),
   };
-  return { apiVersion: 1, version: '99.0.0', bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {} };
+  const dir = process.env.EFX_PROJECT;
+  const opened = new vscode.EventEmitter();
+  let project;
+  context.subscriptions.push(vscode.commands.registerCommand('smoke.openProject', () => {
+    project = { name: 'Smoke Mod', modName: 'Smoke Mod', file: path.join(dir, 'Smoke Mod.cpmodproj'), dir, archive: path.join(dir, 'source', 'archive'), raw: path.join(dir, 'source', 'raw') };
+    opened.fire(project);
+  }));
+  return { apiVersion: 1, version: '99.0.0', bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {}, project: () => project, onDidChangeProject: opened.event, revealInProject: async () => true };
 };
 exports.deactivate = () => child?.stdin.end();

@@ -37,7 +37,7 @@ npm run package
 npm run smoke
 ```
 
-Installs the `.vsix` into a VS Code of its own, with a scratch profile in `.vscode-test/smoke` (git-ignored), and uses it as a modder does: reads the game's effects, finds one, opens its page, plays it. The game's files are really read, through REDbridge and a stand-in REDcode (`tools/smoke/stub`); the running game is a stand-in too. It never starts the installed VS Code: it takes `EFX_CODE`, or the newest build in `.vscode-test/` here or in the EDGEdeck repo beside this one. `EFX_BRIDGE` and `EFX_GAME` name REDbridge.exe and the game folder where the defaults do not fit.
+Installs the `.vsix` into a VS Code of its own, with a scratch profile in `.vscode-test/smoke` (git-ignored), and uses it as a modder does: reads the game's effects, finds one, opens its page, plays it, clones it to the Desk, and takes the copy into a project and a Library of the test's own. The game's files are really read, through REDbridge and a stand-in REDcode (`tools/smoke/stub`); the running game is a stand-in too. It never starts the installed VS Code: it takes `EFX_CODE`, or the newest build in `.vscode-test/` here or in the EDGEdeck repo beside this one. `EFX_BRIDGE` and `EFX_GAME` name REDbridge.exe and the game folder where the defaults do not fit.
 
 ## Check against the game
 
@@ -46,6 +46,8 @@ node tools/probes/packed-check.mjs "<REDbridge.exe>" "<Cyberpunk 2077 folder>"
 ```
 
 Writes every emitter's render data again and compares it with what the game ships ([the packed format](packed-format.html)). It reads your own copy of the game and writes nothing. Run it after any change in `src/particles/`.
+
+`tools/probes/clone-check.mjs` takes the same two arguments. It clones every effect of the game as **Clone to the Desk** does, in the system's temp folder, and compares each copy with the game's own (about a minute). Run it after a change in how an effect is copied, or with a new REDbridge.
 
 ## Package and release
 

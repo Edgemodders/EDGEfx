@@ -2,6 +2,7 @@
 // Found at runtime and never imported: the interfaces below copy the parts of REDcodeApi version 1 that
 // EDGEfx uses (https://edgemodders.github.io/REDcode/api.html).
 import * as vscode from 'vscode';
+import type { Project } from './work/project.ts';
 
 export const REDCODE = 'edgemodders.redcode-cyberpunk';
 
@@ -10,6 +11,9 @@ export interface Bridge {
   search(query: string, limit?: number): Promise<{ items: { name?: string | null }[] }>;
   toJson(path: string, outFile?: string): Promise<{ json: string | null }>;
   toPng(path: string, outFile: string): Promise<unknown>;
+  /** A file on disk, as toJson gives a game file. */
+  fileToJson(file: string): Promise<{ json: string | null }>;
+  fromJson(outFile: string, source: { json: string }): Promise<unknown>;
 }
 
 interface REDcodeApi {
@@ -18,6 +22,11 @@ interface REDcodeApi {
   gamePath(): string | undefined;
   /** Opens a file in REDcode's CR2W editor, read-only for a game path. */
   openFile?(target: string): Promise<void>;
+  /** The open project, and when another one is opened or it is closed. */
+  project(): Project | undefined;
+  onDidChangeProject: vscode.Event<Project | undefined>;
+  /** Selects a file of the open project in REDcode's Project view. */
+  revealInProject?(file: string): Promise<boolean>;
 }
 
 /** REDcode's API, activating REDcode if needed. Throws in words for the modder. */

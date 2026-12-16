@@ -9,6 +9,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | Test | Where | Result |
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Built 2026-12-15 (0.0.2). By script: pass. By hand: not run |
+| [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Built 2026-12-15 (0.0.3). By script: pass. By hand: not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -20,15 +21,15 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## X1: find, read and play
 
-**Build:** EDGEfx 0.0.2 (`edgefx-0.0.2.vsix`, from `npm run package`), with the app EDGEfx 0.1.0 for REDnode inside it.
+**Build:** EDGEfx 0.0.2 or 0.0.3 (`npm run package`): what is tested here is the same in both. With the app EDGEfx 0.1.0 for REDnode inside it.
 
-**By script, 2026-12-15:** `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and stand-ins for REDcode and for the running game: pass, 13 of 13 checks. Besides, the page was made for all 4,382 effects of game 2.51 without an error, and 15 of 15 picture sheets tried could be read. **Not tried by script:** the real REDcode, and the app in the real game.
+**By script, 2026-12-15, on 0.0.2:** `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and stand-ins for REDcode and for the running game: pass, 13 of 13 checks. Besides, the page was made for all 4,382 effects of game 2.51 without an error, and 15 of 15 picture sheets tried could be read. **Not tried by script:** the real REDcode, and the app in the real game.
 
 **Before:** VS Code with REDcode, which knows the game folder. For steps 8 to 13: the game with REDnode 0.78.1 or later and Codeware, a save loaded, V somewhere open.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In VS Code: Extensions, `...`, **Install from VSIX...**, pick `E:\Modding\Cyberpunk 2077\EDGEfx\edgefx-0.0.2.vsix` | EDGEfx installed, and its icon (a burst of sparks) in the bar at the side |
+| 1 | In VS Code: Extensions, `...`, **Install from VSIX...**, pick `E:\Modding\Cyberpunk 2077\EDGEfx\edgefx-0.0.3.vsix` | EDGEfx installed, and its icon (a burst of sparks) in the bar at the side |
 | 2 | Click the icon | A message that EDGEfx reads the game's effects, with a count, for about 20 seconds; then kinds with numbers, from Explosions 195 to Other 600 |
 | 3 | Reload the window and click the icon again | The list at once, with no reading |
 | 4 | Press the magnifying glass, type `looping steam with sound`, press Enter | Fewer effects, steam among them. **Look:** are these what you would expect from those words? |
@@ -41,6 +42,33 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Press **Stop** | **Look:** is the fire gone? |
 | 12 | Set **Metres ahead of V** to 8 and play it again. Then press the play button beside another effect in the list | **Look:** was the fire farther away, and did the other effect take its place? |
 | 13 | Play an effect without "loops" beside its name, such as `dest_paper_document` (under Breaking things) | **Look:** does it play again and again until you press **Stop**? |
+
+## The Desk, Project and Library views
+
+**Build:** EDGEfx 0.0.3 (`edgefx-0.0.3.vsix`, from `npm run package`).
+
+**By script, 2026-12-15:**
+
+| Check | Result |
+|---|---|
+| `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and REDbridge 0.23.0, and stand-ins for REDcode and the running game. It clones an effect, adds it to a project and to a Library of its own, and refreshes the project from there. The Library part is switched on for the test only | Pass, 32 of 32 |
+| `tools/probes/clone-check.mjs`: each of the game's 4,382 effects cloned, read back and compared | 4,380 the same. In 2, two emitters share one drawer object, which REDbridge writes twice with the same values; it does so too when the effect is not changed |
+
+**Not tried by script:** the real REDcode, and Remove to its end (the Recycle Bin).
+
+**Before:** EDGEfx 0.0.3 installed, as in X1's steps 1 and 2. A REDcode project you can put a test file in. The game is not needed.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Click EDGEfx's icon | **Desk**, **Project**, **Library** and **Effects**, from top to bottom. **Look:** do they look and act like the same views in the other EDGE tools? |
+| 2 | In Effects, find `lib fire medium`. Point at `lib_fire_medium`, press the plus, type `Test Fire` and press Enter | **Test Fire** on the Desk, and its page open: "Fire · On the Desk", 7 emitters, and no Play button |
+| 3 | With no project open, look at the Project view. Then open a project in REDcode | First "No REDcode project is open", then the project's name beside **Project** |
+| 4 | On the Desk, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view, and a message with its path, under the mod's name |
+| 5 | Press **Show in REDcode** in that message | The file selected in REDcode's own Project view |
+| 6 | Press **Add to Project** on **Test Fire** again | A question whether to replace it. Press **Cancel** |
+| 7 | Right-click **Test Fire**, **Duplicate...**, press Enter | **Test Fire copy** on top of the Desk |
+| 8 | Remove `test_fire` from the Project view, and both effects from the Desk, with the bin beside each | A question each time, then they are gone, and in the Recycle Bin |
+| 9 | Read the Library view | It says EDGEfx cannot add to the Library yet. There was no **Add to Library** on the Desk |
 
 ## P-F, files: written back with nothing lost
 

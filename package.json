@@ -1,8 +1,8 @@
 {
   "name": "edgefx",
   "displayName": "EDGEfx",
-  "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, and play it in the running game. Changing them comes next.",
-  "version": "0.0.2",
+  "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
+  "version": "0.0.3",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -54,8 +54,24 @@
     "views": {
       "edgefx": [
         {
+          "id": "edgefx.desk",
+          "name": "Desk",
+          "initialSize": 1
+        },
+        {
+          "id": "edgefx.project",
+          "name": "Project",
+          "initialSize": 1
+        },
+        {
+          "id": "edgefx.library",
+          "name": "Library",
+          "initialSize": 1
+        },
+        {
           "id": "edgefx.effects",
-          "name": "Effects"
+          "name": "Effects",
+          "initialSize": 2
         }
       ]
     },
@@ -111,10 +127,123 @@
         "title": "Open the Docs",
         "category": "EDGEfx",
         "icon": "$(book)"
+      },
+      {
+        "command": "edgefx.desk.clone",
+        "title": "Clone to the Desk...",
+        "category": "EDGEfx",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgefx.desk.duplicate",
+        "title": "Duplicate...",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.desk.remove",
+        "title": "Remove from the Desk...",
+        "category": "EDGEfx",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "edgefx.addToProject",
+        "title": "Add to Project",
+        "category": "EDGEfx",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "edgefx.addToLibrary",
+        "title": "Add to Library",
+        "category": "EDGEfx",
+        "icon": "$(library)"
+      },
+      {
+        "command": "edgefx.project.refreshFromLibrary",
+        "title": "Refresh from Library",
+        "category": "EDGEfx",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "edgefx.project.remove",
+        "title": "Remove from Project...",
+        "category": "EDGEfx",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "edgefx.library.copyToDesk",
+        "title": "Copy to the Desk",
+        "category": "EDGEfx",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "edgefx.library.remove",
+        "title": "Remove from Library",
+        "category": "EDGEfx",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "edgefx.reveal",
+        "title": "Reveal in File Explorer",
+        "category": "EDGEfx",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "edgefx.refreshViews",
+        "title": "Refresh",
+        "category": "EDGEfx",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "edgefx.docs.desk",
+        "title": "Open the Desk in the Docs",
+        "category": "EDGEfx",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgefx.docs.project",
+        "title": "Open the Project View in the Docs",
+        "category": "EDGEfx",
+        "icon": "$(book)"
+      },
+      {
+        "command": "edgefx.docs.library",
+        "title": "Open the Library in the Wiki",
+        "category": "EDGEfx",
+        "icon": "$(book)"
       }
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "edgefx.desk.clone",
+          "when": "view == edgefx.desk",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.docs.desk",
+          "when": "view == edgefx.desk",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgefx.refreshViews",
+          "when": "view == edgefx.project",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.docs.project",
+          "when": "view == edgefx.project",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgefx.refreshViews",
+          "when": "view == edgefx.library",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.docs.library",
+          "when": "view == edgefx.library",
+          "group": "navigation@9"
+        },
         {
           "command": "edgefx.find",
           "when": "view == edgefx.effects",
@@ -138,14 +267,14 @@
         {
           "command": "edgefx.openDocs",
           "when": "view == edgefx.effects",
-          "group": "2_docs"
+          "group": "navigation@9"
         }
       ],
       "view/item/context": [
         {
           "command": "edgefx.play",
           "when": "view == edgefx.effects && viewItem == edgefx.effect",
-          "group": "inline"
+          "group": "inline@1"
         },
         {
           "command": "edgefx.play",
@@ -166,9 +295,197 @@
           "command": "edgefx.openInREDcode",
           "when": "view == edgefx.effects && viewItem == edgefx.effect",
           "group": "2_file@2"
+        },
+        {
+          "command": "edgefx.desk.clone",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "inline@2"
+        },
+        {
+          "command": "edgefx.desk.clone",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "1_play@3"
+        },
+        {
+          "command": "edgefx.addToProject",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgefx.addToProject",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.desk.duplicate",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.addToLibrary",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk && edgefx.libraryOpen",
+          "group": "inline@2"
+        },
+        {
+          "command": "edgefx.addToLibrary",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk && edgefx.libraryOpen",
+          "group": "navigation@3"
+        },
+        {
+          "command": "edgefx.openInREDcode",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "y@1"
+        },
+        {
+          "command": "edgefx.desk.remove",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "inline@9"
+        },
+        {
+          "command": "edgefx.desk.remove",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "z@9"
+        },
+        {
+          "command": "edgefx.project.refreshFromLibrary",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect\\.newer$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgefx.project.refreshFromLibrary",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect\\.newer$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.addToLibrary",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/ && edgefx.libraryOpen",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.reveal",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "y@1"
+        },
+        {
+          "command": "edgefx.copyPath",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "y@2"
+        },
+        {
+          "command": "edgefx.openInREDcode",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "y@3"
+        },
+        {
+          "command": "edgefx.project.remove",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "inline@9"
+        },
+        {
+          "command": "edgefx.project.remove",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "z@9"
+        },
+        {
+          "command": "edgefx.addToProject",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgefx.addToProject",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.library.copyToDesk",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.reveal",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "navigation@3"
+        },
+        {
+          "command": "edgefx.library.remove",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "inline@9"
+        },
+        {
+          "command": "edgefx.library.remove",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "z@9"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "edgefx.desk.duplicate",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.desk.remove",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.addToProject",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.addToLibrary",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.project.refreshFromLibrary",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.project.remove",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.library.copyToDesk",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.library.remove",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.reveal",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.refreshViews",
+          "when": "false"
         }
       ]
-    }
+    },
+    "viewsWelcome": [
+      {
+        "view": "edgefx.desk",
+        "contents": "Effects you work on wait here, until you add them to a project.\n[Clone an Effect to the Desk](command:edgefx.desk.clone)\nOr press the plus beside an effect in the Effects view."
+      },
+      {
+        "view": "edgefx.project",
+        "when": "!edgefx.projectOpen",
+        "contents": "No REDcode project is open. Open one in REDcode to see its effects here.\n[Open REDcode's Side Bar](command:workbench.view.extension.redcode)"
+      },
+      {
+        "view": "edgefx.project",
+        "when": "edgefx.projectOpen",
+        "contents": "This project has no effects yet. EDGEfx looks for .effect and .particle files in source/archive.\nAdd to Project, on an effect on the Desk, puts one here."
+      },
+      {
+        "view": "edgefx.library",
+        "when": "edgefx.libraryOpen",
+        "contents": "Effects you keep for good wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nAdd to Library on an effect on the Desk puts one here. The first time, it asks where the Library goes.\n[About the EDGE Library](command:edgefx.docs.library)"
+      },
+      {
+        "view": "edgefx.library",
+        "when": "!edgefx.libraryOpen",
+        "contents": "Effects you keep for good will wait here, in the EDGE Library: one folder of your own that every EDGE tool shares.\nEDGEfx cannot add to it yet: the Library has to know effects first.\n[About the EDGE Library](command:edgefx.docs.library)"
+      }
+    ]
   },
   "scripts": {
     "build": "node esbuild.mjs",

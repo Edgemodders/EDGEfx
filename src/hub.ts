@@ -9,6 +9,11 @@ import { type EffectInfo, describeEffect } from './effects/describe.ts';
 import { type PlayRequest, play, stop } from './play.ts';
 import { game } from './redcode.ts';
 
+/** An effect a page can show: the game's, or one of the modder's, a file on disk. */
+export interface Shown extends Entry {
+  file?: string;
+}
+
 export class Hub {
   private reading: Promise<Catalog> | undefined;
   private readonly changed = new vscode.EventEmitter<void>();
@@ -53,16 +58,19 @@ export class Hub {
     this.changed.fire();
   }
 
-  async effect(file: string): Promise<{ entry: Entry; info: EffectInfo }> {
+  async effect(shown: Shown): Promise<{ entry: Shown; info: EffectInfo }> {
     const { bridge } = await game();
-    const json = JSON.parse((await bridge.toJson(file)).json ?? 'null');
-    if (!json) throw new Error(`${file} could not be read from the game.`);
+    const file = shown.path;
+    const json = JSON.parse((await (shown.file ? bridge.fileToJson(shown.file) : bridge.toJson(file))).json ?? 'null');
+    if (!json) throw new Error(`${shown.file ?? file} could not be read.`);
     let info = describeEffect(file, json);
     if (info.elsewhere.length) {
       const others = new Map<string, any>();
       for (const p of info.elsewhere) await bridge.toJson(p).then((r) => { const j = JSON.parse(r.json ?? 'null'); if (j?.Data?.RootChunk?.emitters) others.set(p, j); }).catch(() => undefined); // named on the page as not read
       if (others.size) info = describeEffect(file, json, others);
     }
+    // Its name, its kind and where it is are known from its row, and are not in the file.
+    if (shown.file) return { entry: { ...entryOf(file, json), name: shown.name, kind: shown.kind, place: shown.place, file: shown.file }, info };
     const known = (await this.catalog()).entries.find((e) => e.path === file);
     return { entry: known ?? entryOf(file, json), info };
   }
