@@ -105,8 +105,8 @@ const DRAWN: Record<string, string> = {
   EmitterOrientation: 'flat pictures that lie as the effect is turned',
   SphereAligned: 'flat pictures set round a ball',
   Screen: 'a picture over the whole screen',
-  Trail: 'a trail behind each one',
-  FacingTrail: 'a trail behind each one',
+  Trail: 'one ribbon, from each to the next',
+  FacingTrail: 'one ribbon that faces the camera, from each to the next',
   Beam: 'a beam to the place the effect points at',
   FacingBeam: 'a beam to the place the effect points at',
 };

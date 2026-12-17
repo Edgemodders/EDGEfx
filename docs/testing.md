@@ -10,7 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
-| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Partly run, 2026-12-17: on 0.1.0 a neon and a burning shape drew themselves in the air and stayed. The lightning drew nothing, and V's hand was not reached; both changed in 0.2.0, not run |
+| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0: neon, lightning and fire draw a shape in the air that stays, and a neon line follows V's right hand. Not run: lifting the pen, and fire from the hand |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -106,6 +106,16 @@ A probe for an idea of the owner's, for a mod of theirs: V draws a sign in the a
 | V's fists drew nothing | The app's own mistake: it asked for the hand's place in a way the game refused, and stopped there. The hand was never tried | Asked for with `api.$out` |
 
 **Before:** the game with REDnode 0.78.1 or later and Codeware, a save loaded, V somewhere dark with about 4 m free in front. `Projects\EDGEfx_Probe\apps` is already one of REDnode's Development folders.
+
+**The second run, 2026-12-17, the owner's, on 0.2.0:** "It all seems to work as written." By the app's log, with the game's own attachment to the slot `fx_right_hand` (the app's way of following the hand was not needed):
+
+| Step | Run |
+|---|---|
+| 2 to 5, the heart and the star in neon, both lightnings, the burning heart | Yes. So the faded picture was why half the ribbon showed late, and the emitter that stops was why the lightning drew nothing |
+| 6, neon from V's right hand | Yes |
+| 7, **Lift the pen**, and 9, fire from the hand | Not pressed |
+
+**What it means for a mod:** a sign can be drawn by V's own animation, with an effect attached to a slot on the hand. Next: the tip of the index finger (bone `RightHandIndex3`), and an animation from the owner.
 
 | | Do | Should see |
 |---|---|---|

@@ -154,3 +154,9 @@ test('a search REDbridge cuts short is asked for again in parts, until every fil
   assert.deepEqual(asked, ['.effect']);
   assert.deepEqual(await filesEnding({ search: search(1) }, '.effect'), every); // "two" and "zoo" need the letter before the last too
 });
+
+test('a trail is one ribbon through its particles, not a tail on each', () => {
+  const drawn = (type: string) => describeEffect('x.effect', file([emitter({ particleDrawer: { HandleId: '50', Data: { $type: `CParticleDrawer${type}` } } })])).systems[0].emitters[0].sentences.join(' ');
+  assert.match(drawn('Trail'), /Drawn as one ribbon, from each to the next/);
+  assert.match(drawn('FacingTrail'), /Drawn as one ribbon that faces the camera, from each to the next/);
+});
