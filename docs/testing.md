@@ -8,8 +8,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 
 | Test | Where | Result |
 |---|---|---|
-| [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, with two looks for the owner. Steps 8 to 13, in the game: not run |
-| [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin) and step 1's look, which are the owner's |
+| [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
+| [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 13, new in 0.0.5: not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -25,7 +25,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 **By script, 2026-12-15, on 0.0.2:** `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and stand-ins for REDcode and for the running game: pass, 13 of 13 checks. Besides, the page was made for all 4,382 effects of game 2.51 without an error, and 15 of 15 picture sheets tried could be read. **Not tried by script:** the real REDcode, and the app in the real game.
 
-**Steps 1 to 7, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** all as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. The list was read in 23.7 s. Installed from the command line, not from the menu as step 1 says. The looks of steps 4 and 6 are the owner's, from pictures. What the run showed was then changed in 0.0.4: `lib fire medium` found 13 effects, 9 of them only because "lib" also begins Phantom "Liberty", and finds 4 now; and a search that leaves 60 effects or fewer opens all its groups, where the largest stayed shut.
+**Steps 1 to 7, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** all as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. The list was read in 23.7 s. Installed from the command line, not from the menu as step 1 says. The owner judged the looks from pictures on 2026-12-16, on EDGEweb's results page: step 4, "Looks fine"; step 6, "It looks fine for now". What the run showed was then changed in 0.0.4: `lib fire medium` found 13 effects, 9 of them only because "lib" also begins Phantom "Liberty", and finds 4 now; and a search that leaves 60 effects or fewer opens all its groups, where the largest stayed shut.
 
 **Before:** VS Code with REDcode, which knows the game folder. For steps 8 to 13: the game with REDnode 0.78.1 or later and Codeware, a save loaded, V somewhere open.
 
@@ -56,7 +56,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | `npm run smoke`, in a VS Code 1.151.0 of its own, with the real game files and REDbridge 0.23.0, and stand-ins for REDcode and the running game. It clones an effect, adds it to a project and to a Library of its own, and refreshes the project from there. The Library part was switched on for the test only until 0.0.5 | Pass, 32 of 32 |
 | `tools/probes/clone-check.mjs`: each of the game's 4,382 effects cloned, read back and compared | 4,380 the same. In 2, two emitters share one drawer object, which REDbridge writes twice with the same values; it does so too when the effect is not changed |
 
-**All 9 steps, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. Step 8 was stopped at its questions with **Cancel**, since the Recycle Bin is the owner's own. Step 1's look is the owner's, from pictures.
+**All 9 steps, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. Step 8 was stopped at its questions with **Cancel**, since the Recycle Bin is the owner's own. The owner judged step 1's look from a picture on 2026-12-16, on EDGEweb's results page: "Yes".
 
 **Before:** EDGEfx installed, as in X1's steps 1 and 2. A REDcode project you can put a test file in. The game is not needed.
 
