@@ -10,7 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
-| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Built 2026-12-17, not run |
+| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Partly run, 2026-12-17: on 0.1.0 a neon and a burning shape drew themselves in the air and stayed. The lightning drew nothing, and V's hand was not reached; both changed in 0.2.0, not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -85,29 +85,40 @@ A probe for an idea of the owner's, for a mod of theirs: V draws a sign in the a
 
 **What the game's files say, 2026-12-17:** 194 of the 4,382 effects have an emitter drawn as a ribbon. A skid mark is the simplest: its particles live 30 s and never move, so the ribbon joins each particle to the next, along the wheel's path. No module makes particles on a mesh's surface. 435 effects change an object's own material over time, which is the other way to make a sign appear, from a mesh made for it.
 
-**Build:** EDGEfx signs in the air 0.1.0, in `Projects\EDGEfx_Probe` beside the repos. It holds changed copies of game effects, so it stays out of every repo. No emitter or module was added: only values changed, on both sides of each emitter.
+**Build:** EDGEfx signs in the air 0.2.0, in `Projects\EDGEfx_Probe` beside the repos. It holds changed copies of game effects, so it stays out of every repo. No emitter or module was added: only values changed, on both sides of each emitter.
 
 | Look | Made from | Changed |
 |---|---|---|
 | Neon | The glowing ribbon of the heavy machine gun's bullet trail | Lives 10 s in place of 0.11 s, 60 a second, 3 cm wide, blue |
-| Lightning | The ribbon of the mantis blades' electric trail | Lives 10 s in place of 0.1 s, 60 a second, 8 cm wide, pale blue |
+| Lightning 1 | The ribbon of the mantis blades' electric trail | Lives 10 s in place of 0.1 s, 60 a second, 15 cm wide, pale blue |
+| Lightning 2 | The neon's ribbon, with a picture of a bolt | 15 cm wide. A second way, in case the first does not show |
 | Fire | An orange ribbon, and the flames of the library's small fire | The flames live 8 to 10 s and stay where they are lit |
 
-**By script, 2026-12-17:** the four files read back with the values asked for, and each emitter's packed copy agrees with its readable side. The app ran outside the game with stand-ins for it. **Nothing has been seen in the game.**
+**By script, 2026-12-17:** the files read back with the values asked for, and each emitter's packed copy agrees with its readable side. The app ran outside the game with stand-ins for it.
+
+**The first run, 2026-12-17, the owner's, on 0.1.0:** "Very promising start! It looks like the concept will work."
+
+| Seen | Why | Changed in 0.2.0 |
+|---|---|---|
+| A heart and a star drew themselves in the air and stayed | An effect's particles stay where they were made when the effect is moved (`UpdateTransform`, 23 to 30 times a second) | |
+| Only the first half showed while drawing. The second half showed later | The ribbon's picture is stretched once over its whole length, and fades to nothing at one end (measured in the picture). So half of it could not be seen. That it is the only reason is not shown yet | A picture that is the same all along |
+| The lightning drew nothing | Most likely: its emitter makes particles for 0.12 s and then stops | Every ribbon's emitter goes on for as long as the effect plays |
+| V's fists drew nothing | The app's own mistake: it asked for the hand's place in a way the game refused, and stopped there. The hand was never tried | Asked for with `api.$out` |
 
 **Before:** the game with REDnode 0.78.1 or later and Codeware, a save loaded, V somewhere dark with about 4 m free in front. `Projects\EDGEfx_Probe\apps` is already one of REDnode's Development folders.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In the Mod Manager, switch **EDGEfx signs in the air** on and open it. Press **Add the test archive** | "Add: 1 swapped". This puts `edgefx_trail.archive` in the game's `archive/pc/mod` |
-| 2 | Press **Neon: heart** | **Look:** is a glowing heart drawn in the air, about 3 m ahead, and does it stay for about 10 s? |
-| 3 | Press **Lightning: heart**, and when it is gone, **Fire: heart** | **Look:** does the lightning crackle along the whole heart? **Look:** does the whole heart burn? |
-| 4 | Press **Neon: fast star** | A star half a metre wide, 1 m ahead, drawn in about a second. **Look:** are its lines straight and its points sharp? |
-| 5 | Take out V's fists. Press **Neon: V's hand**, close the overlay, then punch and walk about | **Look:** does the line start at V's right hand and follow it? **Look:** does it stay where it was drawn when V walks on? |
-| 6 | Open the overlay and press **Lift the pen** | **Look:** does the drawing stop at once, and the line stay a while? |
-| 7 | Only if step 5 drew nothing at the hand: switch **The app moves it with the hand** on, and do steps 5 and 6 again | **Look:** does it follow the hand now? |
-| 8 | Press **Fire: V's hand**, and do the same | **Look:** does V leave a burning line? |
-| 9 | Press **Clear** | Every line is gone. Copy the window's log for EDGEfx's session |
+| 1 | In the Mod Manager, switch **EDGEfx signs in the air** on and open it. Press **Add the test archive** | The log's first line says 0.2.0, then "Add: 1 swapped". This puts `edgefx_trail.archive` in the game's `archive/pc/mod` |
+| 2 | Press **Neon: heart** | **Look:** does the line keep up with the pen, so that the whole heart is there after 4 s? |
+| 3 | Press **Neon: fast star** | **Look:** is the whole star there at once, with straight lines and sharp points? |
+| 4 | Press **Lightning 1: heart**. When it is gone, **Lightning 2: heart** | **Look:** does each show, and which looks more like lightning? |
+| 5 | Press **Fire: heart** | **Look:** does the whole heart burn? |
+| 6 | Take out V's fists. Press **Neon: V's hand**, close the overlay, then punch and walk about | **Look:** does the line start at V's right hand and follow it? **Look:** does it stay where it was drawn when V walks on? |
+| 7 | Open the overlay and press **Lift the pen** | **Look:** does the drawing stop at once, and the line stay a while? |
+| 8 | Only if step 6 drew nothing at the hand: switch **The app moves it with the hand** on, and do steps 6 and 7 again | **Look:** does it follow the hand now? |
+| 9 | Press **Fire: V's hand**, and do the same | **Look:** does V leave a burning line? |
+| 10 | Press **Clear** | Every line is gone |
 
 ## P-F, files: written back with nothing lost
 
