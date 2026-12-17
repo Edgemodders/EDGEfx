@@ -9,7 +9,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | Test | Where | Result |
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
-| [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 13, new in 0.0.5: not run |
+| [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -57,6 +57,8 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | `tools/probes/clone-check.mjs`: each of the game's 4,382 effects cloned, read back and compared | 4,380 the same. In 2, two emitters share one drawer object, which REDbridge writes twice with the same values; it does so too when the effect is not changed |
 
 **All 9 steps, 2026-12-15, run by EDGEweb's session by script on 0.0.3:** as expected, with the real REDcode (0.10.13, in a trial EDGEkit 1.143.2) and REDbridge 0.23.0. Step 8 was stopped at its questions with **Cancel**, since the Recycle Bin is the owner's own. The owner judged step 1's look from a picture on 2026-12-16, on EDGEweb's results page: "Yes".
+
+**Steps 10 to 12, 2026-12-16, run by EDGEweb's session by script on 0.0.5:** as expected, with the real REDcode (0.10.13) and REDbridge 0.23.0, on a scratch Desk, Library and project. Besides the steps, **Add to Library** again made version 2, the Project view said the Library has a newer one, and **Refresh from Library** took it. Step 13 was left out, since the Recycle Bin is the owner's own. The run showed two small things, changed in 0.0.6: the message after a refresh was the same as after Add to Project, and the empty Library's link was cut off in a 300 px side bar.
 
 **Before:** EDGEfx installed, as in X1's steps 1 and 2. A REDcode project you can put a test file in. The game is not needed.
 

@@ -234,6 +234,7 @@ try {
     check(await rowButton('Project', 'my_blue_fire', 'Refresh from Library') && await dialog('Refresh'), 'Refresh from Library asks');
     for (let i = 0; i < 20 && note()[0]?.version !== 2; i++) await wait(250);
     check(note()[0]?.version === 2 && await until(`${rowsOf('Project')}.every((e) => !/newer/.test(e.innerText)) || null`), 'and takes version 2');
+    check(await until("[...document.querySelectorAll('.notification-toast')].some((e) => /is now the Library.s version 2/.test(e.innerText)) || null"), 'and says so');
     check(await rowButton('Desk', 'My Blue Fire', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(desk), 'Remove from the Desk asks, and Cancel leaves it');
   }
   await Promise.race([send('Browser.close'), wait(1000)]); // it closes without an answer

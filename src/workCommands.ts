@@ -92,7 +92,7 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
   };
 
   /** Writes an effect into the project, and says where it went. `item` is the Library's, when it came from there. */
-  const intoProject = async (project: Project, from: Item, to: string, fromLibrary: boolean): Promise<void> => {
+  const intoProject = async (project: Project, from: Item, to: string, fromLibrary: boolean, says = `${from.asset.name} is in ${project.name}, as ${to}.`): Promise<void> => {
     const file = fileInProject(project, to);
     if (fromLibrary) noteOf(project, file); // a note that cannot be read stops this before anything is written
     const { bridge } = await game();
@@ -101,7 +101,7 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
     setNote(project, file, fromLibrary ? from : undefined);
     refresh();
     const show = 'Show in REDcode';
-    void vscode.window.showInformationMessage(`${from.asset.name} is in ${project.name}, as ${to}.`, show).then(async (pressed) => { if (pressed === show) await (await redcode()).revealInProject?.(file); });
+    void vscode.window.showInformationMessage(says, show).then(async (pressed) => { if (pressed === show) await (await redcode()).revealInProject?.(file); });
   };
 
   return [
@@ -134,7 +134,7 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
       if (!f || !project || !root) return;
       const n = newer(project, libraryItems(root)).find((x) => x.path === f.path);
       if (!n) { void vscode.window.showInformationMessage('The project has the version the Library has.'); return; }
-      if (await sure(`Refresh ${n.item.asset.name} from the EDGE Library, version ${n.had ?? '?'} to ${n.item.asset.version}?`, "The Library's version takes the place of the project's: changes made to it in the project since are lost.", 'Refresh')) await intoProject(project, n.item, f.path, true);
+      if (await sure(`Refresh ${n.item.asset.name} from the EDGE Library, version ${n.had ?? '?'} to ${n.item.asset.version}?`, "The Library's version takes the place of the project's: changes made to it in the project since are lost.", 'Refresh')) await intoProject(project, n.item, f.path, true, `${n.item.asset.name} in ${project.name} is now the Library's version ${n.item.asset.version}.`);
     }),
     command('edgefx.project.remove', async (row: Row) => {
       const f = fileOf(row);
