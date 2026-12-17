@@ -5,6 +5,7 @@
 //
 // Needs Node 24 (it runs the TypeScript as it is).
 import { spawn } from 'node:child_process';
+import { filesEnding } from '../../src/effects/catalog.ts';
 import { OTHER_INIT_BITS, open, packModules } from '../../src/particles/packed.ts';
 import { alike, alikeBytes, besideData, handles } from '../../src/particles/renderData.ts';
 
@@ -45,9 +46,13 @@ const tally = { exact: 0, 'only rounding': 0, differs: 0, 'cannot pack': 0 };
 const byVersion = {};
 const reasons = {};
 const beside = {};
-const files = new Set();
-for (const kind of ['.effect', '.particle']) for (const item of (await call('archive.search', { query: kind, limit: 20000 })).items) if (item.name?.endsWith(kind) && item.name.includes(filter)) files.add(item.name);
-const list = [...files];
+const reader = { search: (query, limit) => call('archive.search', { query, limit }) };
+const list = [];
+for (const kind of ['.effect', '.particle']) {
+  const every = await filesEnding(reader, kind);
+  console.log(`${every.length} ${kind} files; the game has ${(await reader.search(kind, 1)).total}`);
+  list.push(...every.filter((f) => f.includes(filter)));
+}
 let at = 0;
 await Promise.all([1, 2, 3, 4].map(async () => {
   while (at < list.length) {
@@ -63,7 +68,9 @@ await Promise.all([1, 2, 3, 4].map(async () => {
         const should = besideData(e, resolve);
         for (const [k, v] of Object.entries(should)) {
           const [side, key] = k.split('.');
-          (beside[k] ??= { same: 0, other: 0 })[alike(v, (side === 'info' ? info : blob.updaterData)[key]) ? 'same' : 'other']++;
+          const b = (beside[k] ??= { same: 0, other: 0, 'newest version with another': null });
+          if (alike(v, (side === 'info' ? info : blob.updaterData)[key])) b.same++;
+          else { b.other++; b['newest version with another'] = Math.max(b['newest version with another'] ?? 0, blob.header.version); }
         }
         let result;
         try {

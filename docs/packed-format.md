@@ -12,16 +12,18 @@ Worked out on 2026-12-15 from the files of game 2.51 and nothing else. The code 
 
 `tools/probes/packed-check.mjs` packs the modules of every emitter in the game and compares the result with the copy the game ships.
 
-| 42,271 emitters, in 4,382 `.effect` files and 5,000 of the 5,629 `.particle` files | |
+| 44,804 emitters, in all 4,382 `.effect` files and all 5,629 `.particle` files | |
 |---|---|
-| Every byte the same | 26,785 |
-| The same but for the last bits of some numbers | 14,908 |
-| Different | 556 |
-| Refused: a module EDGEfx does not pack yet | 22 |
+| Every byte the same | 28,309 |
+| The same but for the last bits of some numbers | 15,846 |
+| Different | 625 |
+| Refused: a module EDGEfx does not pack yet | 24 |
 
-That is 98.6% right, and 99.6% for versions 10, 11 and 12 of the format, which hold 95% of the emitters. The check proves the bytes, not the look: **only a change of size has been played in the game.**
+That is 98.6% right, and 99.6% for versions 10, 11 and 12 of the format, which hold 94% of the emitters. The check proves the bytes, not the look: **only a change of size has been played in the game.**
 
-What the different ones are, counted once each where emitters repeat:
+The check ran over all the files on 2026-12-17. On 2026-12-15 it had missed 629 `.particle` files, since REDbridge's search gives 5,000 at most; the share that comes out right is the same.
+
+What the different ones are, counted once each where emitters repeat, as looked into on 2026-12-15 without those 629 files:
 
 | Versions | Different | Why |
 |---|---|---|
@@ -111,18 +113,18 @@ Bits 28 and 29 stand for the texture animation's first frame and bit 30 for coll
 
 ## Beside `data`
 
-The render data keeps more settings under names of their own. EDGEfx writes the ones below (`src/particles/renderData.ts`). The right-hand column is how many of the 42,271 emitters say the same on both sides.
+The render data keeps more settings under names of their own. EDGEfx writes the ones below (`src/particles/renderData.ts`). The right-hand column is how many of the 44,804 emitters say the same on both sides.
 
 | Setting | Written as | The same |
 |---|---|---|
-| The most particles at once | A copy | 42,260 |
-| Each level of detail: bursts, delay, duration, switch distance, sorting | Copies | 42,199, with the birth rate |
+| The most particles at once | A copy | 44,792 |
+| Each level of detail: bursts, delay, duration, switch distance, sorting | Copies | 44,727, with the birth rate |
 | Birth rate | Sampled like any value; none is an empty list | |
 | Loops, particles at the start, wind, sub-frame emission, the four masks, priority, kill on collision | Copies | All |
-| Simulated in its own space | A copy | 42,258 |
+| Simulated in its own space | A copy | 44,791 |
 | First frame of a texture animation | Sampled like any value | All |
-| Turbulence: noise interval, duration | Copies; 0 without the module | 42,183 and 42,168 |
-| Wrap and back lighting | Copies | 40,802 and 40,955: all of those in version 10 and later |
+| Turbulence: noise interval, duration | Copies; 0 without the module | 44,712 and 44,691 |
+| Wrap and back lighting | Copies | 43,133 and 43,296: all of those in version 6 and later |
 
 **How many** changes three of them together, since any one can be the limit: the bursts, the birth rate and the most at once.
 

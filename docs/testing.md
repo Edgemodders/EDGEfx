@@ -13,7 +13,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
-| [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of 42,271 emitters, 2026-12-15; the settings beside it, 97% to 100% each. Run `tools/probes/packed-check.mjs` |
+| [The packed copy, written from the modules](packed-format.md) | Files only | 98.6% of the game's 44,804 emitters, 2026-12-17; the settings beside it, 96% to 100% each. Run `tools/probes/packed-check.mjs` |
 | [P-F, play: ten effects of different kinds](#p-f-play-ten-effects) | In the game | Pass, 2026-12-15, but for two looks: the flies were seen and not compared, and "End softly" looked like "Stop at once" on the fire |
 | [P-P: a changed effect plays after a swap, with no restart](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass, 2026-12-15. Stopping an effect that loops passed the same day, with the ten effects |
 

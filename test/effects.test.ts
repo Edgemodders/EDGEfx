@@ -5,7 +5,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { type Entry, entryOf, kindOf, loadCatalog, matches, placeOf, readCatalog, saveCatalog, wanted } from '../src/effects/catalog.ts';
+import { type Entry, entryOf, filesEnding, kindOf, loadCatalog, matches, placeOf, readCatalog, saveCatalog, wanted } from '../src/effects/catalog.ts';
 import { between, describeEffect, direction, metres, num, seconds } from '../src/effects/describe.ts';
 import { render, ticks } from '../src/effects/pageHtml.ts';
 
@@ -139,4 +139,18 @@ test('a short word is not found in the middle of things: "lib" is not Phantom Li
   assert.ok(!finds('ep1\\fx\\fire\\big_fire.effect', 'lib fire'));
   assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'liberty fire'));
   assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'ep1 fire'));
+});
+
+test('a search REDbridge cuts short is asked for again in parts, until every file is there', async () => {
+  const names = ['a\\one.effect', 'a\\two.effect', 'a\\zoo.effect', 'a\\B.effect', 'a\\5.effect', 'a\\one.effects', 'a\\x.mesh'];
+  const asked: string[] = [];
+  const search = (cap: number) => async (query: string) => {
+    asked.push(query);
+    const all = names.filter((n) => n.toLowerCase().includes(query));
+    return { total: all.length, items: all.slice(0, cap).map((name) => ({ name })) };
+  };
+  const every = names.slice(0, 5).sort();
+  assert.deepEqual(await filesEnding({ search: search(100) }, '.effect'), every);
+  assert.deepEqual(asked, ['.effect']);
+  assert.deepEqual(await filesEnding({ search: search(1) }, '.effect'), every); // "two" and "zoo" need the letter before the last too
 });

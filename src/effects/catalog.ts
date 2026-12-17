@@ -126,13 +126,29 @@ export function entryOf(file: string, json: Json): Entry {
 }
 
 export interface Reader {
-  search(query: string, limit: number): Promise<{ items: { name?: string | null }[] }>;
+  /** `total` says how many there are: REDbridge gives 5,000 at most, however many are asked for. */
+  search(query: string, limit: number): Promise<{ total?: number; items: { name?: string | null }[] }>;
   toJson(path: string): Promise<{ json: string | null }>;
+}
+
+/**
+ * Every game file whose name ends in `ending`, in small letters, such as ".effect". An answer that is cut short is
+ * asked for again in parts, by the letter before the ending, and the letter before that where it has to.
+ */
+export async function filesEnding(reader: Pick<Reader, 'search'>, ending: string): Promise<string[]> {
+  const found = new Set<string>();
+  const ask = async (query: string): Promise<void> => {
+    const { items, total } = await reader.search(query, 5000);
+    for (const { name } of items) if (name?.toLowerCase().endsWith(query)) found.add(name);
+    if ((total ?? 0) > items.length && query.length < ending.length + 4) for (const c of 'abcdefghijklmnopqrstuvwxyz0123456789_-.() \\') await ask(c + query);
+  };
+  await ask(ending);
+  return [...found].sort();
 }
 
 /** Reads every effect of the game. An effect that cannot be read stays in the list by its name alone. */
 export async function readCatalog(game: string, reader: Reader, progress: (done: number, of: number) => void = () => {}, stopped: () => boolean = () => false): Promise<Catalog> {
-  const files = [...new Set((await reader.search('.effect', 20000)).items.map((i) => i.name ?? '').filter((n) => n.toLowerCase().endsWith('.effect')))].sort();
+  const files = await filesEnding(reader, '.effect');
   const entries: Entry[] = new Array(files.length);
   let next = 0;
   let done = 0;

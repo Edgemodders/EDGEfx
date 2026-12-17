@@ -32,7 +32,7 @@ Read from the game's own type descriptions and files through REDcode and REDbrid
 
 ### What a survey of the game's files showed
 
-All 4,382 `.effect` files and 5,000 of the 5,629 `.particle` files were read (the search stops at 5,000). The counts of emitters, modules and materials below are from the `.particle` files, with 18,829 emitters; the effects' own copies hold 23,442 more.
+All 4,382 `.effect` files and 5,000 of the 5,629 `.particle` files were read on 2026-12-15 (one search gives 5,000 at most). The check of the packed copy has since read them all. The counts of emitters, modules and materials below are from the `.particle` files, with 18,829 emitters; the effects' own copies hold 23,442 more.
 
 | Found | What it means for EDGEfx |
 |---|---|

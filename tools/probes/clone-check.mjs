@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { filesEnding } from '../../src/effects/catalog.ts';
 import { cloneEffect, print } from '../../src/particles/effect.ts';
 import { copyEffect } from '../../src/work/copy.ts';
 
@@ -50,7 +51,7 @@ const writer = {
 };
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-clones-'));
-const names = [...new Set((await call('archive.search', { query: '.effect', limit: 20000 })).items.map((i) => i.name).filter((n) => n?.endsWith('.effect')))].sort().filter((_, i) => i % Number(nth) === 0);
+const names = (await filesEnding({ search: (query, limit) => call('archive.search', { query, limit }) }, '.effect')).filter((_, i) => i % Number(nth) === 0);
 const tally = { same: 0, differs: 0, failed: 0 };
 const told = [];
 /** The first value that is not the same, by its path. */

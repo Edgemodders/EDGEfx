@@ -8,7 +8,7 @@ export const REDCODE = 'edgemodders.redcode-cyberpunk';
 
 export interface Bridge {
   readonly running?: boolean;
-  search(query: string, limit?: number): Promise<{ items: { name?: string | null }[] }>;
+  search(query: string, limit?: number): Promise<{ total?: number; items: { name?: string | null }[] }>;
   toJson(path: string, outFile?: string): Promise<{ json: string | null }>;
   toPng(path: string, outFile: string): Promise<unknown>;
   /** A file on disk, as toJson gives a game file. */
