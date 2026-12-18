@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",

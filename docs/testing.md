@@ -85,7 +85,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## Change an effect
 
-**Build:** EDGEfx 0.0.12 (`edgefx-0.0.12.vsix`), with its app for REDnode 0.2.0.
+**Build:** EDGEfx 0.0.13 (`edgefx-0.0.13.vsix`), with its app for REDnode 0.2.0.
 
 **By script, 2026-12-18:** unit tests for each change and for saving (78 tests in all); `npm run smoke`, 40 of 40, makes a Desk copy twice the size through **Change...** and sees it saved, version 2; `npm run smoke:mcp`, 17 of 17, changes size and hue through `fx_change` and checks the copy still agrees with itself; `tools/probes/change-check.mjs`: copies of 487 effects, every change at once, 2,497 emitters changed, none broken, 44 left as they were with their reasons. **Not tried:** what any change looks like in the game.
 
@@ -103,7 +103,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## Try in Game, Solo and Where V looks
 
-**Build:** EDGEfx 0.0.11 (`edgefx-0.0.11.vsix`), with its app for REDnode 0.2.0.
+**Build:** EDGEfx 0.0.13 (`edgefx-0.0.13.vsix`), with its app for REDnode 0.2.0.
 
 **By script, 2026-12-18:** unit tests for Solo, the packing, the app's swap and its look along the camera, with stand-ins (73 in all); `npm run smoke`, 39 of 39, sees Solo and a Desk copy's Play pack EDGEfx's archive with the real REDbridge, send the swap, and play under `edgefx\try\`; over all of `lib_fire_medium`'s seven emitters, the copies the check reads still agree with themselves. **Not tried:** any of it in the game.
 
@@ -137,7 +137,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## Check the packed copy
 
-**Build:** EDGEfx 0.0.9 (`edgefx-0.0.9.vsix`, from `npm run package`).
+**Build:** EDGEfx 0.0.13 (`edgefx-0.0.13.vsix`, from `npm run package`).
 
 **By script, 2026-12-18:** unit tests for its verdicts and words (7 tests); `npm run smoke` presses it on `lib_fire_medium`'s page and sees its report open, 34 of 34 checks; `tools/probes/check-all.mjs` over all 10,011 effect and particle files of game 2.51: 27,332 emitters agree byte for byte, 15,317 but for rounding, 1,759 may agree, 372 disagree, 24 not checked.
 
