@@ -134,9 +134,9 @@ Agreed with the owner on 2026-12-15, who asked that EDGEfx take the views the ot
 
 Not taken: a **Game Assets** view, since Effects is that for EDGEfx. A **Properties** view, with the selected emitter's colour, size, count and time, comes with X2, when there is something to edit.
 
-## X2: changes in plain terms, a first slice (2026-12-18, proposed)
+## X2: changes in plain terms, a first slice (2026-12-18)
 
-Built on 2026-12-18 in 0.0.12 while the owner was away, at their word to build on without stopping; **its plan is not agreed yet**, so it may change or go. [Change an effect](change.md) says what it does.
+Built on 2026-12-18 in 0.0.12 while the owner was away, at their word to build on without stopping. **The owner agreed it the same day**, after it was built. [Change an effect](change.md) says what it does.
 
 | Part | How |
 |---|---|
@@ -145,7 +145,7 @@ Built on 2026-12-18 in 0.0.12 while the owner was away, at their word to build o
 | Where | **Change...** on a Desk, project or Library row and on its page; `fx_change` for assistants. Never a file in the game's folder |
 | Checked | Copies of 487 effects, all six changes at once: 2,497 emitters changed, none broken, 44 left as they were. Not tried in the game |
 
-Still to agree: whether these are the right changes and words, a Properties view, and changes over a particle's life.
+Still to plan: a Properties view, and changes over a particle's life.
 
 ## From a modder's questions (2026-12-18)
 
