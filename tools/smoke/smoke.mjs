@@ -143,6 +143,9 @@ try {
   const rows = "[...document.querySelectorAll('.sidebar .monaco-list-row')].map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())";
   const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 4 ? h : null; })()");
   check(heads?.join(' ') === 'desk project library effects', `the side bar has its views: ${heads}`);
+  const server = path.join(T, 'local', 'EDGEfx', 'server', 'edgefx-mcp.cjs');
+  for (let i = 0; i < 40 && !fs.existsSync(server); i++) await wait(250); // EDGEfx may still be starting
+  check(fs.existsSync(server) && fs.readFileSync(server).equals(fs.readFileSync(path.join(T, 'ex', fs.readdirSync(path.join(T, 'ex')).find((d) => d.startsWith('edgemodders.edgefx-')), 'dist', 'mcp', 'edgefx-mcp.cjs'))), 'the MCP server is put in its place for assistants');
   const t0 = Date.now();
   const kinds = await until(`(() => { const r = ${rows}; return r.includes('Explosions') ? r : null; })()`, 240);
   check(kinds, `the game's effects are listed by kind (${((Date.now() - t0) / 1000).toFixed(0)} s the first time): ${(kinds ?? []).slice(0, 4).join(', ')}`);

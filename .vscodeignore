@@ -6,6 +6,7 @@
 docs/**
 !docs/assets/brand/icon.png
 nexus/**
+packages/**
 src/**
 test/**
 tools/**

@@ -42,7 +42,8 @@ Particle effects in the world come first. Screen effects come later.
 | `rednode/` | EDGEfx's app for REDnode: plays an effect in front of V ([how to set it up](docs/play.md)) |
 | `images/` | The extension's activity bar icon |
 | `nexus/` | The Nexus Mods page's source and upload settings (there is no page yet) |
-| `tools/smoke/` | Tries the packaged extension in a VS Code of its own |
+| `packages/edgefx-mcp/` | The MCP server for assistants, built into one file beside the extension ([Assistants](docs/assistants.md)) |
+| `tools/smoke/` | Tries the packaged extension in a VS Code of its own, and the MCP server over stdio |
 | `tools/probes/` | Checks against your own copy of the game, through REDbridge |
 | `tools/release/`, `release-notes.mjs`, `nexus-zip.mjs`, `check-bbcode.mjs` | Serve the Release workflow |
 | `tools/brand/` | Renders the banner, social image, Nexus picture, icon and badges: `.\tools\brand\render.ps1` |

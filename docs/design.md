@@ -184,7 +184,7 @@ The design above is written from the game's files and from the other EDGE tools,
 | **X4 New** | An effect from nothing; emitters added and removed | X2 | |
 | **X5 Use** | Hand an effect to EDGEbuilder, EDGEdirector, EDGEhack | Each tool's own request | |
 | **X6 Screen effects** | To design | Its probe | |
-| **Beside these** | An MCP server (find, describe, clone, change, try) | X2 | |
+| **Beside these** | An MCP server. **Begun 2026-12-18** in 0.0.10 with what works ([Assistants](assistants.md)): find, describe, check, the Desk, clone, add, play and stop. Change and try join it with X2 | | |
 
 ## What it needs from the other repos
 

@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -222,6 +222,12 @@
         "title": "Check an Effect File...",
         "category": "EDGEfx",
         "icon": "$(checklist)"
+      },
+      {
+        "command": "edgefx.connectAssistant",
+        "title": "Connect an Assistant (MCP)...",
+        "category": "EDGEfx",
+        "icon": "$(plug)"
       }
     ],
     "menus": {
@@ -285,6 +291,16 @@
           "command": "edgefx.checkFile",
           "when": "view == edgefx.effects",
           "group": "1_list@2"
+        },
+        {
+          "command": "edgefx.connectAssistant",
+          "when": "view == edgefx.effects",
+          "group": "z_assistant@1"
+        },
+        {
+          "command": "edgefx.connectAssistant",
+          "when": "view == edgefx.desk",
+          "group": "z_assistant@1"
         }
       ],
       "view/item/context": [
@@ -516,6 +532,12 @@
         "view": "edgefx.library",
         "contents": "Effects you keep for good wait here, in the one folder every EDGE tool shares.\n[About the EDGE Library](command:edgefx.docs.library)"
       }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "edgefx.mcp",
+        "label": "EDGEfx"
+      }
     ]
   },
   "scripts": {
@@ -529,14 +551,17 @@
     "nexus-zip": "node tools/nexus-zip.mjs",
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",
-    "release:notes": "node tools/release-notes.mjs"
+    "release:notes": "node tools/release-notes.mjs",
+    "smoke:mcp": "node tools/smoke/mcp.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
     "@types/node": "^24.0.0",
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.28.2",
     "ovsx": "^1.3.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "zod": "^4.6.7"
   }
 }

@@ -10,11 +10,15 @@ import { NotPlayed, requestFor } from './play.ts';
 import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile, report } from './particles/check.ts';
+import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
 import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
   const hub = new Hub(context);
+  const out = vscode.window.createOutputChannel('EDGEfx');
+  installServer(context.extensionPath, (l) => out.appendLine(l));
+  context.subscriptions.push(out, ...registerWithEditor(String(context.extension.packageJSON.version), (l) => out.appendLine(l)));
   const effects = new EffectsView(hub);
   effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true });
   const desk = new DeskView();
@@ -108,6 +112,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Check', title: 'Check an effect or particle file', filters: { 'Effects and particle systems': ['effect', 'particle'] } });
       if (picked?.[0]) await showCheck(picked[0].fsPath.split(/[\\/]/).pop()!, picked[0].fsPath);
     }),
+    command('edgefx.connectAssistant', () => connectAssistant(context, out)),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
     command('edgefx.docs.desk', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-desk`))),
     command('edgefx.docs.project', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-project`))),

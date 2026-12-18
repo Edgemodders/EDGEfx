@@ -39,6 +39,8 @@ npm run smoke
 
 Installs the `.vsix` into a VS Code of its own, with a scratch profile in `.vscode-test/smoke` (git-ignored), and uses it as a modder does: reads the game's effects, finds one, opens its page, plays it, clones it to the Desk, and takes the copy into a project and a Library of the test's own. The game's files are really read, through REDbridge and a stand-in REDcode (`tools/smoke/stub`); the running game is a stand-in too. It never starts the installed VS Code: it takes `EFX_CODE`, or the newest build in `.vscode-test/` here or in the EDGEdeck repo beside this one. `EFX_BRIDGE` and `EFX_GAME` name REDbridge.exe and the game folder where the defaults do not fit.
 
+The MCP server has a smoke test of its own: `npm run build`, then `npm run smoke:mcp`. It runs `dist/mcp/edgefx-mcp.cjs` over stdio as an assistant does and calls every tool, with a Desk, Library and project of its own in `.vscode-test/mcp`. The game is not reached.
+
 ## Check against the game
 
 ```powershell

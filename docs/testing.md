@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
+| [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0: neon, lightning and fire draw a shape in the air that stays, and a neon line follows V's right hand. Not run: lifting the pen, and fire from the hand |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
@@ -79,6 +80,23 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
+
+## Assistants (MCP)
+
+**Build:** EDGEfx 0.0.10 (`edgefx-0.0.10.vsix`, from `npm run package`).
+
+**By script, 2026-12-18:** `npm run smoke:mcp` runs the server over stdio as an assistant does, with the real REDbridge and game files: 14 of 14 checks, every tool called, with a Desk, Library and project of its own. `fx_play` was called with no game, and said so. `npm run smoke` sees the extension put the server in its place: 35 of 35. **Not tried:** Claude Code itself, VS Code's own agents, and `fx_play` in the game.
+
+**Before:** EDGEfx 0.0.10 installed. Claude Code. For step 5, the game with REDnode and EDGEfx's app, as for Play in the Game.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In EDGEfx's Effects view, `...`, **Connect an Assistant (MCP)...**, **Connect Claude Code** | "EDGEfx is connected to Claude Code" |
+| 2 | Start a new Claude Code session. Type `/mcp` | `edgefx` with eight tools |
+| 3 | Ask it: "Find a looping steam effect with sound and describe it" | It answers with an effect from the game and what it plays, without asking you first |
+| 4 | Ask it: "Clone it to my Desk as Test Steam" | It asks you first. Then **Test Steam** on EDGEfx's Desk in VS Code |
+| 5 | With the game running, ask it to play the effect, then to stop it | It asks you first each time. **Look:** does it play in front of V, and stop? |
+| 6 | Remove **Test Steam** from the Desk | Gone |
 
 ## Check the packed copy
 

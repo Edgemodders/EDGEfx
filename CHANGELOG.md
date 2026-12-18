@@ -22,4 +22,5 @@ Nothing is released yet.
 - The **Project** view shows the effects and particle systems of the project open in REDcode.
 - **Add to Library** keeps an effect for good in the EDGE Library, the folder every EDGE tool shares, for use in any project. **Refresh from Library** brings a project up to the Library's version: https://edgemodders.github.io/EDGEfx/desk-library.html
 - **Check the Packed Copy** says whether each emitter's packed copy, which the game plays, agrees with the settings an editor shows, and names each value that differs. **Check an Effect File...** does it for any `.effect` or `.particle` on disk: https://edgemodders.github.io/EDGEfx/check.html
+- **An MCP server for AI assistants**, such as Claude Code: find, describe and check effects, play them in the game, and copy them to the Desk, a project or the Library. **Connect an Assistant (MCP)...** registers it, and VS Code's own agents see it by themselves: https://edgemodders.github.io/EDGEfx/assistants.html
 - Needs REDcode, which reads the game's files.

@@ -34,3 +34,6 @@ cache/
 
 # made from CHANGELOG.md by the Docs site workflow
 docs/changelog.md
+
+# made by the build from the server's bundle
+packages/edgefx-mcp/THIRD-PARTY-NOTICES.txt

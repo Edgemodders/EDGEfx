@@ -1,0 +1,163 @@
+// What EDGEfx's MCP server offers an assistant, as plain functions: the same work as the extension's
+// commands, without VS Code, so the server and the tests run them as they are. Each answers JSON-like
+// values; a failure throws, in words for the modder.
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, matches, readCatalog, saveCatalog, wanted } from '../effects/catalog.ts';
+import { describeEffect } from '../effects/describe.ts';
+import { checkFile, report } from '../particles/check.ts';
+import { play, requestFor, stop } from '../play.ts';
+import { copyEffect } from '../work/copy.ts';
+import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, libraryRoot, nameProblem, newOnDesk, safeFolder } from '../work/items.ts';
+import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
+import type { BridgeClient } from './redbridge.ts';
+
+type Json = Record<string, any>;
+
+export interface Host {
+  bridge(): Promise<BridgeClient>;
+  /** The Cyberpunk 2077 folder, or undefined when it was not found. */
+  game(): string | undefined;
+  /** Where the server keeps the list of effects. */
+  storage: string;
+  /** A WolvenKit project: the one named, else the server's own, else none. */
+  project(given?: string): (Project & { file: string }) | undefined;
+  /** For tests: plays and stops in the game. */
+  player?: { play: typeof play; stop: typeof stop };
+  version: string;
+}
+
+let reading: Promise<Catalog> | undefined;
+
+/** The game's effects: the kept list, or read from the game once (about 20 s). */
+async function catalog(host: Host): Promise<Catalog> {
+  const dir = host.game();
+  if (!dir) throw new Error('The Cyberpunk 2077 folder was not found. Pass --game or set EDGEFX_GAME_PATH.');
+  const file = path.join(host.storage, 'effects.json');
+  const stamp = gameStamp(dir);
+  const kept = loadCatalog(file, stamp);
+  if (kept) return kept;
+  reading ??= (async () => {
+    try {
+      const list = await readCatalog(stamp, await host.bridge());
+      saveCatalog(file, list);
+      return list;
+    } finally {
+      reading = undefined;
+    }
+  })();
+  return reading;
+}
+
+const line = (e: Entry) => ({ path: e.path, name: e.name, kind: e.kind, place: e.place, loops: e.loops, seconds: e.length, emitters: e.emitters, also: e.also });
+
+/** An effect named by its game path, or a file on disk. */
+async function read(host: Host, where: { path?: string; file?: string }): Promise<{ path: string; file?: string; json: Json }> {
+  if (!where.path && !where.file) throw new Error('Name an effect: its game path (path), or a file on disk (file).');
+  const bridge = await host.bridge();
+  const json = JSON.parse((await (where.file ? bridge.fileToJson(where.file) : bridge.toJson(where.path!))).json ?? 'null');
+  if (!json) throw new Error(`${where.file ?? where.path} could not be read.`);
+  return { path: where.path ?? where.file!.split(/[\\/]/).pop()!, file: where.file, json };
+}
+
+export async function find(host: Host, a: { query?: string; limit?: number }) {
+  const { entries } = await catalog(host);
+  const words = wanted(a.query ?? '');
+  const found = entries.filter((e) => matches(e, words));
+  const limit = a.limit ?? 50;
+  return { found: found.length, of: entries.length, shown: Math.min(limit, found.length), effects: found.slice(0, limit).map(line) };
+}
+
+export async function describe(host: Host, a: { path?: string; file?: string }) {
+  const { path: at, json } = await read(host, a);
+  if (json.Data?.RootChunk?.$type !== 'worldEffect') throw new Error(`${a.file ?? a.path} is not an effect.`);
+  let info = describeEffect(at, json);
+  if (info.elsewhere.length) {
+    const bridge = await host.bridge();
+    const others = new Map<string, Json>();
+    for (const p of info.elsewhere) await bridge.toJson(p).then((r) => { const j = JSON.parse(r.json ?? 'null'); if (j?.Data?.RootChunk?.emitters) others.set(p, j); }).catch(() => undefined);
+    if (others.size) info = describeEffect(at, json, others);
+  }
+  const entry = entryOf(at, json);
+  return {
+    path: at, ...(a.file ? { file: a.file } : {}), kind: entry.kind, place: entry.place, summary: info.summary, loops: info.loops, seconds: info.length,
+    timeline: info.timeline.map((t) => ({ what: t.label, detail: t.detail, from: t.from, seconds: t.length })),
+    particleSystems: info.systems.map((s) => ({ name: s.name, emitters: s.emitters.map((e) => ({ name: e.name, inWords: e.sentences.join(' '), facts: Object.fromEntries(e.facts.map((f) => [f.label, f.value])), picture: e.picture })) })),
+    notRead: info.elsewhere,
+  };
+}
+
+export async function check(host: Host, a: { path?: string; file?: string }) {
+  const { path: at, file, json } = await read(host, a);
+  const c = checkFile(at, json);
+  const count: Record<string, number> = {};
+  for (const e of c.emitters) count[e.verdict] = (count[e.verdict] ?? 0) + 1;
+  return { verdicts: count, emitters: c.emitters, notChecked: c.elsewhere, report: report(file ?? at, c, `EDGEfx's MCP server ${host.version}`) };
+}
+
+const shownItem = (i: Item) => ({ name: i.asset.name, id: i.asset.id, gamePath: i.asset.main, from: i.asset.from, version: i.asset.version, folder: i.folder, file: i.file, ...(i.place ? { libraryFolder: i.place } : {}) });
+
+export async function desk(host: Host, a: { project?: string }) {
+  const root = libraryRoot();
+  const p = host.project(a.project);
+  return {
+    desk: deskItems().map(shownItem),
+    library: root ? { root, effects: libraryItems(root).map(shownItem) } : { root: null, note: "No EDGE Library is set up yet. Any EDGE tool's Add to Library sets one up." },
+    project: p ? { name: p.name, folder: p.dir, effects: projectFiles(p).map((f) => ({ gamePath: f.path, kind: f.kind, file: f.file })) } : null,
+  };
+}
+
+export async function clone(host: Host, a: { path: string; name: string }) {
+  const problem = nameProblem(a.name);
+  if (problem) throw new Error(problem);
+  const bridge = await host.bridge();
+  const item = await newOnDesk(a.name, a.path, (file) => copyEffect(bridge, { path: a.path }, deskPath(a.name), file));
+  return { onDesk: shownItem(item) };
+}
+
+/** A Desk or Library effect, by its name, its id or its folder. */
+function itemNamed(which: string): { item: Item; from: 'desk' | 'library' } {
+  const root = libraryRoot();
+  const all = [...deskItems().map((item) => ({ item, from: 'desk' as const })), ...(root ? libraryItems(root).map((item) => ({ item, from: 'library' as const })) : [])];
+  const key = which.trim().toLowerCase();
+  const hits = all.filter(({ item }) => [item.asset.name, item.asset.id, item.folder].some((x) => x.toLowerCase() === key || path.resolve(x).toLowerCase() === path.resolve(which).toLowerCase()));
+  if (!hits.length) throw new Error(`Nothing on the Desk or in the Library is named ${which}. fx_desk lists them.`);
+  if (hits.length > 1) throw new Error(`${which} names ${hits.length} effects: ${hits.map(({ item, from }) => `${item.folder} (${from})`).join(', ')}. Name one by its folder.`);
+  return hits[0];
+}
+
+export async function add(host: Host, a: { effect: string; to: 'project' | 'library'; project?: string; folder?: string; replace?: boolean }) {
+  const { item, from } = itemNamed(a.effect);
+  const bridge = await host.bridge();
+  if (a.to === 'project') {
+    const p = host.project(a.project);
+    if (!p) throw new Error('No WolvenKit project: name one (project), or start the server in one.');
+    const to = pathInProject(p, item.asset.main);
+    const file = fileInProject(p, to);
+    if (fs.existsSync(file) && !a.replace) throw new Error(`${p.name} already has ${to}. Call again with replace true to write over it.`);
+    if (from === 'library') noteOf(p, file); // a note that cannot be read stops this before anything is written
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    await copyEffect(bridge, { path: item.asset.main, file: item.file }, to, file);
+    setNote(p, file, from === 'library' ? item : undefined);
+    return { inProject: { project: p.name, gamePath: to, file } };
+  }
+  const root = libraryRoot();
+  if (!root) throw new Error("No EDGE Library is set up yet: set one up with Add to Library in any EDGE tool in VS Code, which asks where it goes.");
+  const there = libraryItems(root).find((i) => i.asset.id === item.asset.id);
+  if (there && !a.replace) throw new Error(`The EDGE Library already has ${there.asset.name}, version ${there.asset.version}. Call again with replace true to put this one in its place, with a higher version.`);
+  const added = await addToLibrary(root, safeFolder(a.folder ?? ''), { id: item.asset.id, name: item.asset.name, main: item.asset.main, from: item.asset.from }, (file) => copyEffect(bridge, { path: item.asset.main, file: item.file }, item.asset.main, file));
+  return { inLibrary: shownItem(added) };
+}
+
+export async function playIt(host: Host, a: { path: string; ahead?: number }) {
+  const { json } = await read(host, { path: a.path });
+  const request = requestFor(entryOf(a.path, json), a.ahead);
+  await (host.player ?? { play }).play(request);
+  return { playing: a.path, metresAhead: request.ahead, againEverySeconds: request.again ?? null, note: 'It plays until fx_stop.' };
+}
+
+export async function stopIt(host: Host) {
+  return { stopped: await (host.player ?? { stop }).stop() };
+}
+
+export { deskRoot };
