@@ -6,13 +6,13 @@ title: Assistants (MCP)
 
 EDGEfx has an MCP server, so an AI assistant such as Claude Code can work with Cyberpunk 2077's effects with you. It can find the game's effects by words, read them in plain words, check whether an effect's packed copy agrees with its settings, play effects in the running game, and copy them to the Desk, a project or the EDGE Library. The server runs without VS Code, and reads the game from your own install through REDbridge.
 
-**Changing an effect is not in EDGEfx yet,** so it is not in the server either. Its tools grow with EDGEfx: each feature gets its tool when it works in the editor.
+Its tools grow with EDGEfx: each feature gets its tool when it works in the editor.
 
 ## Connecting Claude Code
 
 1. In VS Code, open EDGEfx's Effects or Desk view, then its **...** menu, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too.
 2. Pick **Connect Claude Code**. It registers EDGEfx for every Claude Code session.
-3. Start a new Claude Code session, in the folder of your WolvenKit project for its effects. Claude Code's `/mcp` lists `edgefx` with its eight tools.
+3. Start a new Claude Code session, in the folder of your WolvenKit project for its effects. Claude Code's `/mcp` lists `edgefx` with its nine tools.
 
 The other choices copy the command, or a JSON entry for another MCP client, or show the server file. VS Code's own agents (1.101 and later) see the tools without this.
 
@@ -26,6 +26,7 @@ The other choices copy the command, or a JSON entry for another MCP client, or s
 | `fx_desk` | What is on the Desk, in the EDGE Library, and among a project's effect files | No |
 | `fx_clone` | A copy of a game effect on the Desk, under a name of yours | Yes |
 | `fx_add` | An effect from the Desk or the Library into a project, or from the Desk into the Library | Yes |
+| `fx_change` | [Changes a copy of yours](change.html) in plain terms: size, count, life, speed, colour, hue, on every emitter or one | Yes |
 | `fx_play` | Plays an effect in the running game, as [Play in the Game](play.html) does: one of the game's, a file of your own (Try in Game), or one emitter alone (Solo), in front of V or where V looks | Yes |
 | `fx_stop` | Stops it | No |
 

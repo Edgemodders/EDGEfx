@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { findBridge, findDotnet, findGame, vscodeUserSettings } from '../../../src/mcp/locate.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
-import { type Host, add, check, clone, describe, desk, find, playIt, stopIt } from '../../../src/mcp/tools.ts';
+import { type Host, add, change, check, clone, describe, desk, find, playIt, stopIt } from '../../../src/mcp/tools.ts';
 
 declare const __VERSION__: string;
 
@@ -132,6 +132,25 @@ server.registerTool('fx_add', {
   annotations: WRITE,
   _meta: ASK_FIRST,
 }, run((a) => add(host, a)));
+
+server.registerTool('fx_change', {
+  title: 'Change an effect in plain terms',
+  description: "Changes a copy of the modder's own (a file on the Desk, in a project or in the Library: never the game's, which fx_clone copies first) and saves it in place. " +
+    "size, count, life and speed by so many times (2 is twice, 0.5 half): how big the particles are, how many there are, how long each lives, how fast they start. colour sets the colour of materials that have one (Color, Tint, EmissiveColor); hue turns fire, smoke and lightning, whose colour comes from a temperature, round the colour wheel (shift from 0 to 1). " +
+    "Each change goes into the emitter's readable side and its packed copy, which the game plays. An emitter whose packed copy EDGEfx cannot first reproduce is left as it is, and the answer says why. Then fx_play with file tries it in the game.",
+  inputSchema: {
+    file: onDisk,
+    changes: z.array(z.object({
+      what: z.enum(['size', 'count', 'life', 'speed', 'colour', 'hue']),
+      times: z.number().positive().optional().describe('For size, count, life and speed'),
+      colour: z.string().optional().describe('For colour: red, orange, yellow, green, cyan, blue, purple, pink, white, or #rrggbb'),
+      shift: z.number().min(0).max(1).optional().describe('For hue: how far round the colour wheel'),
+    })).min(1),
+    emitter: z.number().int().min(1).optional().describe('Only this emitter, counted over the whole file as fx_describe lists them, 1 for the first. Default: every emitter'),
+  },
+  annotations: WRITE,
+  _meta: ASK_FIRST,
+}, run((a) => change(host, a)));
 
 server.registerTool('fx_play', {
   title: 'Play an effect in the game',

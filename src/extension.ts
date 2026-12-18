@@ -12,6 +12,8 @@ import { registerWork } from './workCommands.ts';
 import { checkFile, report } from './particles/check.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
+import { COLOURS, applyChanges, colour, said } from './work/changeIt.ts';
+import type { Change } from './particles/change.ts';
 import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
@@ -130,6 +132,38 @@ export function activate(context: vscode.ExtensionContext): void {
     command('edgefx.checkFile', async () => {
       const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Check', title: 'Check an effect or particle file', filters: { 'Effects and particle systems': ['effect', 'particle'] } });
       if (picked?.[0]) await showCheck(picked[0].fsPath.split(/[\\/]/).pop()!, picked[0].fsPath);
+    }),
+    command('edgefx.change', async (from) => {
+      const e = await chosen(from);
+      if (!e) return;
+      if (!e.file) throw new Error("This is the game's own effect. Clone it to the Desk, and change the copy.");
+      const kinds = [
+        { label: '$(screen-full) Bigger or smaller', what: 'size', ask: 'How many times as big? 2 is twice the size, 0.5 half' },
+        { label: '$(symbol-number) More or fewer', what: 'count', ask: 'How many times as many particles? 2 is twice as many, 0.5 half' },
+        { label: '$(watch) Live longer or shorter', what: 'life', ask: 'How many times as long does each particle live? 2 is twice as long' },
+        { label: '$(dashboard) Faster or slower', what: 'speed', ask: 'How many times as fast do particles start? 2 is twice as fast' },
+        { label: '$(symbol-color) Colour', what: 'colour', ask: `A colour: ${Object.keys(COLOURS).join(', ')}, or #3080ff. For materials with a colour of their own` },
+        { label: '$(color-mode) Hue', what: 'hue', ask: 'How far round the colour wheel, from 0 to 1. For fire, smoke and lightning, whose colour comes from a temperature' },
+      ] as const;
+      const kind = await vscode.window.showQuickPick(kinds, { title: `Change ${e.name}`, placeHolder: 'What should change?' });
+      if (!kind) return;
+      const typed = await vscode.window.showInputBox({ title: `Change ${e.name}: ${kind.label.replace(/^\$\([^)]+\) /, '')}`, prompt: kind.ask, validateInput: (v) => {
+        try { if (kind.what === 'colour') colour(v); else if (!(Number(v) > 0 || (kind.what === 'hue' && Number(v) >= 0))) return 'Type a number.'; return undefined; } catch (err) { return (err as Error).message; }
+      } });
+      if (typed === undefined) return;
+      const change: Change = kind.what === 'colour' ? { what: 'colour', rgb: colour(typed) } : kind.what === 'hue' ? { what: 'hue', shift: Number(typed) } : { what: kind.what, times: Number(typed) };
+      const { info } = await hub.effect(e);
+      const names = info.systems.filter((s) => s.inside).flatMap((s) => s.emitters.map((x) => x.name));
+      let only: number | undefined;
+      if (names.length > 1) {
+        const which = await vscode.window.showQuickPick([{ label: 'Every emitter', at: -1 }, ...names.map((label, at) => ({ label: `${at + 1}  ${label}`, at }))], { title: `Change ${e.name}`, placeHolder: 'Which emitters?' });
+        if (!which) return;
+        only = which.at < 0 ? undefined : which.at;
+      }
+      const { bridge, dir } = await game();
+      const r = await applyChanges(bridge, e.file, [change], only, dir);
+      void vscode.window.showInformationMessage(`${e.name}: ${said(r.changed)}`);
+      if (r.saved) await EffectPage.show(hub, e);
     }),
     command('edgefx.connectAssistant', () => connectAssistant(context, out)),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),

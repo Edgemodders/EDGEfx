@@ -229,6 +229,16 @@ try {
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     check(asked.some((a) => a.call === 'swap') && asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\my_blue_fire.effect', `Play on the copy tries it in the game: ${asked.map((a) => `${a.call} ${a.args?.[0]?.path ?? ''}`).join(', ')}`);
 
+    // Change... on the copy: twice the size, on every emitter, saved in place, its version raised.
+    await inner(`${doc}.querySelector('[data-do="change"]').click()`);
+    await type('Bigger');
+    await type('2');
+    await type('Every emitter');
+    const version = () => { try { return JSON.parse(fs.readFileSync(path.join(desk, 'asset.json'), 'utf8')).version; } catch { return 0; } };
+    for (let i = 0; i < 60 && version() !== 2; i++) await wait(250);
+    const toast = await until("[...document.querySelectorAll('.notification-toast')].map((e) => e.innerText).find((t) => /emitters changed/.test(t)) ?? null");
+    check(version() === 2 && /size times 2/.test(toast ?? ''), `Change... makes it twice the size and saves it, version 2: ${(toast ?? '').split('\n')[0]}`);
+
     check(await until(`/No REDcode project is open/.test(${pane('Project')}?.innerText) || null`), 'with no project open, the Project view says so');
     await key('F1');
     await type('>Smoke: Open the Project');

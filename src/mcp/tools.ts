@@ -8,6 +8,8 @@ import { describeEffect } from '../effects/describe.ts';
 import { checkFile, report } from '../particles/check.ts';
 import { play, requestFor, stop, swap } from '../play.ts';
 import { prepare } from '../work/tryIt.ts';
+import { applyChanges, colour, said } from '../work/changeIt.ts';
+import type { Change } from '../particles/change.ts';
 import { copyEffect } from '../work/copy.ts';
 import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, libraryRoot, nameProblem, newOnDesk, safeFolder } from '../work/items.ts';
 import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
@@ -166,6 +168,18 @@ export async function playIt(host: Host, a: { path?: string; file?: string; ahea
   }
   await game.play(request);
   return { playing: file ?? at, where: request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`, ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
+}
+
+export async function change(host: Host, a: { file: string; changes: { what: 'size' | 'count' | 'life' | 'speed' | 'colour' | 'hue'; times?: number; colour?: string; shift?: number }[]; emitter?: number }) {
+  if (!a.changes?.length) throw new Error('Name at least one change.');
+  const changes: Change[] = a.changes.map((c) => {
+    if (c.what === 'colour') { if (!c.colour) throw new Error('A colour change needs colour, such as blue or #3080ff.'); return { what: 'colour', rgb: colour(c.colour) }; }
+    if (c.what === 'hue') { if (typeof c.shift !== 'number') throw new Error('A hue change needs shift, from 0 to 1.'); return { what: 'hue', shift: c.shift }; }
+    if (!(typeof c.times === 'number' && c.times > 0)) throw new Error(`A ${c.what} change needs times, a number above 0, such as 2 or 0.5.`);
+    return { what: c.what, times: c.times };
+  });
+  const r = await applyChanges(await host.bridge(), a.file, changes, a.emitter === undefined ? undefined : a.emitter - 1, host.game());
+  return { saved: r.saved, inWords: said(r.changed), emitters: r.changed };
 }
 
 export async function stopIt(host: Host) {

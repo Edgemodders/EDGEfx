@@ -142,6 +142,16 @@ export async function libraryToDesk(item: Item, root = deskRoot()): Promise<Item
   return writeItem(root, folder, item.asset, async (file) => fs.copyFileSync(item.file, file));
 }
 
+/** After a change to an item's effect: its version is raised, as the Library's rules ask for each change. Quiet for a file that is no item's. */
+export function changedItem(file: string): void {
+  for (let dir = path.dirname(path.resolve(file)); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    if (!dir.toLowerCase().endsWith(SUFFIX)) continue;
+    const at = path.join(dir, 'asset.json');
+    try { const asset = JSON.parse(fs.readFileSync(at, 'utf8')) as Asset; asset.version = (Number(asset.version) || 0) + 1; fs.writeFileSync(at, `${JSON.stringify(asset, null, 2)}\n`); } catch { /* not readable: the effect itself was saved */ }
+    return;
+  }
+}
+
 // ---- The Library -----------------------------------------------------------------------------
 
 /** Where every EDGE tool finds the Library's root: %APPDATA%\EDGE\library.json. EDGE_LIBRARY_CONFIG for tests. */

@@ -38,9 +38,9 @@ const call = async (name, args = {}) => {
 };
 try {
   const tools = (await client.listTools()).tools;
-  check(tools.length === 8, `8 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(tools.length === 9, `9 tools: ${tools.map((t) => t.name).join(', ')}`);
   check(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort().join() === 'fx_check,fx_describe,fx_desk,fx_find', 'the four that read are marked read only');
-  check(['fx_clone', 'fx_add', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add and play ask the player first');
+  check(['fx_clone', 'fx_add', 'fx_change', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add and play ask the player first');
 
   const t0 = Date.now();
   const found = await call('fx_find', { query: 'lib fire medium' });
@@ -56,6 +56,11 @@ try {
   check(/already has/.test((await call('fx_clone', { path: fire, name: 'Smoke Fire' })).error ?? ''), 'a second clone of the same name is refused');
   const own = await call('fx_check', { file: cloned.onDesk?.file });
   check(own.verdicts && !own.verdicts.differs, `fx_check on the Desk's copy: ${JSON.stringify(own.verdicts)}`);
+  const changed = await call('fx_change', { file: cloned.onDesk?.file, changes: [{ what: 'size', times: 2 }, { what: 'hue', shift: 0.5 }] });
+  check(changed.saved && /size times 2/.test(changed.inWords) && /hue shifted by 0\.5/.test(changed.inWords), `fx_change: ${changed.inWords ?? changed.error}`);
+  const after = await call('fx_check', { file: cloned.onDesk?.file });
+  check(after.verdicts && !after.verdicts.differs, `and the changed copy still agrees with itself: ${JSON.stringify(after.verdicts)}`);
+  check(/game's folder/.test((await call('fx_change', { file: path.join(GAME, 'x.effect'), changes: [{ what: 'size', times: 2 }] })).error ?? ''), "a file in the game's folder is refused");
   const toProject = await call('fx_add', { effect: 'Smoke Fire', to: 'project' });
   check(toProject.inProject?.gamePath === 'smoke_mod\\fx\\smoke_fire.effect' && fs.existsSync(toProject.inProject.file), `fx_add to the project: ${toProject.inProject?.gamePath ?? toProject.error}`);
   check(/replace true/.test((await call('fx_add', { effect: 'Smoke Fire', to: 'project' })).error ?? ''), 'adding it again asks for replace');

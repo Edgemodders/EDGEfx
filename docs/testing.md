@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
+| [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Built 2026-12-18 (0.0.11). By script: pass. By hand: not run |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
@@ -81,6 +82,24 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
+
+## Change an effect
+
+**Build:** EDGEfx 0.0.12 (`edgefx-0.0.12.vsix`), with its app for REDnode 0.2.0.
+
+**By script, 2026-12-18:** unit tests for each change and for saving (78 tests in all); `npm run smoke`, 40 of 40, makes a Desk copy twice the size through **Change...** and sees it saved, version 2; `npm run smoke:mcp`, 17 of 17, changes size and hue through `fx_change` and checks the copy still agrees with itself; `tools/probes/change-check.mjs`: copies of 487 effects, every change at once, 2,497 emitters changed, none broken, 44 left as they were with their reasons. **Not tried:** what any change looks like in the game.
+
+**Before:** EDGEfx 0.0.12, with the app in the game updated as in the test above. The game running, a save loaded.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Find `lib sparks` and clone one of the library's sparks to the Desk, as **Test Sparks**. Press **Play in the Game** on its page | The sparks, as the game's own |
+| 2 | Press **Change...**, **Bigger or smaller**, type `3`, **Every emitter**. Then **Play in the Game** | **Look:** are the sparks about three times as big? |
+| 3 | **Change...**, **More or fewer**, `4`, then play it | **Look:** about four times as many? |
+| 4 | **Change...**, **Hue**, `0.5`, then play it | **Look:** another colour, such as blue in place of orange? |
+| 5 | **Change...**, **Live longer or shorter**, `3`, then play it | **Look:** do they stay longer before they go? |
+| 6 | Press **Check the Packed Copy** on the page | Every emitter agrees with its packed copy |
+| 7 | Remove **Test Sparks** from the Desk | Gone |
 
 ## Try in Game, Solo and Where V looks
 

@@ -1,0 +1,32 @@
+---
+title: Change an effect
+---
+
+# Change an effect
+
+**Change...** changes a copy of your own in plain terms: one on the Desk, in a project or in the Library. The game's own effects are not changed: **Clone to the Desk** first.
+
+| Change | What it changes | Asks |
+|---|---|---|
+| **Bigger or smaller** | The size particles start at | How many times as big: 2 is twice, 0.5 half |
+| **More or fewer** | The birth rate, the bursts and the most at once, together, since any one of them can be what limits it | How many times as many |
+| **Live longer or shorter** | How long each particle lives | How many times as long |
+| **Faster or slower** | The speed particles start with | How many times as fast |
+| **Colour** | The colour of a material that has one of its own (`Color`, `Tint`, `EmissiveColor`) | A colour by name (red, orange, yellow, green, cyan, blue, purple, pink, white) or as `#3080ff` |
+| **Hue** | Turns fire, smoke and lightning round the colour wheel. Their colour comes from a temperature in the material, so it has no colour of its own to set | From 0 to 1 |
+
+It asks which emitters: every one, or one of them. Then it saves the file in place, raises a Desk or Library item's version, and opens the page again. **Play in the Game** on the page then tries it in the game.
+
+## Both copies of each setting
+
+Each emitter keeps its settings twice, and the game plays the packed copy ([Check the packed copy](check.html)). A change goes into both. An emitter whose packed copy EDGEfx cannot first write as the game does is left as it is, and the message says why.
+
+Over copies of every ninth effect of game 2.51 (487 effects, 2,541 emitters), on 2026-12-18, with all six changes at once: 2,497 changed, and every one still agreed with its packed copy after it was saved and read back. 44 were left as they were: 37 whose packed copy EDGEfx cannot write the game's way, 5 whose own file disagreed with itself, 4 with a birth rate shared between parts of the file, 2 with a module EDGEfx cannot pack yet. `tools/probes/change-check.mjs` runs it again.
+
+**What it looks like in the game is not tried yet.** Size, colour through the hue, and "how many" were played in the game in the first probes; the rest are written the same way.
+
+## Not in it yet
+
+- Changes to a particle's colour over its life, or its size over its life: they still multiply what it starts with.
+- The picture sheet: that is the next phase.
+- A Properties view, where each setting can be changed by hand.

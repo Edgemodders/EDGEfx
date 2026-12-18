@@ -51,6 +51,8 @@ Writes every emitter's render data again and compares it with what the game ship
 
 `tools/probes/check-all.mjs` takes the same two arguments: it runs **Check the Packed Copy** over every effect and particle file, and counts what it says.
 
+`tools/probes/change-check.mjs` takes the same two arguments: it makes every change in plain terms to copies of every ninth effect, and counts how many still agree with their packed copy.
+
 `tools/probes/clone-check.mjs` takes the same two arguments. It clones every effect of the game as **Clone to the Desk** does, in the system's temp folder, and compares each copy with the game's own (about a minute). Run it after a change in how an effect is copied, or with a new REDbridge.
 
 ## Package and release
