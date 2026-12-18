@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
+| [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Built 2026-12-18 (0.0.11). By script: pass. By hand: not run |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
@@ -82,6 +83,28 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
+
+## Picture sheets in the game
+
+The two tests X3 Pictures waits on (the design, "From a modder's questions"):
+
+| Question | How the test answers it |
+|---|---|
+| Which tile does each texture animation show when? (TAM_Speed and TAM_LifeTime, the latter asked about by a modder for an 8 by 8 sheet with initialFrame 1 and speed 11) | One large, still particle shows a sheet of 64 numbered tiles for 8 s, once in each of four settings. A picture of the game each second shows the number in view |
+| Is a picture sheet (.xbm) taken anew after a swap, with no restart? And a particle system in a file of its own (.particle)? | Version 2 of the archive has the sheet in red, each tile marked B, and the .particle tinted green. After the swap, red tiles and a green tint say yes |
+
+**Build:** EDGEfx picture sheets 0.1.0, in `Projects\EDGEfx_Probe` (`tools/build-sheets.mjs`, `tools/sheet.html`, `apps/edgefx-sheets`). Made from `q116_v_disintegration`, one billboard of the generic particle material, values changed only. The sheets are EDGEfx's own.
+
+**By script, 2026-12-18:** both versions read back as written, every emitter's packed copy agrees with its readable side, and the sheet, its 8 by 8 grid, each animation and the tints are as asked. The app ran outside the game with stand-ins: one archive in, five animations, the swap, two more, 63 pictures. **Nothing seen in the game.**
+
+**Before:** the game with REDnode, REDswap and Codeware, a save loaded, V standing still somewhere with 3 m free in front, against something dark if you can. `Projects\EDGEfx_Probe\apps` is one of REDnode's Development folders already.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In the Mod Manager, switch **EDGEfx picture sheets** on, allow it to swap archives and to use REDnode's tools, and open it | Its window, "0.1.0 ready" |
+| 2 | Press **Run the test**, close the overlay, and keep V and the camera still until the log says **Done** (a little over a minute) | A large square of numbered tiles in front of V, five times, then twice more after "Version 2 swapped in". It puts `edgefx_sheets.archive` in the game's `archive/pc/mod` |
+| 3 | Tell EDGEfx's session it is done | The session reads the pictures from the app's data folder and writes what each animation showed here |
+| 4 | Only if a picture could not be taken: **Look:** after the swap, were the tiles red with a B on each, and was the last square green? | |
 
 ## Change an effect
 
