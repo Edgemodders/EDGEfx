@@ -139,6 +139,7 @@ test('a short word is not found in the middle of things: "lib" is not Phantom Li
   assert.ok(!finds('ep1\\fx\\fire\\big_fire.effect', 'lib fire'));
   assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'liberty fire'));
   assert.ok(finds('ep1\\fx\\fire\\big_fire.effect', 'ep1 fire'));
+  assert.ok(!finds('base\\fx\\weapons\\w_pistol_liberty_muzzle.effect', 'lib'));
 });
 
 test('a search REDbridge cuts short is asked for again in parts, until every file is there', async () => {

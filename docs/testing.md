@@ -93,7 +93,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 | | Do | Should see |
 |---|---|---|
-| 1 | Find `lib sparks` and clone one of the library's sparks to the Desk, as **Test Sparks**. Press **Play in the Game** on its page | The sparks, as the game's own |
+| 1 | Find `lib sparks impact small` and clone `lib_sparks_impact_small_02` to the Desk, as **Test Sparks**. Press **Play in the Game** on its page | The sparks, as the game's own |
 | 2 | Press **Change...**, **Bigger or smaller**, type `3`, **Every emitter**. Then **Play in the Game** | **Look:** are the sparks about three times as big? |
 | 3 | **Change...**, **More or fewer**, `4`, then play it | **Look:** about four times as many? |
 | 4 | **Change...**, **Hue**, `0.5`, then play it | **Look:** another colour, such as blue in place of orange? |

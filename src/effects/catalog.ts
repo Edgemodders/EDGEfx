@@ -95,13 +95,12 @@ export const wanted = (text: string): string[] => split(text).filter((w) => !SMA
 
 /**
  * Whether an effect has every word asked for: each has to begin one of its words, a plural also its singular.
- * Up to three letters have to begin a word of its path, or be a whole word besides: "lib" is not Phantom Liberty.
+ * Up to three letters have to be a whole word: "lib" is not Phantom Liberty, nor the Liberty pistol.
  */
 export function matches(entry: Entry, words: string[]): boolean {
   if (!words.length) return true;
-  const inPath = ` ${split(entry.path).join(' ')} `;
-  const has = `${inPath}${entry.words} `;
-  return words.every((w) => (w.length <= 3 ? inPath.includes(` ${w}`) || has.includes(` ${w} `) : has.includes(` ${w}`) || (w.endsWith('s') && has.includes(` ${w.slice(0, -1)}`))));
+  const has = ` ${split(entry.path).join(' ')} ${entry.words} `;
+  return words.every((w) => (w.length <= 3 ? has.includes(` ${w} `) : has.includes(` ${w}`) || (w.endsWith('s') && has.includes(` ${w.slice(0, -1)}`))));
 }
 
 // ---- Reading ---------------------------------------------------------------------------------
