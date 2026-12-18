@@ -33,5 +33,5 @@ test("the app for the game has what the extension calls, and the version it says
   const manifest = JSON.parse(fs.readFileSync('rednode/rednode-app.json', 'utf8'));
   assert.deepEqual([manifest.id, manifest.version], [APP, APP_VERSION]);
   const service = fs.readFileSync(`rednode/${manifest.service}`, 'utf8');
-  for (const fn of ['hello', 'play', 'stop']) assert.match(service, new RegExp(`^export function ${fn}\\(`, 'm'));
+  for (const fn of ['hello', 'play', 'stop', 'swap']) assert.match(service, new RegExp(`^export function ${fn}\\(`, 'm'));
 });

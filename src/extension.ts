@@ -11,6 +11,7 @@ import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile, report } from './particles/check.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
+import { type Which, prepare } from './work/tryIt.ts';
 import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
@@ -68,15 +69,33 @@ export function activate(context: vscode.ExtensionContext): void {
     desk.watch(), project.watch(), library.watch(),
     ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
     command('edgefx.openEffect', async (from) => { const e = await chosen(from); if (e) await EffectPage.show(hub, e); }),
-    command('edgefx.play', async (from, ahead?: number) => {
-      const e = await chosen(from);
-      if (!e) return;
-      if (e.file) throw new Error('An effect of your own cannot be played yet. That comes with changing one.');
-      const request = requestFor(e, typeof ahead === 'number' ? ahead : undefined);
+    command('edgefx.play', async (from, ahead?: number, where?: string, keep?: Which) => {
+      const chosenOne = await chosen(from);
+      if (!chosenOne) return;
+      // A copy of the modder's own: its page's reading knows whether it loops and how long it is.
+      const e = chosenOne.file ? (await hub.effect(chosenOne)).entry : chosenOne;
+      if (where === 'ahead' || where === 'look') hub.where = where;
+      const request = { ...requestFor(e, typeof ahead === 'number' ? ahead : undefined), where: hub.where };
       EffectPage.say('Asking the game. The first time, press Allow in the game.');
       try {
+        let solo = '';
+        if (e.file || keep) {
+          // Try in Game: packed into EDGEfx's own archive, swapped into the running game, played from there.
+          if (!context.globalState.get('edgefx.tried')) {
+            void vscode.window.showInformationMessage("Try in Game puts EDGEfx's own archive, edgefx_try.archive, in the game's archive/pc/mod and swaps it into the running game. It holds only what you try, under edgefx\\try\\, so it never replaces a mod's file.");
+            await context.globalState.update('edgefx.tried', true);
+          }
+          EffectPage.say('Packing it for the game...');
+          const { bridge } = await game();
+          if (!bridge.pack) throw new Error('Try in Game needs a REDcode that can pack. Update REDcode in the Extensions view.');
+          const tried = await prepare(bridge as Parameters<typeof prepare>[0], { path: e.path, file: e.file, name: e.name }, hub.staging, keep);
+          EffectPage.say('Putting it in the game...');
+          await hub.swap(tried.archive);
+          request.path = tried.path;
+          if (tried.kept) solo = `, only ${tried.kept} making particles`;
+        }
         await hub.play(request);
-        EffectPage.say(`${e.name} plays ${request.ahead} m in front of V${request.again ? ', again and again' : ''}, until you press Stop.`);
+        EffectPage.say(`${e.name} plays ${request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`}${solo}${request.again ? ', again and again' : ''}, until you press Stop.`);
       } catch (err) {
         if (err instanceof NotPlayed) await notPlayed(err);
         else throw err;

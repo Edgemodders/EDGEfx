@@ -39,6 +39,7 @@ exports.activate = (context) => {
     toPng: (path, outFile) => call('texture.toPng', { path, outFile }),
     fileToJson: (file) => call('cr2w.fileToJson', { file }),
     fromJson: (outFile, source) => call('cr2w.fromJson', { outFile, ...source }),
+    pack: (dir, outDir, modName) => call('project.pack', { dir, outDir, modName }),
   };
   const dir = process.env.EFX_PROJECT;
   const opened = new vscode.EventEmitter();

@@ -135,9 +135,16 @@ server.registerTool('fx_add', {
 
 server.registerTool('fx_play', {
   title: 'Play an effect in the game',
-  description: "Plays one of the game's effects in front of V in the running game, in place of the one played before, until fx_stop. One that ends by itself plays again every few seconds. " +
-    "Needs Cyberpunk 2077 running with REDnode 0.78.1 or later and Codeware, a save loaded, and EDGEfx's app for REDnode switched on (EDGEfx's docs, Play in the game); the first call asks the player to allow it in the game. Copies of the modder's own cannot be played yet.",
-  inputSchema: { path: gamePath, ahead: z.number().min(0).max(60).optional().describe('Metres in front of V; by default 4, or 12 for an explosion') },
+  description: "Plays an effect in the running game, in front of V or where V looks, in place of the one played before, until fx_stop. One that ends by itself plays again every few seconds. " +
+    "A file of the modder's own (such as one on the Desk or in a project), or one emitter alone (solo), is first packed into EDGEfx's own archive, edgefx_try.archive, which EDGEfx's app swaps into the running game (Try in Game); it plays under edgefx\\try\\, so it never replaces a mod's file. " +
+    "Needs Cyberpunk 2077 running with REDnode 0.78.1 or later and Codeware, a save loaded, and EDGEfx's app 0.2.0 for REDnode switched on (EDGEfx's docs, Play in the game); the first call asks the player to allow it in the game.",
+  inputSchema: {
+    path: gamePath.optional(),
+    file: onDisk.optional(),
+    where: z.enum(['ahead', 'look']).optional().describe("'ahead' (the default): in front of V. 'look': where V looks, on the wall or floor a line from the camera meets"),
+    ahead: z.number().min(0).max(60).optional().describe("Metres in front of V, for 'ahead'; by default 4, or 12 for an explosion"),
+    solo: z.object({ particleSystem: z.number().int().min(1).optional().describe('Its particle system, as fx_describe lists them, 1 by default'), emitter: z.number().int().min(1).describe('The emitter, as fx_describe lists them, 1 for the first') }).optional().describe("Only this emitter makes particles; the effect's lights and sounds still play"),
+  },
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   _meta: ASK_FIRST,
 }, run((a) => playIt(host, a)));

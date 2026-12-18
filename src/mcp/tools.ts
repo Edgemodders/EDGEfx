@@ -6,7 +6,8 @@ import * as path from 'node:path';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, matches, readCatalog, saveCatalog, wanted } from '../effects/catalog.ts';
 import { describeEffect } from '../effects/describe.ts';
 import { checkFile, report } from '../particles/check.ts';
-import { play, requestFor, stop } from '../play.ts';
+import { play, requestFor, stop, swap } from '../play.ts';
+import { prepare } from '../work/tryIt.ts';
 import { copyEffect } from '../work/copy.ts';
 import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, libraryRoot, nameProblem, newOnDesk, safeFolder } from '../work/items.ts';
 import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
@@ -22,8 +23,8 @@ export interface Host {
   storage: string;
   /** A WolvenKit project: the one named, else the server's own, else none. */
   project(given?: string): (Project & { file: string }) | undefined;
-  /** For tests: plays and stops in the game. */
-  player?: { play: typeof play; stop: typeof stop };
+  /** For tests: plays, stops and swaps in the game. */
+  player?: { play: typeof play; stop: typeof stop; swap: typeof swap };
   version: string;
 }
 
@@ -149,11 +150,22 @@ export async function add(host: Host, a: { effect: string; to: 'project' | 'libr
   return { inLibrary: shownItem(added) };
 }
 
-export async function playIt(host: Host, a: { path: string; ahead?: number }) {
-  const { json } = await read(host, { path: a.path });
-  const request = requestFor(entryOf(a.path, json), a.ahead);
-  await (host.player ?? { play }).play(request);
-  return { playing: a.path, metresAhead: request.ahead, againEverySeconds: request.again ?? null, note: 'It plays until fx_stop.' };
+export async function playIt(host: Host, a: { path?: string; file?: string; ahead?: number; where?: 'ahead' | 'look'; solo?: { particleSystem?: number; emitter: number } }) {
+  const { path: at, file, json } = await read(host, a);
+  if (json.Data?.RootChunk?.$type !== 'worldEffect') throw new Error(`${file ?? at} is not an effect.`);
+  const game = host.player ?? { play, stop, swap };
+  const request = { ...requestFor(entryOf(at, json), a.ahead), where: a.where ?? 'ahead' };
+  let solo: string | undefined;
+  if (file || a.solo) {
+    // Try in Game: packed into EDGEfx's own archive, edgefx_try.archive, swapped into the running game.
+    const keep = a.solo ? { system: (a.solo.particleSystem ?? 1) - 1, emitter: a.solo.emitter - 1 } : undefined;
+    const tried = await prepare(await host.bridge(), { path: at, file }, path.join(host.storage, 'try'), keep);
+    await game.swap(tried.archive);
+    request.path = tried.path;
+    solo = tried.kept;
+  }
+  await game.play(request);
+  return { playing: file ?? at, where: request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`, ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
 }
 
 export async function stopIt(host: Host) {

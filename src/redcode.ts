@@ -14,6 +14,8 @@ export interface Bridge {
   /** A file on disk, as toJson gives a game file. */
   fileToJson(file: string): Promise<{ json: string | null }>;
   fromJson(outFile: string, source: { json: string }): Promise<unknown>;
+  /** Packs a folder of files at their game paths into an archive. */
+  pack?(dir: string, outDir: string, modName: string): Promise<unknown>;
 }
 
 interface REDcodeApi {

@@ -20,10 +20,11 @@ export class EffectPage {
     const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
     panel.iconPath = { light: icon('light'), dark: icon('dark') };
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number }) => {
       if (m.do === 'ready') void this.pictures();
       if (!this.entry) return;
-      if (m.do === 'play') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead);
+      if (m.do === 'play') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead, m.where);
+      if (m.do === 'solo') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead, m.where, { system: m.system, emitter: m.emitter });
       if (m.do === 'stop') void vscode.commands.executeCommand('edgefx.stop');
       if (m.do === 'clone') void vscode.commands.executeCommand('edgefx.desk.clone', this.entry);
       if (m.do === 'check') void vscode.commands.executeCommand('edgefx.check', this.entry);
@@ -62,7 +63,7 @@ export class EffectPage {
       if (turn !== this.turn) return; // another effect was picked meanwhile
       this.entry = full;
       this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
-      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file));
+      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where));
     } catch (e) {
       if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);
     }

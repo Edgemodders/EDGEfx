@@ -36,19 +36,23 @@ function sheet(e: EmitterInfo): string {
 
 const colours = (e: EmitterInfo) => (e.colours.length ? `<div><dt>Colour, in the setting</dt><dd>${e.colours.map((c) => `<svg class="swatch" viewBox="0 0 14 14" role="img" aria-label="${c.join(', ')}"><rect width="14" height="14" fill="rgb(${c.join(',')})"/></svg>`).join('<span class="to">to</span>')}</dd></div>` : '');
 
-function emitter(e: EmitterInfo, i: number): string {
-  return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
+function emitter(e: EmitterInfo, i: number, system: number, solo: boolean): string {
+  return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}${solo ? `<button class="solo" data-do="solo" data-system="${system}" data-emitter="${i}" title="Plays the effect in the game with only this emitter making particles">Solo in the Game</button>` : ''}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
 }
 
 /** The distances the page offers, in metres. */
 export const DISTANCES = [2, 4, 8, 12, 20];
 
-/** The page's body for an effect. One of the modder's own (`own`) is not in the game yet, so it has no Play. */
-export function render(entry: Entry, info: EffectInfo, ahead: number, own = false): string {
-  const emitters = info.systems.map((s) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map(emitter).join('')}`).join('');
+/** Where an effect plays: in front of V, or where V looks. */
+export type Where = 'ahead' | 'look';
+
+/** The page's body for an effect. One of the modder's own (`own`) plays through Try in Game. */
+export function render(entry: Entry, info: EffectInfo, ahead: number, own = false, where: Where = 'ahead'): string {
+  const solo = info.systems.reduce((n, s) => n + s.emitters.length, 0) > 1;
+  const emitters = info.systems.map((s, n) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside)).join('')}`).join('');
   return `<main>
 <header><div><p class="kind">${esc(entry.kind)} · ${esc(entry.place)}</p><h1>${esc(entry.name)}</h1><p class="path"><code>${esc(entry.path)}</code></p></div>
-<div class="play">${own ? '<p class="none">A copy of your own. Changing it, and playing it in the game, are not in EDGEfx yet.</p>' : `<button data-do="play" class="main">Play in the Game</button><button data-do="stop">Stop</button><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>`}<p class="said" role="status"></p></div></header>
+<div class="play"><button data-do="play" class="main">Play in the Game</button><button data-do="stop">Stop</button><label>Where <select data-where><option value="ahead"${where === 'ahead' ? ' selected' : ''}>In front of V</option><option value="look"${where === 'look' ? ' selected' : ''}>Where V looks</option></select></label><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>${own ? '<p class="none">A copy of your own: Play puts it in the game first, in EDGEfx\'s own archive.</p>' : ''}<p class="said" role="status"></p></div></header>
 <p class="summary">${esc(info.summary)}</p>
 <nav>${own ? '' : '<button data-do="clone">Clone to the Desk</button>'}<button data-do="check">Check the Packed Copy</button><button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
 <h2>Timeline</h2>${timeline(info)}

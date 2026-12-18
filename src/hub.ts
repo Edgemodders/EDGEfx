@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, readCatalog, saveCatalog } from './effects/catalog.ts';
 import { type EffectInfo, describeEffect } from './effects/describe.ts';
-import { type PlayRequest, play, stop } from './play.ts';
+import { type PlayRequest, play, stop, swap } from './play.ts';
 import { game } from './redcode.ts';
 
 /** An effect a page can show: the game's, or one of the modder's, a file on disk. */
@@ -89,6 +89,11 @@ export class Hub {
     }
   }
 
+  /** Where Play plays, as the page last chose. */
+  where: 'ahead' | 'look' = 'ahead';
+  /** EDGEfx's own folder for packing what Try in Game plays. */
+  get staging(): string { return path.join(this.context.globalStorageUri.fsPath, 'try'); }
+  swap(archive: string): Promise<{ ms: number }> { return swap(archive); }
   play(request: PlayRequest): Promise<void> { return play(request); }
   stop(): Promise<boolean> { return stop(); }
 }

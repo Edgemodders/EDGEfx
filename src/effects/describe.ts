@@ -49,7 +49,8 @@ export interface EffectInfo {
   /** One line for the top of the page. */
   summary: string;
   timeline: TimelineItem[];
-  systems: { name: string; hideDistance: number; emitters: EmitterInfo[] }[];
+  /** `inside`: the effect carries it in its own file, so Solo can silence its emitters. */
+  systems: { name: string; hideDistance: number; inside: boolean; emitters: EmitterInfo[] }[];
   /** Particle systems it plays that are in files of their own, not read here. */
   elsewhere: string[];
   /** It draws beams, which need a place to point at. */
@@ -320,7 +321,8 @@ export function describeEffect(path: string, file: Json, others: Map<string, Jso
   const timeline = events.map((x) => timelineItem(x, resolve)).filter((x): x is TimelineItem => !!x).sort((a, b) => a.from - b.from || a.kind.localeCompare(b.kind));
   const inside: { name: string; system: Json; resolve: Resolve }[] = particleSystems(file, resolve).map((s) => ({ ...s, resolve }));
   for (const [name, json] of others) inside.push({ name, system: json.Data.RootChunk, resolve: handles(json) });
-  const systems = inside.map(({ name, system, resolve: r }) => ({ name: fileName(name), hideDistance: system.autoHideDistance, emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r)) }));
+  const own = inside.length - others.size;
+  const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r)) }));
   const elsewhere = [...new Set(events.map((x) => pathOf(x.particleSystem)).filter((p): p is string => !!p && !inside.some((s) => s.name === p)))];
   const loops = events.some((x) => x.$type === 'effectTrackItemLoopMarker') || (root.effectLoops ?? []).length > 0;
   const emitters = systems.reduce((n, s) => n + s.emitters.length, 0);

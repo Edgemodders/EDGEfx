@@ -14,6 +14,8 @@ export const APP = manifest.id;
 export const APP_VERSION: string = manifest.version;
 /** The REDnode whose channel can call a package's service. */
 const REDNODE = '0.70.0';
+/** The app that can swap an archive in, for Try in Game. */
+const SWAPS = '0.2.0';
 
 /** Why the game did not answer, so the extension can say what to do. */
 export type Why = 'noRednode' | 'oldRednode' | 'noGame' | 'noApp' | 'olderApp' | 'denied' | 'failed';
@@ -37,6 +39,8 @@ export interface PlayRequest {
   target?: number;
   /** An effect that ends by itself starts again after so many seconds, until stopped. */
   again?: number;
+  /** In front of V (the default), or where V looks: where a line from the camera meets the world. */
+  where?: 'ahead' | 'look';
 }
 
 /** A place that suits the kind of effect. The distance can be changed on the page. */
@@ -96,6 +100,12 @@ async function ready(file: string): Promise<void> {
 export async function play(request: PlayRequest, file = channelFile()): Promise<void> {
   await ready(file);
   await callApp('play', [request], file);
+}
+
+/** Puts EDGEfx's own archive into the running game (Try in Game). The app has to be one that can. */
+export async function swap(archive: string, file = channelFile()): Promise<{ ms: number }> {
+  await ready(file);
+  return callApp<{ ms: number }>('swap', [archive], file);
 }
 
 /** Stops what plays. Answers whether anything did. */

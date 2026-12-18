@@ -4,7 +4,7 @@ title: Play in the game
 
 # Play in the game
 
-**Play in the Game**, on an effect's page and beside its name in the Effects view, plays the effect in front of V in the running game. It changes no file: the game plays its own effect.
+**Play in the Game**, on an effect's page and beside its name in a view, plays the effect in the running game: one of the game's, or a copy of your own (**Try in Game**). **Solo in the Game**, on each emitter of a page, plays the effect with only that emitter making particles.
 
 ## Set it up, once
 
@@ -12,7 +12,7 @@ EDGEfx comes with a small app for [REDnode](https://edgemodders.github.io/REDnod
 
 1. Press **Play in the Game**. While the app is not there, EDGEfx says so: press **Copy the App's Folder**.
 2. In the game, open REDnode's Settings panel (**F10**, the **REDNODE** tab, the gear) and switch **Developer mode** on. Paste the folder under **Development folders** and press **Enter**.
-3. In the Mod Manager, switch **EDGEfx** on.
+3. In the Mod Manager, switch **EDGEfx** on, and allow it to swap archives (it asks for that permission: Try in Game and Solo use it).
 4. Press **Play in the Game** again. The first time, REDnode asks in the game, in its **Editor request** window: press **Allow**. It asks again after the game is restarted.
 
 The folder's name holds EDGEfx's version, so add the new one after an update. EDGEfx tells you when the app in the game is too old.
@@ -21,10 +21,20 @@ The folder's name holds EDGEfx's version, so add the new one after an update. ED
 
 | | |
 |---|---|
-| Where | In front of V, where V looks when you press. **Metres ahead of V** on the page changes how far |
+| Where | **In front of V** (the default), as far as **Metres ahead of V** says. Or **Where V looks**: on the wall or floor a line from the camera meets, up to 40 m, or 40 m away when it meets nothing |
 | An effect that loops | Plays until you press **Stop**, play another, or load a save |
 | An effect that ends | Starts again a second after its end, at most 40 times, until you press **Stop** |
 | A beam | Points 2 m up |
+
+## Try in Game and Solo
+
+A copy of your own, on the Desk, in a project or in the Library, is in no archive of the game's. So **Play in the Game** first packs it into EDGEfx's own archive, `edgefx_try.archive`, which EDGEfx's app puts in the game's `archive/pc/mod` and swaps into the running game, then plays it. **Solo in the Game** does the same with a copy of the effect whose other emitters make no particles. The effect's lights, sounds and decals still play.
+
+| | |
+|---|---|
+| Its game path | `edgefx\try\<name>.effect`, its particle systems renamed beside it, so it never replaces a mod's file or the game's |
+| The archive | Holds only the effect tried last. Each try takes the place of the one before. It stays in `archive/pc/mod` until you delete it; it does nothing but hold that one effect |
+| It needs | EDGEfx's app 0.2.0 or later, allowed to swap archives, and REDnode with REDswap |
 
 ## Good to know
 

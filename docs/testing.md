@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
+| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Built 2026-12-18 (0.0.11). By script: pass. By hand: not run |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0: neon, lightning and fire draw a shape in the air that stays, and a neon line follows V's right hand. Not run: lifting the pen, and fire from the hand |
@@ -81,9 +82,26 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
 
+## Try in Game, Solo and Where V looks
+
+**Build:** EDGEfx 0.0.11 (`edgefx-0.0.11.vsix`), with its app for REDnode 0.2.0.
+
+**By script, 2026-12-18:** unit tests for Solo, the packing, the app's swap and its look along the camera, with stand-ins (73 in all); `npm run smoke`, 39 of 39, sees Solo and a Desk copy's Play pack EDGEfx's archive with the real REDbridge, send the swap, and play under `edgefx\try\`; over all of `lib_fire_medium`'s seven emitters, the copies the check reads still agree with themselves. **Not tried:** any of it in the game.
+
+**Before:** EDGEfx 0.0.11 installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. The app in the game was 0.1.0: EDGEfx will ask for the new one.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open `lib_fire_medium`'s page and press **Play in the Game** | A message that EDGEfx's app in the game is older. Press **Copy the App's Folder**, put it in REDnode's Development folders in place of the old one, switch EDGEfx on and allow it to swap archives |
+| 2 | Press **Play in the Game** again | The fire 4 m in front of V, as before |
+| 3 | Set **Where** to **Where V looks**, look at a wall and press **Play in the Game** | **Look:** does the fire burn at the wall, where V looks? |
+| 4 | On the page, press **Solo in the Game** on the third emitter, **fire_area_sucked** | The page says only fire_area_sucked makes particles. **Look:** is it a smaller part of the fire alone, with the light still on? |
+| 5 | Clone `lib_fire_medium` to the Desk, and on its page press **Play in the Game** | A note that Try in Game puts `edgefx_try.archive` in the game, the first time. **Look:** does your copy burn as the game's own did? |
+| 6 | Press **Stop**. Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
+
 ## Assistants (MCP)
 
-**Build:** EDGEfx 0.0.10 (`edgefx-0.0.10.vsix`, from `npm run package`).
+**Build:** EDGEfx 0.0.10 or later (`npm run package`).
 
 **By script, 2026-12-18:** `npm run smoke:mcp` runs the server over stdio as an assistant does, with the real REDbridge and game files: 14 of 14 checks, every tool called, with a Desk, Library and project of its own. `fx_play` was called with no game, and said so. `npm run smoke` sees the extension put the server in its place: 35 of 35. **Not tried:** Claude Code itself, VS Code's own agents, and `fx_play` in the game.
 

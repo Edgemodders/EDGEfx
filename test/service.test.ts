@@ -10,7 +10,8 @@ import { pathToFileURL } from 'node:url';
 
 const said: string[] = [];
 const state = { player: true, entity: true, spawned: 0 };
-let app: { hello(): { version: string }; play(r: unknown): Promise<unknown>; stop(): Promise<{ stopped: boolean }> };
+let app: { hello(): { version: string }; play(r: unknown): Promise<any>; stop(): Promise<{ stopped: boolean }>; swap(f: unknown): Promise<any> };
+const look = { hit: true as boolean, swap: { reloaded: ['x'], failed: [] as string[] } };
 
 // What REDnode's `rednode` package gives, as far as the app uses it.
 const rednode = {
@@ -20,8 +21,13 @@ const rednode = {
     spawn: async (o: any) => { const id = `object ${++state.spawned}`; said.push(`${id} at ${[o.position.x, o.position.y, o.position.z].map((n: number) => n.toFixed(1))} turned ${Math.round(o.yaw)}`); return { id }; },
     entity: async (id: string) => (state.entity ? { id } : null),
     remove: async (id: string) => { said.push(`remove ${id}`); },
+    ray: async (from: any, to: any) => { said.push(`look from ${[from.x, from.y, from.z].map((n: number) => n.toFixed(1))} to ${[to.x, to.y, to.z].map((n: number) => n.toFixed(1))}`); return look.hit ? { point: { x: 4, y: 20, z: 6.6 }, distance: 6, group: 'Static' } : null; },
   },
+  archives: { reload: async (files: string[]) => { said.push(`swap ${files.join()}`); return { ...look.swap, ms: 140 }; } },
   api: {
+    // The camera at 10, 20, 6.6 looks along +Y, turned a quarter to the left (around Z): along -X.
+    GameInstance: { GetCameraSystem: async () => ({ GetActiveCameraWorldTransform: async () => ({ result: true, out: { transform: { position: { X: 10, Y: 20, Z: 6.6 }, orientation: { i: 0, j: 0, k: Math.SQRT1_2, r: Math.SQRT1_2 } } } }) }) },
+    $out: { $out: true },
     GetPlayer: async () => (state.player ? { GetWorldPosition: async () => ({ X: 10, Y: 20, Z: 5 }), GetWorldForward: async () => ({ X: 0, Y: 1, Z: 0 }) } : null),
     $new: async (type: string, props: any) => {
       const [{ vfxResource, operationType }] = props.VFXs;
@@ -39,11 +45,11 @@ before(async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-app-'));
   fs.mkdirSync(path.join(dir, 'node_modules', 'rednode'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'node_modules', 'rednode', 'package.json'), '{"name":"rednode","type":"module","main":"index.js"}');
-  fs.writeFileSync(path.join(dir, 'node_modules', 'rednode', 'index.js'), 'export const { api, game, pkg, world } = globalThis.edgefxStandIn;');
+  fs.writeFileSync(path.join(dir, 'node_modules', 'rednode', 'index.js'), 'export const { api, archives, game, pkg, world } = globalThis.edgefxStandIn;');
   fs.copyFileSync('rednode/service.mjs', path.join(dir, 'service.mjs'));
   app = await import(pathToFileURL(path.join(dir, 'service.mjs')).href);
 });
-beforeEach(async () => { await app?.stop(); said.length = 0; Object.assign(state, { player: true, entity: true, spawned: 0 }); });
+beforeEach(async () => { await app?.stop(); said.length = 0; Object.assign(look, { hit: true, swap: { reloaded: ['x'], failed: [] } }); Object.assign(state, { player: true, entity: true, spawned: 0 }); });
 
 test('an effect plays from an object of its own in front of V, and stops with it', async () => {
   await app.play({ path: 'a\\b.effect', ahead: 4, up: 1 });
@@ -87,4 +93,23 @@ test('what cannot be played is refused in words, and leaves nothing behind', asy
 
 test('it says the version of its manifest', () => {
   assert.equal(app.hello().version, JSON.parse(fs.readFileSync('rednode/rednode-app.json', 'utf8')).version);
+});
+
+test('where V looks: on the wall a line from the camera meets, just off it; or as far as a look reaches', async () => {
+  const r = await app.play({ path: 'wall.effect', where: 'look' });
+  assert.equal(said[0], 'look from 10.0,20.0,6.6 to -30.0,20.0,6.6');
+  assert.match(said[1], /^object 1 at 4\.[01],20\.0,6\.6 turned 0$/); // 5 cm off the wall at x 4
+  assert.equal(r.onSurface, true);
+  look.hit = false;
+  assert.equal((await app.play({ path: 'air.effect', where: 'look' })).onSurface, false);
+  assert.match(said.find((s) => s.startsWith('object 2'))!, /^object 2 at -30\.0,20\.0,6\.6/);
+});
+
+test('swap puts an archive in the game, after taking what plays away, and says when the game refuses it', async () => {
+  await app.play({ path: 'a.effect' });
+  assert.deepEqual(await app.swap('C:\\try\\edgefx_try.archive'), { swapped: ['x'], ms: 140 });
+  assert.deepEqual(said.slice(-3), ['kill a.effect', 'remove object 1', 'swap C:\\try\\edgefx_try.archive']);
+  await assert.rejects(app.swap('C:\\a.mesh'), /needs an \.archive/);
+  look.swap = { reloaded: [], failed: ['locked'] };
+  await assert.rejects(app.swap('C:\\b.archive'), /did not take the archive/);
 });

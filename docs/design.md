@@ -141,8 +141,8 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 | Their question | What EDGEfx does | When |
 |---|---|---|
 | Authored settings against what the game plays | **Check an effect:** packs each emitter's modules again and says where the file disagrees with itself (`reproduces` in `src/particles/renderData.ts`, the 98.6% check). A file whose modules were changed without its packed copy plays the old values: P-P showed it with size | **Built 2026-12-18** in 0.0.9 ([Check the packed copy](check.md)), hand test not run |
-| One emitter on its own | **Solo an emitter:** Play plays a copy with the other emitters making none, as the signs in the air probe does | X2 |
-| A replay at a fixed wall contact | **Play on a surface:** where V looks, at the wall or floor REDnode's `world.ray` meets, in place of a distance ahead | X2, with Try in Game |
+| One emitter on its own | **Solo an emitter:** Play plays a copy with the other emitters making none, as the signs in the air probe does | **Built 2026-12-18** in 0.0.11, hand test not run |
+| A replay at a fixed wall contact | **Play on a surface:** where V looks, at the wall or floor REDnode's `world.ray` meets, in place of a distance ahead | **Built 2026-12-18** in 0.0.11 as **Where V looks**, with **Try in Game**, hand test not run |
 | A `.particle` or `.xbm` swapped without a restart | **A test in the game:** only the `.effect` is proven to swap (P-P) | Before X3 |
 | Which tile TAM_LifeTime shows | **A test in the game:** a sheet with a number on each tile, played in each animation mode. A made sheet has to play in its order | Before X3 |
 | Brightness over time | One graph of what the alpha comes from: the cooked curve, the effect's alpha, the fade by distance. Measuring it against frames of the game is a larger tool | After X2 |
@@ -179,7 +179,7 @@ The design above is written from the game's files and from the other EDGE tools,
 |---|---|---|---|
 | **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered. **Done 2026-12-15** |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
-| **X2 Change** | Check an effect first; then the plain-terms changes, a Properties view for them, Try in Game, Solo an emitter, Play on a surface. Cloning, Add to Project and the Desk, Project and Library views came first, in 0.0.3 | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
+| **X2 Change** | Check an effect first; then the plain-terms changes, a Properties view for them, Try in Game, Solo an emitter, Play on a surface. Built 2026-12-18, hand tests not run: Check (0.0.9), Try in Game, Solo and Where V looks (0.0.11). Cloning, Add to Project and the Desk, Project and Library views came first, in 0.0.3 | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
 | **X3 Pictures** | Two tests in the game first: a texture swapped without a restart, and the tile order of each animation mode. Then another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
 | **X4 New** | An effect from nothing; emitters added and removed | X2 | |
 | **X5 Use** | Hand an effect to EDGEbuilder, EDGEdirector, EDGEhack | Each tool's own request | |

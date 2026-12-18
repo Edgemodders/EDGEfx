@@ -3,7 +3,12 @@ const host = acquireVsCodeApi();
 document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-do]');
   if (!button) return;
-  host.postMessage({ do: button.dataset.do, ahead: Number(document.querySelector('[data-ahead]')?.value) || undefined });
+  host.postMessage({
+    do: button.dataset.do,
+    ahead: Number(document.querySelector('[data-ahead]')?.value) || undefined,
+    where: document.querySelector('[data-where]')?.value,
+    ...(button.dataset.emitter !== undefined ? { system: Number(button.dataset.system), emitter: Number(button.dataset.emitter) } : {}),
+  });
 });
 window.addEventListener('message', ({ data }) => {
   if (data.said !== undefined) document.querySelector('.said').textContent = data.said;

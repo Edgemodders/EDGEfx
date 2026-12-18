@@ -198,6 +198,16 @@ try {
     await inner(`${doc}.querySelector('[data-do="stop"]').click()`);
     for (let i = 0; i < 20 && !asked.some((a) => a.call === 'stop'); i++) await wait(250);
     check(asked.some((a) => a.call === 'stop'), 'Stop asks it to stop');
+
+    // Solo: the effect packed with one emitter making particles, swapped in, and played from there.
+    asked.length = 0;
+    await inner(`${doc}.querySelectorAll('[data-do="solo"]')[2].click()`);
+    for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
+    const swapped = asked.find((a) => a.call === 'swap')?.args[0] ?? '';
+    check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Solo in the Game packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
+    check(asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\lib_fire_medium_solo.effect', `and plays it under edgefx\\try: ${asked.map((a) => a.call).join(', ')}`);
+    await wait(400);
+    check(/only fire_area_sucked making particles/.test(await inner(`${doc}.querySelector('.said').innerText`) ?? ''), 'and the page says which emitter plays');
     await wait(500);
     await shoot('page.png');
 
@@ -213,7 +223,11 @@ try {
     check(fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire.effect')), 'with its file at a game path of its own');
     let own;
     for (let i = 0; i < 20 && own?.h1 !== 'My Blue Fire'; i++) { await wait(500); own = await inner(`(() => { const d = ${doc}; return d.querySelector('h1') && { h1: d.querySelector('h1').innerText, kind: d.querySelector('.kind').innerText, emitters: d.querySelectorAll('.emitter').length, play: !!d.querySelector('[data-do="play"]') }; })()`); }
-    check(own?.h1 === 'My Blue Fire' && own.emitters === 7 && !own.play, `its page reads the copy: ${own?.kind}, ${own?.emitters} emitters, no Play`);
+    check(own?.h1 === 'My Blue Fire' && own.emitters === 7 && own.play, `its page reads the copy: ${own?.kind}, ${own?.emitters} emitters, with Play`);
+    asked.length = 0;
+    await inner(`${doc}.querySelector('[data-do="play"]').click()`);
+    for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
+    check(asked.some((a) => a.call === 'swap') && asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\my_blue_fire.effect', `Play on the copy tries it in the game: ${asked.map((a) => `${a.call} ${a.args?.[0]?.path ?? ''}`).join(', ')}`);
 
     check(await until(`/No REDcode project is open/.test(${pane('Project')}?.innerText) || null`), 'with no project open, the Project view says so');
     await key('F1');
