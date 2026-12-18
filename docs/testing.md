@@ -91,7 +91,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | | Do | Should see |
 |---|---|---|
 | 1 | Open `lib_fire_medium`'s page and press **Check the Packed Copy** | A report beside it: "7 of 7 emitters agree with their packed copy", and a table of the seven |
-| 2 | Find `q113 fake shoots` and right-click `q113_fake_shoots`, **Check the Packed Copy** | "1 of ... emitters disagree", and under **trails_fake**: "Life time: the readable side says 0.4 to 0.7; the packed copy says 0.5 to 1" |
+| 2 | Find `q113 fake shoots` and right-click `q113_fake_shoots`, **Check the Packed Copy** | "1 of 2 emitters disagree", and under **trails_fake**: "Life time: the readable side says 0.4 to 0.7; the packed copy says 0.5 to 1" |
 | 3 | In the Effects view's `...` menu, **Check an Effect File...**, and pick any `.effect` on disk, such as one in a REDcode project | Its report, named after the file |
 | 4 | Read one report through | **Look:** would a modder who knows WolvenKit understand what disagrees and why it matters? |
 
