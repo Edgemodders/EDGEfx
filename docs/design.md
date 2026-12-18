@@ -134,6 +134,20 @@ Agreed with the owner on 2026-12-15, who asked that EDGEfx take the views the ot
 
 Not taken: a **Game Assets** view, since Effects is that for EDGEfx. A **Properties** view, with the selected emitter's colour, size, count and time, comes with X2, when there is something to edit.
 
+## From a modder's questions (2026-12-18)
+
+A modder building a spell effect (Firebolt) in WolvenKit asked how the authored settings differ from what the game plays: their flash stayed bright for 118 ms in the game, against 267 ms in their own preview. Their questions point at gaps EDGEfx meets anyway. Agreed with the owner on 2026-12-18:
+
+| Their question | What EDGEfx does | When |
+|---|---|---|
+| Authored settings against what the game plays | **Check an effect:** packs each emitter's modules again and says where the file disagrees with itself (`reproduces` in `src/particles/renderData.ts`, the 98.6% check). A file whose modules were changed without its packed copy plays the old values: P-P showed it with size | **Next**, before the rest of X2 |
+| One emitter on its own | **Solo an emitter:** Play plays a copy with the other emitters making none, as the signs in the air probe does | X2 |
+| A replay at a fixed wall contact | **Play on a surface:** where V looks, at the wall or floor REDnode's `world.ray` meets, in place of a distance ahead | X2, with Try in Game |
+| A `.particle` or `.xbm` swapped without a restart | **A test in the game:** only the `.effect` is proven to swap (P-P) | Before X3 |
+| Which tile TAM_LifeTime shows | **A test in the game:** a sheet with a number on each tile, played in each animation mode. A made sheet has to play in its order | Before X3 |
+| Brightness over time | One graph of what the alpha comes from: the cooked curve, the effect's alpha, the fade by distance. Measuring it against frames of the game is a larger tool | After X2 |
+| An agent inspecting it | Check, Solo and Play on a surface as tools of the MCP server | With the MCP server |
+
 ## AI in EDGEfx
 
 | Use | How | Cost |
@@ -165,8 +179,8 @@ The design above is written from the game's files and from the other EDGE tools,
 |---|---|---|---|
 | **X0** | The two probes' results written up, the packed format worked out, then the extension skeleton | The owner's agreement | P-F and P-P answered. **Done 2026-12-15** |
 | **X1 Read** | Find a game effect, see its timeline and emitters, described in plain words | P-F | Any game effect opened and understood without WolvenKit |
-| **X2 Change** | The plain-terms changes, a Properties view for them, Try in Game. Cloning, Add to Project and the Desk, Project and Library views came first, in 0.0.3 | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
-| **X3 Pictures** | Another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
+| **X2 Change** | Check an effect first; then the plain-terms changes, a Properties view for them, Try in Game, Solo an emitter, Play on a surface. Cloning, Add to Project and the Desk, Project and Library views came first, in 0.0.3 | P-P; REDbridge writing both files; the packed copy's writer, for the modules a change touches | A blue version of a game spark effect, playing in the game from a packed mod |
+| **X3 Pictures** | Two tests in the game first: a texture swapped without a restart, and the tile order of each animation mode. Then another sheet picked; a sheet from words through EDGEmat | EDGEmat's sheet output | A smoke effect with a made sheet, in the game |
 | **X4 New** | An effect from nothing; emitters added and removed | X2 | |
 | **X5 Use** | Hand an effect to EDGEbuilder, EDGEdirector, EDGEhack | Each tool's own request | |
 | **X6 Screen effects** | To design | Its probe | |
