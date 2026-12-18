@@ -140,7 +140,7 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 
 | Their question | What EDGEfx does | When |
 |---|---|---|
-| Authored settings against what the game plays | **Check an effect:** packs each emitter's modules again and says where the file disagrees with itself (`reproduces` in `src/particles/renderData.ts`, the 98.6% check). A file whose modules were changed without its packed copy plays the old values: P-P showed it with size | **Next**, before the rest of X2 |
+| Authored settings against what the game plays | **Check an effect:** packs each emitter's modules again and says where the file disagrees with itself (`reproduces` in `src/particles/renderData.ts`, the 98.6% check). A file whose modules were changed without its packed copy plays the old values: P-P showed it with size | **Built 2026-12-18** in 0.0.9 ([Check the packed copy](check.md)), hand test not run |
 | One emitter on its own | **Solo an emitter:** Play plays a copy with the other emitters making none, as the signs in the air probe does | X2 |
 | A replay at a fixed wall contact | **Play on a surface:** where V looks, at the wall or floor REDnode's `world.ray` meets, in place of a distance ahead | X2, with Try in Game |
 | A `.particle` or `.xbm` swapped without a restart | **A test in the game:** only the `.effect` is proven to swap (P-P) | Before X3 |

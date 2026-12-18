@@ -198,6 +198,10 @@ try {
     await wait(500);
     await shoot('page.png');
 
+    await inner(`${doc}.querySelector('[data-do="check"]').click()`);
+    const checked = await until("[...document.querySelectorAll('.tabs-container .tab')].map((t) => t.getAttribute('aria-label') ?? '').find((l) => /^Preview /.test(l)) ?? null");
+    check(checked, `Check the Packed Copy opens its report: ${checked}`);
+
     // The Desk, the project and the Library.
     await inner(`${doc}.querySelector('[data-do="clone"]').click()`);
     await type('My Blue Fire');

@@ -9,6 +9,8 @@ import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor } from './play.ts';
 import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
+import { checkFile, report } from './particles/check.ts';
+import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -98,11 +100,29 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!api.openFile) throw new Error('Opening a file needs a newer REDcode. Update it in the Extensions view.');
       await api.openFile(e.file ?? e.path);
     }),
+    command('edgefx.check', async (from) => {
+      const e = await chosen(from);
+      if (e) await showCheck(e.path, e.file);
+    }),
+    command('edgefx.checkFile', async () => {
+      const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Check', title: 'Check an effect or particle file', filters: { 'Effects and particle systems': ['effect', 'particle'] } });
+      if (picked?.[0]) await showCheck(picked[0].fsPath.split(/[\\/]/).pop()!, picked[0].fsPath);
+    }),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
     command('edgefx.docs.desk', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-desk`))),
     command('edgefx.docs.project', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-project`))),
     command('edgefx.docs.library', () => vscode.env.openExternal(vscode.Uri.parse(LIBRARY_URL))),
   );
+}
+
+/** Checks a file's packed copies and shows what it found, as Markdown a modder can read or pass on. */
+async function showCheck(path: string, file?: string): Promise<void> {
+  const { bridge } = await game();
+  const json = JSON.parse((await (file ? bridge.fileToJson(file) : bridge.toJson(path))).json ?? 'null');
+  if (!json) throw new Error(`${file ?? path} could not be read.`);
+  const made = `EDGEfx ${vscode.extensions.getExtension('edgemodders.edgefx')?.packageJSON.version ?? ''} on ${new Date().toISOString().slice(0, 10)}`;
+  const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: report(file ?? path, checkFile(path, json), made) });
+  try { await vscode.commands.executeCommand('markdown.showPreview', doc.uri); } catch { await vscode.window.showTextDocument(doc); }
 }
 
 export function deactivate(): void {}

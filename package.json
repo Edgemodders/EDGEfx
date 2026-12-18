@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -210,6 +210,18 @@
         "title": "Open the Library in the Wiki",
         "category": "EDGEfx",
         "icon": "$(book)"
+      },
+      {
+        "command": "edgefx.check",
+        "title": "Check the Packed Copy",
+        "category": "EDGEfx",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "edgefx.checkFile",
+        "title": "Check an Effect File...",
+        "category": "EDGEfx",
+        "icon": "$(checklist)"
       }
     ],
     "menus": {
@@ -268,6 +280,11 @@
           "command": "edgefx.openDocs",
           "when": "view == edgefx.effects",
           "group": "navigation@9"
+        },
+        {
+          "command": "edgefx.checkFile",
+          "when": "view == edgefx.effects",
+          "group": "1_list@2"
         }
       ],
       "view/item/context": [
@@ -415,6 +432,26 @@
           "command": "edgefx.library.remove",
           "when": "view == edgefx.library && viewItem == edgefx.library",
           "group": "z@9"
+        },
+        {
+          "command": "edgefx.check",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "x_check@1"
+        },
+        {
+          "command": "edgefx.check",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "x_check@1"
+        },
+        {
+          "command": "edgefx.check",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "x_check@1"
+        },
+        {
+          "command": "edgefx.check",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
+          "group": "x_check@1"
         }
       ],
       "commandPalette": [

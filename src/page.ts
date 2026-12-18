@@ -26,6 +26,7 @@ export class EffectPage {
       if (m.do === 'play') void vscode.commands.executeCommand('edgefx.play', this.entry, m.ahead);
       if (m.do === 'stop') void vscode.commands.executeCommand('edgefx.stop');
       if (m.do === 'clone') void vscode.commands.executeCommand('edgefx.desk.clone', this.entry);
+      if (m.do === 'check') void vscode.commands.executeCommand('edgefx.check', this.entry);
       if (m.do === 'copy') void vscode.commands.executeCommand('edgefx.copyPath', this.entry);
       if (m.do === 'open') void vscode.commands.executeCommand('edgefx.openInREDcode', this.entry);
     });

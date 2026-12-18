@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Partly run, 2026-12-15: steps 1 to 7 ran by script on 0.0.3, as expected, and their two looks are a yes from the owner (2026-12-16). Steps 8 to 13, in the game: not run |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
+| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0: neon, lightning and fire draw a shape in the air that stays, and a neon line follows V's right hand. Not run: lifting the pen, and fire from the hand |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
@@ -78,6 +79,21 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
+
+## Check the packed copy
+
+**Build:** EDGEfx 0.0.9 (`edgefx-0.0.9.vsix`, from `npm run package`).
+
+**By script, 2026-12-18:** unit tests for its verdicts and words (7 tests); `npm run smoke` presses it on `lib_fire_medium`'s page and sees its report open, 34 of 34 checks; `tools/probes/check-all.mjs` over all 10,011 effect and particle files of game 2.51: 27,332 emitters agree byte for byte, 15,317 but for rounding, 1,759 may agree, 372 disagree, 24 not checked.
+
+**Before:** EDGEfx 0.0.9 installed, with REDcode. The game is not needed.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open `lib_fire_medium`'s page and press **Check the Packed Copy** | A report beside it: "7 of 7 emitters agree with their packed copy", and a table of the seven |
+| 2 | Find `q113 fake shoots` and right-click `q113_fake_shoots`, **Check the Packed Copy** | "1 of ... emitters disagree", and under **trails_fake**: "Life time: the readable side says 0.4 to 0.7; the packed copy says 0.5 to 1" |
+| 3 | In the Effects view's `...` menu, **Check an Effect File...**, and pick any `.effect` on disk, such as one in a REDcode project | Its report, named after the file |
+| 4 | Read one report through | **Look:** would a modder who knows WolvenKit understand what disagrees and why it matters? |
 
 ## Signs in the air
 

@@ -19,6 +19,16 @@ export interface Packed {
   /** The bits of the modules in data. The game's own mask has more: see OTHER_INIT_BITS. */
   initializerSetMask: bigint;
   modifierSetMask: bigint;
+  /** Where each module is in data, with its records (a value's samples), in the order written. */
+  parts: Part[];
+}
+
+export interface Part {
+  /** The module's type, such as CParticleInitializerLifeTime. */
+  type: string;
+  from: number;
+  to: number;
+  records: { at: number; samples: number[][] }[];
 }
 
 /** Initializer mask bits that stand for nothing in data: the first frame (28, 29) and collision (30). */
@@ -39,6 +49,8 @@ export function open(v: any): any {
 class Writer {
   private parts: Buffer[] = [];
   length = 0;
+  /** The records written since it was last emptied. */
+  records: Part['records'] = [];
   raw(b: Buffer) { this.parts.push(b); this.length += b.length; }
   u8(...v: number[]) { this.raw(Buffer.from(v.map((x) => Number(x) & 255))); }
   f32(...v: number[]) { const b = Buffer.alloc(4 * v.length); v.forEach((x, i) => b.writeFloatLE(x, 4 * i)); this.raw(b); }
@@ -47,6 +59,7 @@ class Writer {
     const head = Buffer.alloc(4);
     head.writeUInt16LE(samples.length, 0);
     head.writeUInt16LE(4 + 4 * samples.length * samples[0].length, 2);
+    this.records.push({ at: this.length, samples: samples.map((s) => s.map(f)) });
     this.raw(head);
     for (const s of samples) this.f32(...s);
   }
@@ -243,6 +256,22 @@ const ONLY_FLAT = new Set(['Rotation', 'RotationRate', 'RotationOverLife', 'Rota
 /** Events live beside data, not in it. */
 const NOT_IN_DATA = new Set(['CParticleEventGenerator', 'CParticleEventReceiverSpawn']);
 
+/** The mask bits a module can have, by its type, for naming the bits of a mask. */
+export function bitsOf(type: string): number[] {
+  const [, group, name] = /^CParticle(Initializer|Modificator)(\w+)$/.exec(type) ?? [];
+  const known = (group === 'Initializer' ? INITIALIZERS : group === 'Modificator' ? MODIFICATORS : {})[name];
+  if (!known) return [];
+  const out = new Set<number>();
+  // Each bit function looks at a few settings: try them all ways.
+  const flags = [0, 1];
+  for (const mesh of [false, true]) for (const modulate of flags) for (const worldSpace of flags) for (const r of [{ $type: 'CEvaluatorFloatConst' }, { $type: 'CEvaluatorFloatRandomUniform' }]) for (const mode of ['TAM_Speed', 'TAM_LifeTime']) {
+    const m: Json = { modulate, worldSpace, animationMode: mode };
+    for (const k of ['alpha', 'color', 'lifeTime', 'position', 'rotation', 'rotationRate', 'size', 'velocity', 'scale']) m[k] = r;
+    out.add(known[0](m, mesh));
+  }
+  return [...out];
+}
+
 /** Packs an emitter's modules. Throws, in words for the modder, on a module it does not know. */
 export function packModules(emitter: Emitter): Packed {
   const mesh = emitter.vertexDrawerType === MESH;
@@ -257,13 +286,20 @@ export function packModules(emitter: Emitter): Packed {
     parts[group as 'Initializer'].push([known[0](m, mesh), m, known[1]]);
   }
   const o = new Writer();
+  const spans: Part[] = [];
   const write = (list: [number, Json, Write][]) => {
     let mask = 0n;
-    for (const [bit, m, w] of list.sort((a, b) => a[0] - b[0])) { mask |= 1n << BigInt(bit); w(o, m, mesh); }
+    for (const [bit, m, w] of list.sort((a, b) => a[0] - b[0])) {
+      mask |= 1n << BigInt(bit);
+      const from = o.length;
+      o.records = [];
+      w(o, m, mesh);
+      spans.push({ type: m.$type, from, to: o.length, records: o.records });
+    }
     return mask;
   };
   const initializerSetMask = write(parts.Initializer);
   const modifOffset = o.length;
   const modifierSetMask = write(parts.Modificator);
-  return { data: o.buffer(), modifOffset, initializerSetMask, modifierSetMask };
+  return { data: o.buffer(), modifOffset, initializerSetMask, modifierSetMask, parts: spans };
 }

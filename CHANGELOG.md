@@ -21,4 +21,5 @@ Nothing is released yet.
 - **Clone to the Desk** makes a copy of a game effect under a name of your own. The **Desk** keeps the effects you work on, and **Add to Project** takes one into your REDcode project, under the mod's own name. A copy cannot be changed or played in the game yet.
 - The **Project** view shows the effects and particle systems of the project open in REDcode.
 - **Add to Library** keeps an effect for good in the EDGE Library, the folder every EDGE tool shares, for use in any project. **Refresh from Library** brings a project up to the Library's version: https://edgemodders.github.io/EDGEfx/desk-library.html
+- **Check the Packed Copy** says whether each emitter's packed copy, which the game plays, agrees with the settings an editor shows, and names each value that differs. **Check an Effect File...** does it for any `.effect` or `.particle` on disk: https://edgemodders.github.io/EDGEfx/check.html
 - Needs REDcode, which reads the game's files.
