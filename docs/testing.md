@@ -14,7 +14,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | **Not passed.** The owner's runs of 2026-12-19: on 0.0.13, Where V looks played on the ground in place of the wall, and a copy played after a Solo showed only the Solo's part; on 0.0.14, one part alone looked like the whole fire. Changed in 0.0.15, not run |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Built 2026-12-19, not run |
-| [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16 |
+| [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. That look is left |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
@@ -197,15 +197,15 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 **Build:** EDGEfx 0.0.15. The pattern is in `media/buttons.css`, a file of its own so other EDGE tools can take it once the owner agrees it.
 
-**By script, 2026-12-19:** `npm run smoke` points at a button, holds it down and reads its colours; presses one five times quickly and sees one request; and sees what plays stay lit until Stop.
+**By script, 2026-12-19:** `npm run smoke` points at a button, holds it down and reads its colours; clicks one by script and times how long it shows; presses one five times quickly and sees one request; and sees what plays stay lit until Stop.
 
-**The owner, 2026-12-19, on 0.0.15:** "The buttons look good." Two changes asked for, made in 0.0.16: the border's pulse after a press is a blink of 0.15 s, where it took 0.9 s; and a press shows by its fill only, with no inner shadow, since the theme is flat.
+**The owner, 2026-12-19, on 0.0.15:** "The buttons look good." Two changes asked for, made in 0.0.16: the border's pulse after a press is a blink of 0.15 s, where it took 0.9 s; and a press shows by its fill only, with no inner shadow, since the theme is flat. Then, on 0.0.16: the effects after a press twice as fast, and lasting only as long as work that really takes time. The button need not tell that its task works, "since we have progress indicators in notifications for that": it shows "it reacted to the click as quickly as possible", in a video of scripted presses too. So in 0.0.17 a click, a hand's or a script's, changes fill and border at once for 0.1 s, and nothing else; work that takes over a second shows in a notification.
 
 | | Do | Should see |
 |---|---|---|
 | 1 | On an effect's page, point at a plain button, then at **Play in the Game** | **Look:** do they light up in yellow? |
 | 2 | Press and hold one, then let go beside it | **Look:** does its fill change while you hold it? |
-| 3 | With the game running, press **Play Only This** on an emitter | **Look:** is it clear that it is working, and then that this one plays? |
+| 3 | With the game running, press **Play Only This** on an emitter | **Look:** does it flash at once, and then stay lit while it plays? |
 | 4 | Press **Copy the Path** | **Look:** is it clear that the press took effect? |
 
 ## Assistants (MCP)

@@ -20,14 +20,10 @@ export class EffectPage {
     const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
     panel.iconPath = { light: icon('light'), dark: icon('dark') };
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; id?: number; ahead?: number; where?: string; system?: number; emitter?: number }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); }
-      // The button works until its command is done, then the page hears so.
-      const run = (command: string, ...args: unknown[]): void => {
-        const answer = () => void panel.webview.postMessage({ answered: m.id });
-        vscode.commands.executeCommand(command, ...args).then(answer, answer);
-      };
-      if (!this.entry) { if (m.id) void panel.webview.postMessage({ answered: m.id }); return; }
+      const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
+      if (!this.entry) return;
       if (m.do === 'play') run('edgefx.play', this.entry, m.ahead, m.where);
       if (m.do === 'solo') run('edgefx.play', this.entry, m.ahead, m.where, { system: m.system, emitter: m.emitter });
       if (m.do === 'stop') run('edgefx.stop');

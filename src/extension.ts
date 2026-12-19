@@ -62,6 +62,12 @@ export function activate(context: vscode.ExtensionContext): void {
     stopItem.show();
   };
 
+  /** Work that takes over a second shows its progress in a notification. The button that started it only shows the press. */
+  const progress = <T>(title: string, work: Promise<T>): Promise<T> => {
+    const timer = setTimeout(() => void vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title }, () => work.then(() => undefined, () => undefined)), 1000);
+    return work.finally(() => clearTimeout(timer));
+  };
+
   /** While one is on its way to the game: rows have no button to show it on, and two at once would meet in the same folder. */
   let sending = false;
   const onItsWay = (name: string): void => {
@@ -105,6 +111,8 @@ export function activate(context: vscode.ExtensionContext): void {
       sending = true;
       let before = last; // what plays until the game takes this one
       onItsWay(chosenOne.name);
+      let sent = (): void => undefined;
+      void progress(`EDGEfx puts ${chosenOne.name} in the game. The first time, press Allow there.`, new Promise<void>((done) => { sent = done; }));
       try {
         // A copy of the modder's own: its page's reading knows whether it loops and how long it is.
         const e = chosenOne.file ? (await hub.effect(chosenOne)).entry : chosenOne;
@@ -138,6 +146,7 @@ export function activate(context: vscode.ExtensionContext): void {
         else throw err;
       } finally {
         sending = false;
+        sent();
         playing(...before);
       }
     }),
