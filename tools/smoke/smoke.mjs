@@ -194,19 +194,52 @@ try {
     const sent = asked.find((a) => a.call === 'play');
     check(sent?.args[0].path.endsWith('lib_fire_medium.effect') && sent.args[0].ahead === 8, `Play asks the game for it, 8 m ahead: ${asked.map((a) => a.call).join(', ')}`);
     await wait(400);
+    const button = (which, at = 0) => inner(`(() => { const b = ${doc}.querySelectorAll('[data-do="${which}"]')[${at}]; return { busy: b.getAttribute('aria-busy'), on: b.classList.contains('on') }; })()`);
+    for (let i = 0; i < 12 && (await button('play')).busy; i++) await wait(150);
+    const lit = await button('play');
+    check(lit.on && !lit.busy, 'the Play button is done working, and stays lit while it plays');
     check(/plays 8 m in front of V/.test(await inner(`${doc}.querySelector('.said').innerText`) ?? ''), 'and the page says so');
     await inner(`${doc}.querySelector('[data-do="stop"]').click()`);
     for (let i = 0; i < 20 && !asked.some((a) => a.call === 'stop'); i++) await wait(250);
     check(asked.some((a) => a.call === 'stop'), 'Stop asks it to stop');
+    await wait(300);
+    check(!(await button('play')).on, 'and the Play button is no longer lit');
+
+    // The buttons answer the mouse: pointed at, and held down (let go beside it, so nothing is asked).
+    const spot = async (selector) => {
+      const frame = await run("(() => { const r = [...document.querySelectorAll('iframe.webview')].map((x) => x.getBoundingClientRect()).find((x) => x.width > 0); return r && { x: r.x, y: r.y }; })()");
+      const r = await inner(`(() => { const b = ${doc}.querySelector('${selector}').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+      return { x: frame.x + r.x, y: frame.y + r.y };
+    };
+    const look = (selector) => inner(`(() => { const s = getComputedStyle(${doc}.querySelector('${selector}')); return { border: s.borderColor, fill: s.backgroundColor, ring: s.boxShadow }; })()`);
+    for (const selector of ['[data-do="clone"]', '[data-do="play"]']) {
+      const at = await spot(selector);
+      const still = await look(selector);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+      await wait(250);
+      const over = await look(selector);
+      await shoot(`hover-${selector.slice(10, -2)}.png`);
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
+      await wait(250);
+      const held = await look(selector);
+      await shoot(`press-${selector.slice(10, -2)}.png`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y + 140, button: 'left' });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y + 140, button: 'left', clickCount: 1 });
+      check(over.border === 'rgb(252, 238, 10)' && over.fill !== still.fill && held.fill !== over.fill && held.ring.includes('inset'), `${selector} lights up when pointed at, and goes in when pressed: ${[still, over, held].map((s) => `${s.border} ${s.fill} ${s.ring}`).join(' / ')}`);
+    }
 
     // Solo: the effect packed with one emitter making particles, swapped in, and played from there.
     asked.length = 0;
-    await inner(`${doc}.querySelectorAll('[data-do="solo"]')[2].click()`);
+    // Five quick presses, as a hand does that sees no answer: one goes to the game.
+    const during = await inner(`(() => { const d = ${doc}, b = d.querySelectorAll('[data-do="solo"]')[2]; for (let i = 0; i < 5; i++) b.click(); return { busy: b.getAttribute('aria-busy'), other: d.querySelector('[data-do="play"]').getAttribute('aria-disabled') }; })()`);
+    check(during.busy === 'true' && during.other === 'true', 'a pressed button says it is working, and the other Play buttons wait');
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     const swapped = asked.find((a) => a.call === 'swap')?.args[0] ?? '';
     check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Play Only This packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
     check(asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\playing.effect', `and plays it under edgefx\\try: ${asked.map((a) => a.call).join(', ')}`);
     await wait(400);
+    check(asked.filter((a) => a.call === 'swap').length === 1, 'five quick presses send it once');
+    check((await button('solo', 2)).on, 'and that emitter\'s button is lit');
     check(/^Only fire_area_sucked plays/.test(await inner(`${doc}.querySelector('.said').innerText`) ?? ''), 'and the page says which emitter plays');
     await wait(500);
     await shoot('page.png');

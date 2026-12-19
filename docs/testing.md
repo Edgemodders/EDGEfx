@@ -12,7 +12,9 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
-| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | By the owner on 0.0.13, 2026-12-19: Where V looks and Solo work. **A copy played after a Solo showed only the Solo's part.** Changed in 0.0.14, not run |
+| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | **Not passed.** The owner's runs of 2026-12-19: on 0.0.13, Where V looks played on the ground in place of the wall, and a copy played after a Solo showed only the Solo's part; on 0.0.14, one part alone looked like the whole fire. Changed in 0.0.15, not run |
+| [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Built 2026-12-19, not run |
+| [The page's buttons](#the-pages-buttons) | In VS Code | Built 2026-12-19 (0.0.15). By script: pass. The owner's look: not yet |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
@@ -130,7 +132,7 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 ## Try in Game, Solo and Where V looks
 
-**Build:** EDGEfx 0.0.14 (`edgefx-0.0.14.vsix`), with its app for REDnode 0.2.0.
+**Build:** EDGEfx 0.0.15, from F5 or `edgefx-0.0.15.vsix`, with its app for REDnode 0.2.1.
 
 **By script, 2026-12-18:** unit tests for Solo, the packing, the app's swap and its look along the camera, with stand-ins (73 in all); `npm run smoke`, 39 of 39, sees Solo and a Desk copy's Play pack EDGEfx's archive with the real REDbridge, send the swap, and play under `edgefx\try\`; over all of `lib_fire_medium`'s seven emitters, the copies the check reads still agree with themselves. **Not tried:** any of it in the game.
 
@@ -146,17 +148,63 @@ Also in 0.0.14: the app for REDnode is copied to one folder for every version, s
 
 **By script, 2026-12-19, on 0.0.14:** 80 unit tests; `npm run smoke`, 44 of 44, sees a Solo and then the copy swapped in and played under the one path, Stop in the status bar and on the copy's row, and the app at its fixed place; `npm run smoke:mcp`, 17 of 17.
 
-**Before:** EDGEfx 0.0.14 installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. In REDnode's Development folders, `%LOCALAPPDATA%\EDGEfx\rednode` (written out in full) in place of the folder from 0.0.13.
+**Later the same day, the owner's word:**
+
+| Seen | Why | Changed in 0.0.15 |
+|---|---|---|
+| Where V looks, on 0.0.13: V looked up at a wall, and the effect played on the ground | **Not known.** The setting reaches the game, and the object the effect plays from is not put on the ground. Left: the aim, or a wall with nothing solid behind its picture. The app already said whether the look met anything, and EDGEfx did not pass it on | The aim is the game's own crosshair line (`GetActiveCameraForward`). The page says how far away it met something, how far up V looked, and when it met nothing; the app logs the same |
+| Play Only This on the third emitter, on 0.0.14, "seemed to play the full effect", "but it could just be me not seeing it properly" | **Not known.** The file sent last was read back: the other six make no particles, on both sides. The log has five presses in three seconds, since no button showed it was pressed | A press shows, and one goes to the game at a time. [One part alone, in pictures](#one-part-alone-in-pictures) settles what the game draws |
+
+**By script, 2026-12-19, on 0.0.15:** 81 unit tests; `npm run smoke`, 51 of 51; `npm run smoke:mcp`, 17 of 17.
+
+**Before:** EDGEfx 0.0.15, in the F5 window or installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. In REDnode's Development folders, `%LOCALAPPDATA%\EDGEfx\rednode` (written out in full) in place of the folder from 0.0.13.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In the Mod Manager, see that **EDGEfx** is on and may swap archives | One EDGEfx app, 0.2.0 |
+| 1 | In the Mod Manager, see that **EDGEfx** is on and may swap archives | One EDGEfx app, 0.2.1 |
 | 2 | Open `lib_fire_medium`'s page and press **Play in the Game** | The fire 4 m in front of V, as before |
-| 3 | Set **Where** to **Where V looks**, look at a wall and press **Play in the Game** | **Look:** does the fire burn at the wall, where V looks? |
+| 3 | Set **Where** to **Where V looks**, look up at a wall and press **Play in the Game** | The page says how far away, and how many degrees up. **Look:** does the fire burn on the wall, where V looks? |
 | 4 | On the page, press **Play Only This** on the third emitter, **fire_area_sucked** | The page says only fire_area_sucked makes particles. **Look:** is it a smaller part of the fire alone, with the light still on? |
 | 5 | Clone `lib_fire_medium` to the Desk, and press the play button on its row there | **Look:** does your whole copy burn, as the game's own did, and not only the part from step 4? |
 | 6 | Press **Stop** in the status bar | **Look:** is the fire gone? |
 | 7 | Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
+
+## One part alone, in pictures
+
+**The question:** is a fire with six of its seven emitters silenced drawn with one, and does a swap show the new version? Two runs by eye said different things.
+
+**Build:** EDGEfx one part alone 0.1.0, in `Projects\EDGEfx_Probe` beside the repos. It holds changed copies of a game effect, so it stays out of every repo.
+
+It plays the fire seven times at one spot and takes four pictures of each: the game's own; a whole copy, one part and no parts, each under a path of its own that is never swapped; then one path swapped from one part to the whole and back.
+
+| The pictures show | Then |
+|---|---|
+| One part differs from the whole, swapped or not | Play Only This works, and the part looks much like the fire |
+| One part differs only where it is never swapped | The game keeps the old version after a swap: a question for REDnode |
+| One part never differs | Silencing an emitter does not reach what the game plays |
+
+**By script, 2026-12-19:** every file read back with the rates asked for, its packed copy agreeing; the app ran outside the game with stand-ins, 29 pictures. **Nothing seen in the game.**
+
+**Before:** the game with REDnode, REDswap and Codeware, a save loaded, V somewhere dark if you can, looking level, with 4 m free in front.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In the Mod Manager, switch **EDGEfx one part alone** on, allow it to swap archives and to use REDnode's tools, and open it | Its window, "0.1.0 ready" |
+| 2 | Press **Run the test**, close the overlay, and keep V and the camera still until the log says **Done** (about 40 s) | A fire, seven times. It puts `edgefx_part.archive` and `edgefx_part_fixed.archive` in the game's `archive/pc/mod` |
+| 3 | Tell the EDGEfx session it is done | The session reads the pictures |
+
+## The page's buttons
+
+**Build:** EDGEfx 0.0.15. The pattern is in `media/buttons.css`, a file of its own so other EDGE tools can take it once the owner agrees it.
+
+**By script, 2026-12-19:** `npm run smoke` points at a button, holds it down and reads its colours; presses one five times quickly and sees one request; and sees what plays stay lit until Stop.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | On an effect's page, point at a plain button, then at **Play in the Game** | **Look:** do they light up in yellow? |
+| 2 | Press and hold one, then let go beside it | **Look:** does it look pressed in? |
+| 3 | With the game running, press **Play Only This** on an emitter | **Look:** is it clear that it is working, and then that this one plays? |
+| 4 | Press **Copy the Path** | **Look:** is it clear that the press took effect? |
 
 ## Assistants (MCP)
 

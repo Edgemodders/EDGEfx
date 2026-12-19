@@ -50,11 +50,24 @@ export function activate(context: vscode.ExtensionContext): void {
   const stopItem = vscode.window.createStatusBarItem('edgefx.stop', vscode.StatusBarAlignment.Left);
   stopItem.name = 'EDGEfx: Stop What Plays in the Game';
   stopItem.command = 'edgefx.stop';
-  const playing = (name?: string): void => {
+  let last: [name?: string, e?: Shown, keep?: Which] = [];
+  const playing = (name?: string, e?: Shown, keep?: Which): void => {
+    last = [name, e, keep];
     void vscode.commands.executeCommand('setContext', 'edgefx.playing', !!name);
+    EffectPage.playing(name && e ? { path: e.path, file: e.file, keep } : undefined);
+    stopItem.command = 'edgefx.stop';
     if (!name) { stopItem.hide(); return; }
     stopItem.text = `$(debug-stop) Stop ${name}`;
     stopItem.tooltip = `${name} plays in the game. Click to stop it.`;
+    stopItem.show();
+  };
+
+  /** While one is on its way to the game: rows have no button to show it on, and two at once would meet in the same folder. */
+  let sending = false;
+  const onItsWay = (name: string): void => {
+    stopItem.command = undefined;
+    stopItem.text = `$(sync~spin) Playing ${name}...`;
+    stopItem.tooltip = `${name} is on its way to the game.`;
     stopItem.show();
   };
 
@@ -88,12 +101,16 @@ export function activate(context: vscode.ExtensionContext): void {
     command('edgefx.play', async (from, ahead?: number, where?: string, keep?: Which) => {
       const chosenOne = await chosen(from);
       if (!chosenOne) return;
-      // A copy of the modder's own: its page's reading knows whether it loops and how long it is.
-      const e = chosenOne.file ? (await hub.effect(chosenOne)).entry : chosenOne;
-      if (where === 'ahead' || where === 'look') hub.where = where;
-      const request = { ...requestFor(e, typeof ahead === 'number' ? ahead : undefined), where: hub.where };
-      EffectPage.say('Asking the game. The first time, press Allow in the game.');
+      if (sending) { EffectPage.say('The one before is still on its way to the game.'); return; }
+      sending = true;
+      let before = last; // what plays until the game takes this one
+      onItsWay(chosenOne.name);
       try {
+        // A copy of the modder's own: its page's reading knows whether it loops and how long it is.
+        const e = chosenOne.file ? (await hub.effect(chosenOne)).entry : chosenOne;
+        if (where === 'ahead' || where === 'look') hub.where = where;
+        const request = { ...requestFor(e, typeof ahead === 'number' ? ahead : undefined), where: hub.where };
+        EffectPage.say('Asking the game. The first time, press Allow in the game.');
         let only = '';
         if (e.file || keep) {
           // Try in Game: packed into EDGEfx's own archive, swapped into the running game, played from there.
@@ -106,18 +123,22 @@ export function activate(context: vscode.ExtensionContext): void {
           if (!bridge.pack) throw new Error('Try in Game needs a REDcode that can pack. Update REDcode in the Extensions view.');
           const tried = await prepare(bridge as Parameters<typeof prepare>[0], { path: e.path, file: e.file }, hub.staging, keep);
           EffectPage.say('Putting it in the game...');
+          before = [];
           await hub.swap(tried.archive);
           request.path = tried.path;
           only = tried.kept ?? '';
           out.appendLine(`Tried in the game: ${e.file ?? e.path}${only && `, only ${only}`}`);
-          playing(); // the swap stopped what played before
         }
+        before = [];
         const played = await hub.play(request);
-        playing(only ? `${only} of ${e.name}` : e.name);
+        before = [only ? `${only} of ${e.name}` : e.name, chosenOne, keep];
         EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${whereWords(request, played)}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play in the Game plays all of it.' : ''}`);
       } catch (err) {
-        if (err instanceof NotPlayed) await notPlayed(err);
+        if (err instanceof NotPlayed) void notPlayed(err); // its message stays until it is closed; the button need not
         else throw err;
+      } finally {
+        sending = false;
+        playing(...before);
       }
     }),
     command('edgefx.stop', async () => {
@@ -128,7 +149,7 @@ export function activate(context: vscode.ExtensionContext): void {
       } catch (err) {
         if (!(err instanceof NotPlayed)) throw err;
         if (err.why === 'noRednode' || err.why === 'noApp') playing(); // the game or its app is gone, and what played with it
-        await notPlayed(err);
+        void notPlayed(err);
       }
     }),
     command('edgefx.find', async () => {

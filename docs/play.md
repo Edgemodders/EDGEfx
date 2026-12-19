@@ -25,7 +25,7 @@ While something plays, **Stop** is in the status bar at the bottom of VS Code, w
 
 | | |
 |---|---|
-| Where | **In front of V** (the default), as far as **Metres ahead of V** says. Or **Where V looks**: on the wall or floor a line from the camera meets, up to 40 m, or 40 m away when it meets nothing |
+| Where | **In front of V** (the default), as far as **Metres ahead of V** says. Or **Where V looks**: on the wall or floor a line from the camera meets, up to 40 m, or 40 m away when it meets nothing. The page says which, how far, and how many degrees up or down V looks |
 | An effect that loops | Plays until you press **Stop**, play another, or load a save |
 | An effect that ends | Starts again a second after its end, at most 40 times, until you press **Stop** |
 | A beam | Points 2 m up |

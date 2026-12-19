@@ -1,6 +1,6 @@
 {
   "name": "@edgemodders/edgefx-mcp",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "private": true,
   "description": "EDGEfx's MCP server for AI assistants: find, read, check and play the visual effects of the video game Cyberpunk 2077, and copy them into mod projects.",
   "license": "MIT",
