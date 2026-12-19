@@ -156,8 +156,8 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 | Authored settings against what the game plays | **Check an effect:** packs each emitter's modules again and says where the file disagrees with itself (`reproduces` in `src/particles/renderData.ts`, the 98.6% check). A file whose modules were changed without its packed copy plays the old values: P-P showed it with size | **Built 2026-12-18** in 0.0.9 ([Check the packed copy](check.md)), hand test not run |
 | One emitter on its own | **Solo an emitter:** Play plays a copy with the other emitters making none, as the signs in the air probe does | **Built 2026-12-18** in 0.0.11, works in the game (2026-12-19). Called **Play Only This** since 0.0.14 |
 | A replay at a fixed wall contact | **Play on a surface:** where V looks, at the wall or floor REDnode's `world.ray` meets, in place of a distance ahead | **Built 2026-12-18** in 0.0.11 as **Where V looks**. Works in the game since 0.0.15 (2026-12-19). **Try in Game** beside it: works in the game since 0.0.14 (2026-12-19) |
-| A `.particle` or `.xbm` swapped without a restart | **A test in the game:** only the `.effect` is proven to swap (P-P) | Before X3 |
-| Which tile TAM_LifeTime shows | **A test in the game:** a sheet with a number on each tile, played in each animation mode. A made sheet has to play in its order | Before X3 |
+| A `.particle` or `.xbm` swapped without a restart | **A test in the game:** only the `.effect` is proven to swap (P-P) | **Both do** (2026-12-19, [testing](testing.html)) |
+| Which tile TAM_LifeTime shows | **A test in the game:** a sheet with a number on each tile, played in each animation mode. A made sheet has to play in its order | **Known** (2026-12-19): along each row, from the top left; its speed is how many pictures it goes through over the life |
 | Brightness over time | One graph of what the alpha comes from: the cooked curve, the effect's alpha, the fade by distance. Measuring it against frames of the game is a larger tool | After X2 |
 | An agent inspecting it | Check, Solo and Play on a surface as tools of the MCP server | With the MCP server |
 

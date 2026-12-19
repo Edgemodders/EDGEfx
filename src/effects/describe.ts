@@ -258,7 +258,16 @@ export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials
     const first = single(resolve(animated.initialFrame));
     const pace = single(resolve(animated.animationSpeed));
     const starts = first && first.hi - first.lo >= 1 ? ', from a picture picked at random' : '';
-    if (animated.animationMode === 'TAM_LifeTime') sentences.push(`It plays the pictures over its life${starts}.`);
+    // Seen in the game on 2026-12-19 (docs/testing.md, "Picture sheets in the game"): over its life the speed is how
+    // many pictures it goes through, whatever its life is; by speed, it is pictures a second.
+    if (animated.animationMode === 'TAM_LifeTime') {
+      const all = sheet ? sheet.columns * sheet.rows : 0;
+      const from = first && !starts && first.lo >= 1 ? `, starting ${num(Math.round(first.lo))} in` : '';
+      if (!pace) sentences.push(`It plays the pictures over its life${starts}.`);
+      else if (pace.hi < 2) sentences.push(starts ? 'Each keeps one picture, picked at random.' : 'It keeps one picture.');
+      else if (all > 1 && pace.lo >= all - 1) sentences.push(`It plays all ${all} pictures over its life${starts}${from}.`);
+      else sentences.push(`It plays ${between(Math.round(pace.lo), Math.round(pace.hi), num)}${all > 1 ? ` of its ${all}` : ''} pictures over its life${starts}${from}.`);
+    }
     else if (pace && pace.hi > 0) sentences.push(`It plays ${between(pace.lo, pace.hi, num)} pictures a second${starts}.`);
     else if (starts) sentences.push('Each keeps one picture, picked at random.');
   }

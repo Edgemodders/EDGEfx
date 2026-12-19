@@ -16,7 +16,7 @@ Nothing is released yet.
 
 - The game's effects in the side bar, by kind and by where they belong: 4,382 in game 2.51. They are read once, in about 20 seconds, and again after a game update.
 - **Find an Effect** leaves the ones that have every word you type, such as "looping steam with sound".
-- A page for each effect: what it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from.
+- A page for each effect: what it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from, with how many of a sheet's pictures each plays.
 - **Play in the Game** plays an effect in front of V, and **Stop** stops it. Needs REDnode and EDGEfx's small app for it: https://edgemodders.github.io/EDGEfx/play.html
 - **Clone to the Desk** makes a copy of a game effect under a name of your own. The **Desk** keeps the effects you work on, and **Add to Project** takes one into your REDcode project, under the mod's own name. A copy cannot be changed or played in the game yet.
 - The **Project** view shows the effects and particle systems of the project open in REDcode.

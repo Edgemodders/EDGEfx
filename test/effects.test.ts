@@ -161,3 +161,17 @@ test('a trail is one ribbon through its particles, not a tail on each', () => {
   assert.match(drawn('Trail'), /Drawn as one ribbon, from each to the next/);
   assert.match(drawn('FacingTrail'), /Drawn as one ribbon that faces the camera, from each to the next/);
 });
+
+test('over a life, the speed is how many pictures it goes through, as seen in the game', () => {
+  const says = (speed: number, first: number) => {
+    const e: any = emitter();
+    const m = e.modules.map((h: any) => h.Data ?? h).find((x: any) => /TextureAnimation/.test(x.$type));
+    Object.assign(m, { animationMode: 'TAM_LifeTime', animationSpeed: fixed(speed), initialFrame: fixed(first) });
+    return describeEffect('x.effect', file([e])).systems[0].emitters[0].sentences.find((s) => /picture.*life|keeps one/.test(s));
+  };
+  const { columns, rows } = describeEffect('x.effect', file([emitter()])).systems[0].emitters[0].picture!;
+  const all = columns * rows;
+  assert.equal(says(all, 0), `It plays all ${all} pictures over its life.`);
+  assert.equal(says(1, 0), 'It keeps one picture.');
+  assert.equal(says(all - 2, 1), `It plays ${all - 2} of its ${all} pictures over its life, starting 1 in.`);
+});

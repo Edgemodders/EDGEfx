@@ -10,7 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
-| [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Run on 2026-12-19 on 0.1.0: **nothing drawn**, the test's own fault. Rebuilt as 0.2.0, not run |
+| [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Pass, 2026-12-19, on 0.2.0, the owner's run: both questions answered, in 72 pictures. The first run, on 0.1.0, drew nothing, the test's own fault |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
 | [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
 | [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Pass, 2026-12-19, on 0.0.19, the owner's run: "5c all worked" |
@@ -108,6 +108,23 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 **The first run, 2026-12-19, the owner's, on 0.1.0:** it ran to Done, and 64 pictures show an empty wall. The test's particle was asked for with `initialParticleCount` alone. Of 602 of the game's emitters looked at, one sets that, and none has only that: most likely the game does not use it (not proven). The particle's size over its life was also a curve that had not been looked at.
 
 **Changed in 0.2.0:** each setting plays twice, side by side: started by a burst of one, as the game's own fires have, and by a steady rate held to one at a time. Their size is constant. Two checks play first: the base effect's own particles made large, and the same with the numbered sheet. So an empty picture says where it goes wrong. By script: all files read back with those values, each packed copy agreeing; the app ran with stand-ins, 72 pictures.
+
+**The second run, 2026-12-19, the owner's, on 0.2.0, game 2.51:** everything was drawn. The tile in view, for a particle that lives 8 s (started by a burst; by a rate it is the same, a moment later):
+
+| Setting | 0.3 s | 1 s | 2 s | 3 s | 4 s | 5 s | 6 s | 7 s | 7.8 s |
+|---|---|---|---|---|---|---|---|---|---|
+| TAM_Speed, speed 2 | 1 | 2 | 4 | 6 | 8 | 10 | 11 | 13 | 15 |
+| TAM_LifeTime, speed 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| TAM_LifeTime, speed 64 | 4 | 9 | 17 | 24 | 32 | 40 | 47 | 55 | 61 |
+| TAM_LifeTime, speed 11, first frame 1 | 1 | 2 | 4 | 5 | 6 | 7 | 9 | 10 | 11 |
+
+- **Tiles run from the top left, along each row, then down, counted from 0.** One tile at a time: no blend between two was seen.
+- **TAM_Speed:** first frame + speed × seconds.
+- **TAM_LifeTime:** first frame + speed × the share of its life that is over. So its speed is how many pictures it goes through: 64 plays an 8 by 8 sheet once, 11 only its first eleven. What it does past the last tile was not tried.
+- **In the game's own files:** 1,004 emitters of this mode in the library, fire and smoke effects: 147 play their whole sheet, 754 a part of it, 103 have a speed above the number of tiles.
+- **A changed sheet (.xbm) is taken anew after a swap, with no restart:** red tiles, each with its B.
+- **So is a particle system in a file of its own (.particle):** green, and with the new sheet.
+- **Both ways of starting a lone particle work:** one burst of 1, or a rate held by the most at once.
 
 **Before:** the game with REDnode, REDswap and Codeware, a save loaded, V standing still somewhere with 3 m free in front, against something dark if you can. `Projects\EDGEfx_Probe\apps` is one of REDnode's Development folders already.
 
