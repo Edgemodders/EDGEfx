@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { particleSystems } from '../particles/effect.ts';
 import { handles } from '../particles/renderData.ts';
+import { type Sheet, sheetOf } from '../particles/sheet.ts';
 
 type Json = Record<string, any>;
 
@@ -22,7 +23,17 @@ export interface Entry {
   words: string;
 }
 
+/** A picture sheet the game's effects use, with the grid and the switches most of them give it. */
+export interface SheetUse extends Sheet {
+  /** How many emitters draw from it. */
+  uses: number;
+  /** The kind of effect it is in most. */
+  kind: string;
+}
+
 export interface Catalog {
+  /** Every sheet, the most used first. */
+  sheets: SheetUse[];
   /** Raised when an entry changes shape, so an old list is read anew. */
   format: number;
   /** The game's files this list was read from. */
@@ -30,7 +41,7 @@ export interface Catalog {
   entries: Entry[];
 }
 
-export const FORMAT = 1;
+export const FORMAT = 2;
 
 // ---- Kinds -----------------------------------------------------------------------------------
 
@@ -124,6 +135,20 @@ export function entryOf(file: string, json: Json): Entry {
   };
 }
 
+/** The sheets an effect's emitters draw from. */
+export function sheetsOf(json: Json): Sheet[] {
+  const resolve = handles(json);
+  return particleSystems(json, resolve).flatMap(({ system }) => (system.emitters ?? []).map(resolve).filter(Boolean)).map((e: Json) => sheetOf(resolve(e.localMaterialInstance), resolve)).filter((s): s is Sheet => !!s);
+}
+
+/** One line for each sheet, as most of its emitters have it. */
+export function gatherSheets(all: { sheet: Sheet; kind: string }[]): SheetUse[] {
+  const by = new Map<string, { sheet: Sheet; kind: string }[]>();
+  for (const x of all) { const k = `${x.sheet.role}|${x.sheet.path.toLowerCase()}`; const l = by.get(k); if (l) l.push(x); else by.set(k, [x]); }
+  const most = <T>(list: T[], key: (x: T) => string): T => { const n = new Map<string, number>(); for (const x of list) n.set(key(x), (n.get(key(x)) ?? 0) + 1); return list.reduce((a, b) => (n.get(key(b))! > n.get(key(a))! ? b : a)); };
+  return [...by.values()].map((l): SheetUse => ({ ...most(l, (x) => JSON.stringify([x.sheet.columns, x.sheet.rows, x.sheet.noAlpha, x.sheet.byRow])).sheet, uses: l.length, kind: most(l, (x) => x.kind).kind })).sort((a, b) => b.uses - a.uses || a.path.localeCompare(b.path));
+}
+
 export interface Reader {
   /** `total` says how many there are: REDbridge gives 5,000 at most, however many are asked for. */
   search(query: string, limit: number): Promise<{ total?: number; items: { name?: string | null }[] }>;
@@ -149,13 +174,16 @@ export async function filesEnding(reader: Pick<Reader, 'search'>, ending: string
 export async function readCatalog(game: string, reader: Reader, progress: (done: number, of: number) => void = () => {}, stopped: () => boolean = () => false): Promise<Catalog> {
   const files = await filesEnding(reader, '.effect');
   const entries: Entry[] = new Array(files.length);
+  const sheets: { sheet: Sheet; kind: string }[] = [];
   let next = 0;
   let done = 0;
   await Promise.all([1, 2, 3, 4].map(async () => {
     while (next < files.length && !stopped()) {
       const i = next++;
       try {
-        entries[i] = entryOf(files[i], JSON.parse((await reader.toJson(files[i])).json ?? 'null'));
+        const json = JSON.parse((await reader.toJson(files[i])).json ?? 'null');
+        entries[i] = entryOf(files[i], json);
+        for (const sheet of sheetsOf(json)) sheets.push({ sheet, kind: entries[i].kind });
       } catch {
         entries[i] = { path: files[i], name: files[i].split('\\').pop()!.replace(/\.effect$/, ''), kind: kindOf(files[i]), place: placeOf(files[i]), loops: false, length: 0, emitters: 0, also: [], beams: false, words: 'unread' };
       }
@@ -163,7 +191,7 @@ export async function readCatalog(game: string, reader: Reader, progress: (done:
     }
   }));
   if (stopped()) throw new Error('Reading the effects was stopped.');
-  return { format: FORMAT, game, entries };
+  return { format: FORMAT, game, entries, sheets: gatherSheets(sheets) };
 }
 
 /** What tells one state of the game's files from another: the archives' names, sizes and times. */

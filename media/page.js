@@ -18,6 +18,7 @@ document.addEventListener('click', (event) => {
     ahead: Number(document.querySelector('[data-ahead]')?.value) || undefined,
     where: document.querySelector('[data-where]')?.value,
     ...(button.dataset.emitter !== undefined ? { system: Number(button.dataset.system), emitter: Number(button.dataset.emitter) } : {}),
+    ...(button.dataset.at !== undefined ? { at: Number(button.dataset.at) } : {}),
   });
 });
 

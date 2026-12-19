@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
+| [Another picture](#another-picture) | In VS Code and in the game | Built 2026-12-19 (0.0.24). By script: pass. By hand: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Pass, 2026-12-19, on 0.2.0, the owner's run: both questions answered, in 72 pictures. The first run, on 0.1.0, drew nothing, the test's own fault |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
 | [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
@@ -91,6 +92,25 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 11 | Pick **In that folder** | **Test Fire** in the Library view, under that folder, with `v1` |
 | 12 | In the Library view, point at **Test Fire** and press **Add to Project** | `test_fire` in the Project view. The project's `source/library.json` names it, with version 1 |
 | 13 | Remove **Test Fire** from the Library with the bin beside it, then from the project and the Desk | A question each time, then they are gone |
+
+## Another picture
+
+**Build:** EDGEfx 0.0.24.
+
+**What the game's files say, 2026-12-19:** of 23,442 emitters, 14,261 draw from a sheet of more than one picture, and nine in ten of those with a fire, smoke or spark material. These read a sheet's red as fire, its green as what light catches and its alpha as the shape (from the setting's name, `FireScatterAlpha`, and the sheets themselves; **not proven in the game**), and share 150 textures. A sheet with no alpha comes with a switch, `NoAlphaOnTexture`, so EDGEfx sets the switch with the sheet, as most of the game's emitters have it.
+
+**An image of one's own** becomes a texture beside the effect (`<effect>_picture.xbm`), at the nearest size the game uses, and goes along to a project, the Library, a new name or the game. For a fire, smoke or spark material its brightness is taken for both fire and light, and its alpha for the shape; with nothing clear in it, the dark is clear.
+
+**By script, 2026-12-19:** 101 unit tests; `tools/probes/picture-check.mjs` over 176 effects: 901 emitters with a picture, 894 given another sheet in each way of playing, none broken, 7 left as they were with their reasons; `npm run smoke`, 75 of 75, picks a sheet from the gallery and an image from disk, saves and plays both, and sees the texture follow a rename. **Nothing seen in the game.**
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Clone `lib_fire_medium` to the Desk as `Picture Fire`. The first time, EDGEfx reads the game's effects once more | Its page, with **Picture...** on each emitter |
+| 2 | On the third emitter, **fire_area_sucked**, press **Picture...** | A gallery beside the page, its sheets filling in, and the one it has now playing on top |
+| 3 | Click `fx_smoke_puff_8x8`, then **Save and Play** | **Look:** are there puffs among the flames that were not there before? |
+| 4 | Press **Play Only This** on that emitter | **Look:** is it puffs alone? |
+| 5 | **Use an Image of Your Own...**, any picture with a clear shape on black or on nothing, set **Plays** to **one picture, at random**, **Save and Play**, then **Play Only This** again | **Look:** can you make out your picture, in the fire's colours? |
+| 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
 
 ## Picture sheets in the game
 

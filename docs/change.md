@@ -16,6 +16,10 @@ title: Change an effect
 
 It asks which emitters: every one, or one of them. Then it saves the file in place, raises a Desk or Library item's version, and opens the page again. **Play in the Game** on the page then tries it in the game.
 
+## Another picture
+
+**Picture...** on each emitter gives it another picture sheet, from the game or an image of your own: [Another picture](picture.html).
+
 ## One colour for a group
 
 In the Effects view, find some effects and press the palette icon on top, **Recolour All Found as a Group...**; or pick several with Ctrl and right-click, **Recolour as a Group...**. Each search adds to the page that is open. Choose a colour and press **Recolour**. It asks where the new ones go: **on the Desk, in a folder**, to look at and change one by one first; or in the open project, in place of the game's own. Your own effects, on the Desk or in a project, are changed where they are.
@@ -33,5 +37,4 @@ Size, how many, life and hue were played in the game on 2026-12-19 and show. Spe
 ## Not in it yet
 
 - Changes to a particle's colour over its life, or its size over its life: they still multiply what it starts with.
-- The picture sheet: that is the next phase.
 - A Properties view, where each setting can be changed by hand.

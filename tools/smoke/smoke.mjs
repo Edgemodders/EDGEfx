@@ -38,7 +38,7 @@ fs.mkdirSync(path.join(T, 'ud', 'User'), { recursive: true });
 fs.mkdirSync(path.join(T, 'work'), { recursive: true });
 fs.writeFileSync(path.join(T, 'ud', 'User', 'settings.json'), JSON.stringify({
   'security.workspace.trust.enabled': false, 'workbench.startupEditor': 'none', 'telemetry.telemetryLevel': 'off',
-  'update.mode': 'none', 'window.dialogStyle': 'custom', 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false,
+  'update.mode': 'none', 'window.dialogStyle': 'custom', 'files.simpleDialog.enable': true, 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false,
 }));
 const log = (...a) => console.log('[smoke]', ...a);
 let failed = 0;
@@ -324,6 +324,31 @@ try {
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     check(version() === 3 && asked.some((a) => a.call === 'play'), `Save and Play saves it, version ${version()}, and plays it`);
 
+    // Picture...: the gallery of the sheets that fit, one of the game's, then an image of one's own.
+    await inner(`${doc}.querySelectorAll('[data-do="picture"]')[0].click()`);
+    const P = "document.getElementById('active-frame')?.contentDocument?.querySelector('main.picture')";
+    let gallery;
+    for (let i = 0; i < 30 && !(gallery?.loaded >= 2); i++) { await wait(400); gallery = await frame(`(() => { const m = ${P}; return m && { cards: m.querySelectorAll('.card').length, loaded: [...m.querySelectorAll('.card img')].filter((x) => x.naturalWidth > 0).length, which: m.querySelector('.which').innerText, how: m.querySelector('[name="how"]').value }; })()`); }
+    check(gallery?.cards > 50 && gallery.loaded >= 2, `Picture... opens the sheets that fit: ${JSON.stringify(gallery)}`);
+    asked.length = 0;
+    const chose = await frame(`(() => { const m = ${P}; const b = [...m.querySelectorAll('.card')].find((x) => x.dataset.sheet.endsWith('fx_smoke_puff_8x8.xbm')); b.click(); const r = { which: m.querySelector('.which').innerText, columns: m.querySelector('[name="columns"]').value, number: m.querySelector('[name="number"]').value }; m.querySelector('[data-picture="play"]').click(); return r; })()`);
+    for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
+    const holds = (text) => fs.readFileSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire.effect')).includes(text);
+    check(chose?.columns === '8' && holds('fx_smoke_puff_8x8.xbm') && asked.some((a) => a.call === 'play'), `a sheet of the game is taken, saved and played: ${JSON.stringify(chose)}`);
+    await wait(600);
+    await shoot('picture.png');
+    const image = path.join(T, 'work', 'ring_2x2.png');
+    fs.copyFileSync(path.join(repo, ...["docs","assets","brand","icon.png"]), image);
+    await frame(`(() => { const m = ${P}; m.querySelector('[data-picture="own"]').click(); return true; })()`);
+    await type(image);
+    let mine;
+    for (let i = 0; i < 20 && !/ring_2x2/.test(mine ?? ''); i++) { await wait(300); mine = await frame(`(() => { const m = ${P}; return m && m.querySelector('.which').innerText + ' ' + m.querySelector('[name="columns"]').value; })()`); }
+    check(/ring_2x2\.png, 4 pictures 2/.test(mine ?? ''), `an image of one's own is taken, its grid from its name: ${mine}`);
+    asked.length = 0;
+    await frame(`(() => { const m = ${P}; m.querySelector('[data-picture="play"]').click(); return true; })()`);
+    for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
+    check(fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire_picture.xbm')) && holds('my_blue_fire_picture.xbm') && asked.some((a) => a.call === 'play'), 'it becomes a texture beside the effect, and the effect plays with it');
+
     // A new name, and back.
     check(await menuItem('Desk', 'My Blue Fire', 'Rename...'), 'Rename... is in the row\'s menu');
     await type('Other Name');
@@ -331,6 +356,7 @@ try {
     check(await menuItem('Desk', 'Other Name', 'Rename...'), 'and again');
     await type('My Blue Fire');
     check(await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire') || null`) && fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire.effect')), 'back to the first');
+    check(fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire_picture.xbm')), 'its picture with it');
 
     check(await until(`/No REDcode project is open/.test(${pane('Project')}?.innerText) || null`), 'with no project open, the Project view says so');
     await key('F1');

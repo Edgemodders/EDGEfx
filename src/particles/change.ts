@@ -5,6 +5,7 @@
 import { particleSystems, print } from './effect.ts';
 import { heatHue, hueOf, turnTo } from './heat.ts';
 import { type Materials, paints, relight, repaint } from './paint.ts';
+import { type Play, type Sheet, setSheet } from './sheet.ts';
 import { type Resolve, handles, howMany, sync } from './renderData.ts';
 
 type Json = Record<string, any>;
@@ -12,7 +13,8 @@ type Json = Record<string, any>;
 export type Change =
   | { what: 'size' | 'count' | 'life' | 'speed'; times: number }
   | { what: 'colour'; rgb: [number, number, number] }
-  | { what: 'hue'; shift: number };
+  | { what: 'hue'; shift: number }
+  | { what: 'picture'; sheet: Omit<Sheet, 'role'>; play?: Play };
 
 export interface Changed {
   emitter: string;
@@ -44,7 +46,10 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change, materials: Material
   const did: string[] = [];
   const times = 'times' in c ? c.times : 1;
   if ('times' in c && !(c.times > 0)) throw new Error('A change by so many times needs a number above 0.');
-  if (c.what === 'size') {
+  if (c.what === 'picture') {
+    if (!asked) throw new Error('A picture is for one emitter: each material reads its own way.');
+    did.push(...setSheet(e, resolve, c.sheet, c.play));
+  } else if (c.what === 'size') {
     for (const m of enabled(e, resolve, 'InitializerSize')) { m.scale = (m.scale ?? 1) * times; did.push(`size times ${times}`); }
   } else if (c.what === 'count') {
     howMany(e, times, resolve);

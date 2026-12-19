@@ -7,6 +7,7 @@ import { samples } from '../particles/packed.ts';
 import { type Resolve, handles } from '../particles/renderData.ts';
 import { heatHue, ofHue } from '../particles/heat.ts';
 import { type Materials, paints } from '../particles/paint.ts';
+import { type Play, playOf, sheetOf } from '../particles/sheet.ts';
 
 type Json = Record<string, any>;
 
@@ -29,6 +30,8 @@ export interface Picture {
   path: string;
   columns: number;
   rows: number;
+  /** The material's setting it is in: a sheet of the same role fits in its place. */
+  role: string;
 }
 
 export interface EmitterInfo {
@@ -43,6 +46,8 @@ export interface EmitterInfo {
   /** The colour a change of colour would start from, and whether it is the material's own or comes from heat. Nothing when it has neither. */
   paint?: { rgb: [number, number, number]; heat: boolean };
   picture?: Picture;
+  /** How it plays its sheet, when it does. */
+  play?: Play;
 }
 
 export interface EffectInfo {
@@ -194,15 +199,6 @@ function drawn(evaluator: any): number[] | null {
   return top > 0 ? s.map((x) => Math.min(1, Math.max(0, x / top))) : null;
 }
 
-function picture(values: Json, resolve: Resolve): { picture?: Picture; texture?: string } {
-  const textures = Object.entries<any>(values).map(([k, v]) => [k, pathOf(resolve(v))] as const).filter(([, p]) => p?.endsWith('.xbm'));
-  // The one a particle is drawn with, before the ones that bend or light it.
-  const best = textures.find(([k]) => /^(FireScatterAlpha|Diffuse|BaseColor|MainTexture|AlphaMask)$/.test(k)) ?? textures[0];
-  if (!best) return {};
-  const side = (k: string) => Math.max(1, Math.round(Math.abs(Number(values[k] ?? 1))) || 1);
-  return { picture: { path: best[1]!, columns: side('subUVWidth'), rows: side('subUVHeight') }, texture: best[0] };
-}
-
 export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials): EmitterInfo {
   const on: Json[] = (e.modules ?? []).map(resolve).filter((m: Json | null) => m?.isEnabled);
   const get = (name: string) => on.find((m) => m.$type === `CParticle${name}`);
@@ -250,7 +246,8 @@ export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials
 
   const own = resolve(e.localMaterialInstance);
   const values: Json = Object.assign({}, ...(own?.values ?? []));
-  const { picture: sheet } = picture(values, resolve);
+  const found = sheetOf(own, resolve);
+  const sheet = found && { path: found.path, columns: found.columns, rows: found.rows, role: found.role };
   const frames = sheet && sheet.columns * sheet.rows > 1;
   const animated = get('ModificatorTextureAnimation');
   sentences.push(`Drawn as ${DRAWN[drawer] ?? `"${drawer}"`}${frames ? `, from a sheet of ${sheet.columns} by ${sheet.rows} pictures` : ''}.`);
@@ -295,7 +292,7 @@ export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials
   const where = [['maskInsideCar', 'inside a car'], ['maskInsideInterior', 'inside interiors'], ['maskAboveWater', 'above water'], ['maskUnderWater', 'under water']].filter(([k]) => e[k]).map(([, w]) => w);
   if (where.length) facts.push({ label: 'Masked', value: list(where) });
   if (e.windInfluence > 0) facts.push({ label: 'Moved by the wind', value: num(e.windInfluence) });
-  return { name: e.editorName || 'No name', sentences, facts, curves, colours, ...(paint ? { paint } : {}), ...(sheet ? { picture: sheet } : {}) };
+  return { name: e.editorName || 'No name', sentences, facts, curves, colours, ...(paint ? { paint } : {}), ...(sheet ? { picture: sheet } : {}), ...(playOf(e, resolve) ? { play: playOf(e, resolve) } : {}) };
 }
 
 // ---- The timeline ----------------------------------------------------------------------------

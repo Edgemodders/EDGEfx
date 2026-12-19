@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, readCatalog, saveCatalog } from './effects/catalog.ts';
 import { type EffectInfo, describeEffect } from './effects/describe.ts';
 import { readMaterials } from './particles/paint.ts';
+import { readPng, resize, writePng } from './work/png.ts';
 import { type PlayRequest, type Played, play, stop, swap } from './play.ts';
 import { game } from './redcode.ts';
 
@@ -90,6 +91,36 @@ export class Hub {
       return undefined;
     }
   }
+
+  /** A sheet small enough for a gallery, made once. */
+  async thumb(texture: string): Promise<string | undefined> {
+    const small = path.join(this.pictures, `${crypto.createHash('sha1').update(texture.toLowerCase()).digest('hex')}-512.png`);
+    if (fs.existsSync(small)) return small;
+    // One at a time, with a pause between: shrinking a large sheet holds up the rest of EDGEfx.
+    const made = this.shrinking.then(async () => { const file = await this.picture(texture); await new Promise((r) => setTimeout(r)); return file && this.shrink(file, small); });
+    this.shrinking = made.catch(() => undefined);
+    return made;
+  }
+  private shrinking: Promise<unknown> = Promise.resolve();
+  /** The same for a texture of the modder's own, on disk. */
+  async ownThumb(file: string): Promise<string | undefined> {
+    const small = path.join(this.pictures, `own-${crypto.createHash('sha1').update(`${file.toLowerCase()}|${fs.statSync(file).mtimeMs}`).digest('hex')}.png`);
+    if (fs.existsSync(small)) return small;
+    const { bridge } = await game();
+    if (!bridge.fileToPng) return undefined;
+    const whole = path.join(this.pictures, 'own.png');
+    try { fs.mkdirSync(this.pictures, { recursive: true }); await bridge.fileToPng(file, whole); return this.shrink(whole, small); } catch { return undefined; }
+  }
+  private shrink(file: string, small: string): string {
+    try {
+      const p = readPng(fs.readFileSync(file));
+      const by = Math.min(1, 512 / Math.max(p.width, p.height));
+      fs.writeFileSync(small, writePng(resize(p, Math.max(1, Math.round(p.width * by)), Math.max(1, Math.round(p.height * by)))));
+      return small;
+    } catch { return file; }
+  }
+  /** EDGEfx's own folder for making a texture of an image. */
+  get pictureStaging(): string { return path.join(this.context.globalStorageUri.fsPath, 'making'); }
 
   /** Where Play plays, as the page last chose. */
   where: 'ahead' | 'look' = 'ahead';

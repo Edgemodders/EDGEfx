@@ -188,7 +188,12 @@ export async function libraryToDesk(item: Item, root = deskRoot()): Promise<Item
   const id = path.basename(item.folder).slice(0, -SUFFIX.length);
   let folder = there?.folder ?? path.join(root, `${id}${SUFFIX}`);
   for (let n = 2; !there && fs.existsSync(folder); n++) folder = path.join(root, `${id}_${n}${SUFFIX}`);
-  return writeItem(root, folder, item.asset, async (file) => fs.copyFileSync(item.file, file));
+  // Its whole archive side: the effect, and the pictures of its own beside it.
+  return writeItem(root, folder, item.asset, async (file) => {
+    const depth = item.asset.main.split('\\').length;
+    const up = (f: string) => Array.from({ length: depth }).reduce<string>((d) => path.dirname(d), f);
+    fs.cpSync(up(item.file), up(file), { recursive: true });
+  });
 }
 
 /** After a change to an item's effect: its version is raised, as the Library's rules ask for each change. Quiet for a file that is no item's. */

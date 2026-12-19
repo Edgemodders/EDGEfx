@@ -23,7 +23,7 @@ export class EffectPage {
     // The storage as a file: URI, or no picture in it would load.
     this.frame = frameOf(panel, hub.extensionUri, [vscode.Uri.file(hub.pictures)]);
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; hex?: string; only?: number | 'light'; play?: boolean }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; at?: number; hex?: string; only?: number | 'light'; play?: boolean }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
       const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
       if (!this.entry) return;
@@ -33,6 +33,7 @@ export class EffectPage {
       if (m.do === 'clone') run('edgefx.desk.clone', this.entry);
       if (m.do === 'change') run('edgefx.change', this.entry);
       if (m.do === 'setColour') run('edgefx.change', this.entry, { colour: m.hex, only: m.only, play: m.play });
+      if (m.do === 'picture') run('edgefx.picture', this.entry, m.at);
       if (m.do === 'check') run('edgefx.check', this.entry);
       if (m.do === 'copy') run('edgefx.copyPath', this.entry);
       if (m.do === 'open') run('edgefx.openInREDcode', this.entry);

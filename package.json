@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.23",
+  "version": "0.0.24",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -40,7 +40,8 @@
   "activationEvents": [
     "onWebviewPanel:edgefx.effect",
     "onWebviewPanel:edgefx.check",
-    "onWebviewPanel:edgefx.group"
+    "onWebviewPanel:edgefx.group",
+    "onWebviewPanel:edgefx.picture"
   ],
   "extensionDependencies": [
     "edgemodders.redcode-cyberpunk"
@@ -263,6 +264,16 @@
       {
         "command": "edgefx.desk.move",
         "title": "Move to Folder...",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.picture",
+        "title": "Picture...",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.refreshPage",
+        "title": "Refresh the Page",
         "category": "EDGEfx"
       }
     ],
@@ -729,6 +740,14 @@
         },
         {
           "command": "edgefx.desk.move",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.picture",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.refreshPage",
           "when": "false"
         }
       ]

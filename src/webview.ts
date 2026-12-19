@@ -12,5 +12,5 @@ export function frameOf(panel: vscode.WebviewPanel, extensionUri: vscode.Uri, fo
   return (body, state) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource}; style-src ${w.cspSource}; script-src ${w.cspSource};">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${media('page.css')}"><link rel="stylesheet" href="${media('buttons.css')}"></head>
-<body${state === undefined ? '' : ` data-state="${esc(JSON.stringify(state))}"`}>${body}<script src="${media('page.js')}"></script><script src="${media('colour.js')}"></script></body></html>`;
+<body${state === undefined ? '' : ` data-state="${esc(JSON.stringify(state))}"`}>${body}<script src="${media('page.js')}"></script><script src="${media('colour.js')}"></script><script src="${media('picture.js')}"></script></body></html>`;
 }

@@ -12,6 +12,7 @@ import { registerWork } from './workCommands.ts';
 import { checkFile } from './particles/check.ts';
 import { showReport } from './checkView.ts';
 import { GroupPage, type GroupState } from './groupView.ts';
+import { PicturePage, type PictureState } from './pictureView.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
 import { installApp } from './gameApp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
@@ -112,6 +113,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     comesBack('edgefx.effect', (panel, state: { entry: Shown }) => EffectPage.restore(hub, panel, state.entry)),
+    comesBack('edgefx.picture', (panel, state: PictureState) => PicturePage.show(hub, state.entry, state.at, panel)),
+    command('edgefx.picture', async (from, at?: number) => {
+      const e = await chosen(from);
+      if (!e) return;
+      if (!e.file) throw new Error("This is the game's own effect. Clone it to the Desk, and change the copy.");
+      await PicturePage.show(hub, e, at ?? 0);
+    }),
+    command('edgefx.refreshPage', async (e: Shown) => { if (e.file && EffectPage.shows(e.file)) await EffectPage.show(hub, e); }),
     comesBack('edgefx.check', (panel, state: { path: string; file?: string }) => showCheck(context.extensionUri, state.path, state.file, panel)),
     comesBack('edgefx.group', (panel, state: GroupState) => GroupPage.restore(hub, panel, state, refreshWork)),
     command('edgefx.recolourGroup', async (row, rows?: unknown) => {

@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { cloneEffect, particleSystems, print } from '../particles/effect.ts';
 import { handles, sync } from '../particles/renderData.ts';
 import { onDisk } from './items.ts';
+import { carryTextures, rootOf } from './ownPicture.ts';
 
 type Json = Record<string, any>;
 
@@ -79,11 +80,13 @@ export async function prepare(bridge: Packer, from: { path: string; file?: strin
   const json = JSON.parse((await (from.file ? bridge.fileToJson(from.file) : bridge.toJson(from.path))).json ?? 'null');
   if (json?.Data?.RootChunk?.$type !== 'worldEffect') throw new Error(`${from.file ?? from.path} could not be read as an effect.`);
   const copy = cloneEffect(json, TRY_PATH);
+  const own = from.file ? rootOf(from.file, from.path) : undefined;
   const said = keep ? solo(copy, keep) : {};
   fs.rmSync(staging, { recursive: true, force: true });
   const work = path.join(staging, 'archive');
   const file = onDisk(work, TRY_PATH);
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  carryTextures(copy, own, TRY_PATH, work);
   await bridge.fromJson(file, { json: print(copy) });
   if (!fs.existsSync(file)) throw new Error('REDbridge did not write the effect to try.');
   const out = path.join(staging, 'packed');

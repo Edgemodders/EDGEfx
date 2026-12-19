@@ -36,8 +36,8 @@ function sheet(e: EmitterInfo): string {
 
 const colours = (e: EmitterInfo) => (e.colours.length ? `<div><dt>Colour, in the setting</dt><dd>${e.colours.map((c) => `<svg class="swatch" viewBox="0 0 14 14" role="img" aria-label="${c.join(', ')}"><rect width="14" height="14" fill="rgb(${c.join(',')})"/></svg>`).join('<span class="to">to</span>')}</dd></div>` : '');
 
-function emitter(e: EmitterInfo, i: number, system: number, solo: boolean): string {
-  return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}${solo ? `<button class="solo" data-do="solo" data-system="${system}" data-emitter="${i}" title="Plays this emitter alone in the game, with the others making no particles. Nothing in the effect is changed">Play Only This</button>` : ''}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
+function emitter(e: EmitterInfo, i: number, system: number, solo: boolean, picture?: number): string {
+  return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}${solo ? `<button class="solo" data-do="solo" data-system="${system}" data-emitter="${i}" title="Plays this emitter alone in the game, with the others making no particles. Nothing in the effect is changed">Play Only This</button>` : ''}${picture !== undefined && e.picture ? `<button class="solo" data-do="picture" data-at="${picture}" title="Another picture sheet for this emitter, from the game or an image of your own">Picture...</button>` : ''}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
 }
 
 /** The distances the page offers, in metres. */
@@ -49,7 +49,8 @@ export type Where = 'ahead' | 'look';
 /** The page's body for an effect. One of the modder's own (`own`) plays through Try in Game. */
 export function render(entry: Entry, info: EffectInfo, ahead: number, own = false, where: Where = 'ahead'): string {
   const solo = info.systems.reduce((n, s) => n + s.emitters.length, 0) > 1;
-  const emitters = info.systems.map((s, n) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside)).join('')}`).join('');
+  let at = 0; // its place among the effect's own emitters, as a change counts them
+  const emitters = info.systems.map((s, n) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside, s.inside ? (own ? at++ : undefined) : undefined)).join('')}`).join('');
   const colours = own ? colourBox(info) : '';
   return `<main>
 <header><div><p class="kind">${esc(entry.kind)} · ${esc(entry.place)}</p><h1>${esc(entry.name)}</h1><p class="path"><code>${esc(entry.path)}</code></p></div>

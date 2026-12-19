@@ -14,6 +14,12 @@ export interface Bridge {
   /** A file on disk, as toJson gives a game file. */
   fileToJson(file: string): Promise<{ json: string | null }>;
   fromJson(outFile: string, source: { json: string }): Promise<unknown>;
+  /** A texture on disk as a PNG. */
+  fileToPng?(file: string, outFile: string): Promise<unknown>;
+  /** Any common picture as a PNG. */
+  imageToPng?(file: string, outFile: string): Promise<unknown>;
+  /** Makes a game file of a raw one: an .xbm of a PNG, at the same place under the other folder. */
+  importFile?(file: string, rawDir: string, archiveDir: string, keep?: boolean, template?: string, texture?: string): Promise<{ ok?: boolean }>;
   /** Packs a folder of files at their game paths into an archive. */
   pack?(dir: string, outDir: string, modName: string): Promise<unknown>;
 }

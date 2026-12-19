@@ -28,6 +28,7 @@ Nothing is released yet.
 - **Replace the Game's Own in the Project...** puts your copy where the game's effect is, so the game plays yours everywhere it played that one.
 - **Recolour as a Group...** gives many effects one colour at once, such as all of the Blackwall's, and asks where they go.
 - **Folders on the Desk** keep effects together. A whole folder can go into a project at once.
+- **Picture...** gives an emitter another picture sheet: one of the game's, from a gallery that plays them, or an image of your own: https://edgemodders.github.io/EDGEfx/picture.html
 - **Rename...** gives an effect on the Desk another name.
 - **Try in Game**: **Play in the Game** plays your own copies too, from the Desk, a project or the Library, through EDGEfx's own small archive swapped into the running game. **Play Only This**, on each emitter of a page, plays that part of an effect alone. **Stop** is in the status bar while something plays, and the button of what plays stays lit. **Where V looks** plays it on the wall or floor V looks at. The app in the game is now 0.2.0 and asks to swap archives: https://edgemodders.github.io/EDGEfx/play.html
 - Needs REDcode, which reads the game's files.

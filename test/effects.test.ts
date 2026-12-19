@@ -56,7 +56,7 @@ test('directions: up, down, sideways, everywhere', () => {
 test('an emitter is told in plain sentences', () => {
   const e = describeEffect('made\\up.effect', file([emitter()])).systems[0].emitters[0];
   assert.equal(e.sentences.join(' '), '5 to 9 a second, at most 30 at a time. Each lives 0.5 to 2 s and is 2 cm across. It starts upwards at up to 6 m/s and is pulled down (9.8 m/s²). Over its life it fades out. Drawn as streaks along their path, from a sheet of 4 by 2 pictures. It plays 24 pictures a second, from a picture picked at random.');
-  assert.deepEqual(e.picture, { path: 'made\\sheet.xbm', columns: 4, rows: 2 });
+  assert.deepEqual(e.picture, { path: 'made\\sheet.xbm', columns: 4, rows: 2, role: 'FireScatterAlpha' });
   assert.deepEqual(e.facts.find((f) => f.label === 'Colour, in the material')?.value, 'temperature 50, hue 0.5');
   assert.equal(e.curves[0].points.length, 16);
 });

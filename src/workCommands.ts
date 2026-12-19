@@ -10,6 +10,7 @@ import { isGames } from './particles/effect.ts';
 import { game, redcode } from './redcode.ts';
 import { type Source, copyEffect } from './work/copy.ts';
 import { type Item, addToLibrary, copyName, deskFolders, deskItems, deskPath, deskRoot, folderProblem, homePath, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, setLibraryRoot, suggestedRoot, tidyFolder } from './work/items.ts';
+import { picturesBeside } from './work/ownPicture.ts';
 import { type Project, type ProjectFile, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, setNote } from './work/project.ts';
 import { type DeskNode, type DeskView, type LibraryNode, type LibraryView, type ProjectNode, type ProjectView, shownItem } from './workViews.ts';
 
@@ -224,7 +225,7 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
       const files = picked(row, rows, (r) => [fileOf(r)].filter((f): f is ProjectFile => !!f));
       const project = files.length ? await openProject() : undefined;
       if (!project || !(await sure(`Remove ${some(files.length, files[0].path)} from ${project.name}?`, `${files.length === 1 ? 'It goes' : 'They go'} to the Recycle Bin. The Desk and the Library keep their own copies.`, 'Move to Recycle Bin'))) return;
-      for (const f of files) { await toRecycleBin(f.file); setNote(project, f.file); }
+      for (const f of files) { const pictures = picturesBeside(f.file); for (const x of [f.file, ...pictures]) await toRecycleBin(x); setNote(project, f.file); }
       refresh();
     }),
     command('edgefx.addToLibrary', async (row: Row) => {
