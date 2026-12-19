@@ -21,7 +21,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). Its report came up blank for the owner on 0.0.17; a page of EDGEfx's own since 0.0.18, which shows (2026-12-19). Steps 2 to 4: not run by hand |
-| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
+| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -408,6 +408,8 @@ A probe for an idea of the owner's, for a mod of theirs: V draws a sign in the a
 | 7, **Lift the pen**, and 9, fire from the hand | Not pressed |
 
 **Lifting the pen, 2026-12-18, the owner's run on 0.2.0: failed.** "The line kept drawing." Most likely: to draw for as long as the pen moves, each ribbon's emitter runs without end, and Lift the pen only ends the effect's loop; the emitter goes on until the effect's 12 s are over. **Changed in 0.3.0:** each effect has a switch of its own, `edgefx_pen_up`, which the app sets when the pen is lifted (`SetBlackboardValue`), and which turns its particle count to none, as the game's exhausts follow the throttle. And `Neon, 2 s`, the way planned for V's own animation, draws for 2 s and stops by itself. Not run.
+
+**The third run, 2026-12-19, the owner's, on 0.3.0: passed.** The log has neon on the hand, the pen lifted 8 s later, and the 2 s line. So there are two ways to end a line and leave it standing: a switch from outside (`SetBlackboardValue` on a value the emitter's birth rate is multiplied by), and an emitter that runs once for a set time.
 
 **What it means for a mod:** a sign can be drawn by V's own animation, with an effect attached to a slot on the hand. Next: the tip of the index finger (bone `RightHandIndex3`), and an animation from the owner.
 
