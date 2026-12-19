@@ -169,7 +169,7 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 | **An effect from words** ("make these sparks blue and twice as wide") | An assistant with EDGEfx's MCP tools: find, describe, clone, change a value, try in game | The assistant's own |
 | **Describe an effect** | EDGEfx reads the file and says in plain words what it plays and when | None |
 
-Frames that read as one motion are the hard part of a sheet from words. A probe with the image service decides whether it is one picture of a grid, or frame by frame from a first picture. **Not tried.**
+Frames that read as one motion are the hard part of a sheet from words. A trial on 2026-12-19 made sheets of 64 frames as one picture of a grid, and by measure they are as steady as the game's own smoke ([testing.md](testing.md#a-sheet-from-words-the-trial)). **Not seen in the game.**
 
 ## Screen effects, later
 

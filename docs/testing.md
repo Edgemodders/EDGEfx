@@ -10,6 +10,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
+| [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | The sheets are made and read as one motion on the PC, 2026-12-19. Not seen in the game |
 | [Another picture](#another-picture) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.25, the owner's run: a sheet of the game's and an image of their own both show. On 0.0.24 the effect's page could not show one's own image |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Pass, 2026-12-19, on 0.2.0, the owner's run: both questions answered, in 72 pictures. The first run, on 0.1.0, drew nothing, the test's own fault |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
@@ -113,6 +114,36 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 4 | Press **Play Only This** on that emitter | **Look:** is it puffs alone? |
 | 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play Only This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
+
+## A sheet from words, the trial
+
+**The question:** do the frames of a sheet made from words read as one motion? Agreed by the owner on 2026-12-19, with at most US$2 to spend on their own keys.
+
+**Two subjects:** a puff of grey smoke, and a burst of magic. Each sheet was measured: how much a frame differs from the one before it (0 is the same, 1 nothing in common), its worst jump, and how far the middle of the picture moves between frames.
+
+| Way | Frames | Smoke: change, worst, middle | Burst: change, worst, middle | Price of one sheet |
+|---|---|---|---|---|
+| The whole grid in one picture, OpenAI `gpt-image-2.6-sunburst` | 64 | 0.08, 0.22, 1.0% | 0.10, 0.20, 0.9% | US$0.11, about 50 s |
+| The same | 16 | 0.22, 0.56, 1.8% | 0.28, 0.48, 1.5% | US$0.05 |
+| The same, Google `gemini-3-pro-image` | 16 | 0.23, 0.54, 4.3% | 0.38, 0.58, 8.6% | US$0.18 |
+| One picture, grown, turned, bent and broken up by a script | 64 | 0.09, 0.23, 1.2% | 0.19, 0.36, 1.3% | US$0.04 |
+| The game's own `fx_smoke_puff_8x8`, to compare | 64 | 0.12, 0.27, 1.7% | | |
+
+- **The whole grid of 64 in one picture is the way.** By these measures it is as steady as the game's own smoke, and by eye the same puff grows and thins out from frame to frame.
+- OpenAI's grids of 16 have thin grey lines between the cells, and shapes that change between frames. The grids of 64 show neither.
+- The smoke reaches the edge of its cell in the middle rows, though the words ask it not to. Each cell is faded out towards its edge afterwards.
+- A picture moved by a script looks like a still picture that swells. It is cheaper, and the weaker one by eye.
+- Not tried, since the first way worked: a first frame to follow, and frame by frame.
+- **Spent: US$0.77** of 2. The prices are worked out from the tokens used and rates read on other sites than the services' own, so they are near, not exact.
+
+**In the game:** five effects in the owner's Desk folder **From words**, each one large particle of 1.6 m, 3 seconds long, three times over. Made by `tools/words/to-desk.mjs` in the probe's folder, outside this repo; each reads back the same, with its packed copy in agreement.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In the F5 window, open the Desk's folder **From words** | Five effects: Smoke 1 to 3, Burst 1 and 2 |
+| 2 | Open **Smoke 1 the games own**, press **Try in Game**, then the same with **Smoke 2 from words** | **Look:** does Smoke 2 move like one puff of smoke, as Smoke 1 does? |
+| 3 | The same with **Smoke 3 one picture moved** | **Look:** is Smoke 2 better than Smoke 3? |
+| 4 | **Burst 1 from words**, then **Burst 2 one picture moved** | **Look:** does Burst 1 move like one burst of magic? |
 
 ## Picture sheets in the game
 
