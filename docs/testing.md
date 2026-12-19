@@ -10,12 +10,12 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
-| [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
+| [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Run on 2026-12-19 on 0.1.0: **nothing drawn**, the test's own fault. Rebuilt as 0.2.0, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
 | [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
 | [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Pass, 2026-12-19, on 0.0.19, the owner's run: "5c all worked" |
 | [In place of the game's own, a group, and tabs that come back](#in-place-of-the-games-own-a-group-and-tabs-that-come-back) | In VS Code and in the game | Steps 1 to 4 pass, 2026-12-19, on 0.0.20, the owner's run. Steps 5 to 7, in the game, are put off by the owner and hold nothing up |
-| [Where a group goes, and folders on the Desk](#where-a-group-goes-and-folders-on-the-desk) | In VS Code | Built 2026-12-19 (0.0.21). By script: pass. By hand: not run |
+| [Where a group goes, and folders on the Desk](#where-a-group-goes-and-folders-on-the-desk) | In VS Code | Pass, 2026-12-19, on 0.0.21, the owner's run: "5e all worked" |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
@@ -101,16 +101,20 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 | Which tile does each texture animation show when? (TAM_Speed and TAM_LifeTime, the latter asked about by a modder for an 8 by 8 sheet with initialFrame 1 and speed 11) | One large, still particle shows a sheet of 64 numbered tiles for 8 s, once in each of four settings. A picture of the game each second shows the number in view |
 | Is a picture sheet (.xbm) taken anew after a swap, with no restart? And a particle system in a file of its own (.particle)? | Version 2 of the archive has the sheet in red, each tile marked B, and the .particle tinted green. After the swap, red tiles and a green tint say yes |
 
-**Build:** EDGEfx picture sheets 0.1.0, in `Projects\EDGEfx_Probe` (`tools/build-sheets.mjs`, `tools/sheet.html`, `apps/edgefx-sheets`). Made from `q116_v_disintegration`, one billboard of the generic particle material, values changed only. The sheets are EDGEfx's own.
+**Build:** EDGEfx picture sheets 0.2.0, in `Projects\EDGEfx_Probe` (`tools/build-sheets.mjs`, `tools/sheet.html`, `apps/edgefx-sheets`). Made from `q116_v_disintegration`, one billboard of the generic particle material, values changed only. The sheets are EDGEfx's own.
 
-**By script, 2026-12-18:** both versions read back as written, every emitter's packed copy agrees with its readable side, and the sheet, its 8 by 8 grid, each animation and the tints are as asked. The app ran outside the game with stand-ins: one archive in, five animations, the swap, two more, 63 pictures. **Nothing seen in the game.**
+**By script, 2026-12-18:** both versions read back as written, every emitter's packed copy agrees with its readable side, and the sheet, its 8 by 8 grid, each animation and the tints are as asked. The app ran outside the game with stand-ins: one archive in, five animations, the swap, two more, 63 pictures.
+
+**The first run, 2026-12-19, the owner's, on 0.1.0:** it ran to Done, and 64 pictures show an empty wall. The test's particle was asked for with `initialParticleCount` alone. Of 602 of the game's emitters looked at, one sets that, and none has only that: most likely the game does not use it (not proven). The particle's size over its life was also a curve that had not been looked at.
+
+**Changed in 0.2.0:** each setting plays twice, side by side: started by a burst of one, as the game's own fires have, and by a steady rate held to one at a time. Their size is constant. Two checks play first: the base effect's own particles made large, and the same with the numbered sheet. So an empty picture says where it goes wrong. By script: all files read back with those values, each packed copy agreeing; the app ran with stand-ins, 72 pictures.
 
 **Before:** the game with REDnode, REDswap and Codeware, a save loaded, V standing still somewhere with 3 m free in front, against something dark if you can. `Projects\EDGEfx_Probe\apps` is one of REDnode's Development folders already.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | In the Mod Manager, switch **EDGEfx picture sheets** on, allow it to swap archives and to use REDnode's tools, and open it | Its window, "0.1.0 ready" |
-| 2 | Press **Run the test**, close the overlay, and keep V and the camera still until the log says **Done** (a little over a minute) | A large square of numbered tiles in front of V, five times, then twice more after "Version 2 swapped in". It puts `edgefx_sheets.archive` in the game's `archive/pc/mod` |
+| 1 | In the Mod Manager, switch **EDGEfx picture sheets** on, allow it to swap archives and to use REDnode's tools, and open it | Its window, "0.2.0 ready" |
+| 2 | Press **Run the test**, close the overlay, and keep V and the camera still until the log says **Done** (a little over a minute) | Pink squares, then many numbered tiles, for 2 s each. Then two numbered squares side by side, five times, and twice more after "Version 2 swapped in". It puts `edgefx_sheets.archive` in the game's `archive/pc/mod` |
 | 3 | Tell EDGEfx's session it is done | The session reads the pictures from the app's data folder and writes what each animation showed here |
 | 4 | Only if a picture could not be taken: **Look:** after the swap, were the tiles red with a B on each, and was the last square green? | |
 
