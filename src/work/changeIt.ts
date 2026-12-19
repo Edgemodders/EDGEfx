@@ -5,10 +5,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { type Change, type Changed, changeFile } from '../particles/change.ts';
 import { print } from '../particles/effect.ts';
+import { readMaterials } from '../particles/paint.ts';
 import { COLOURS } from '../effects/colours.ts';
 import { changedItem, isInside } from './items.ts';
 
 export interface Writer {
+  /** For the colours of the game's materials. */
+  toJson?(path: string): Promise<{ json: string | null }>;
   fileToJson(file: string): Promise<{ json: string | null }>;
   fromJson(outFile: string, source: { json: string }): Promise<unknown>;
 }
@@ -25,12 +28,12 @@ export function colour(text: string): [number, number, number] {
 }
 
 /** Changes a file in place. Answers what was done to each emitter; writes nothing when nothing was done. */
-export async function applyChanges(bridge: Writer, file: string, changes: Change[], only?: number, gameDir?: string): Promise<{ changed: Changed[]; saved: boolean }> {
+export async function applyChanges(bridge: Writer, file: string, changes: Change[], only?: number | 'light', gameDir?: string): Promise<{ changed: Changed[]; saved: boolean }> {
   if (!/\.(effect|particle)$/i.test(file)) throw new Error('Only an .effect or .particle file can be changed.');
   if (gameDir && isInside(path.resolve(file), path.resolve(gameDir))) throw new Error("EDGEfx does not change files in the game's folder. Clone the effect to the Desk, and change the copy.");
   const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
   if (!json) throw new Error(`${file} could not be read.`);
-  const changed = changeFile(json, changes, only);
+  const changed = changeFile(json, changes, only, changes.some((c) => c.what === 'colour') ? await readMaterials(bridge, json) : undefined);
   if (!changed.some((c) => c.did.length)) return { changed, saved: false };
   const temp = `${file}.edgefx-${process.pid}.tmp`;
   try {
@@ -46,11 +49,14 @@ export async function applyChanges(bridge: Writer, file: string, changes: Change
 
 /** What was done, in a sentence or two. */
 export function said(changed: Changed[]): string {
-  const done = changed.filter((c) => c.did.length);
+  const light = changed.find((c) => c.light && c.did.length);
+  const all = changed.filter((c) => !c.light);
+  const done = all.filter((c) => c.did.length);
   const left = changed.filter((c) => c.skipped);
   const what = [...new Set(done.flatMap((c) => c.did))];
   return [
-    done.length ? `${done.length} of ${changed.length} emitters changed: ${what.join(', ')}.` : 'Nothing it has fits that change.',
+    done.length ? `${done.length} of ${all.length} emitters changed: ${what.join(', ')}.` : light ? '' : 'Nothing it has fits that change.',
+    light ? `Its light: ${light.did.join(', ')}.` : '',
     ...left.map((c) => `${c.emitter} was left as it is: ${c.skipped}`),
-  ].join(' ');
+  ].filter(Boolean).join(' ');
 }

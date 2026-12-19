@@ -69,8 +69,8 @@
     if (!answer) return;
     box.close();
     if (answer === 'cancel') return;
-    const only = Number(get('[name="only"]')?.value ?? -1);
-    window.edgefxHost.postMessage({ do: 'setColour', hex: hex(), only: only < 0 ? undefined : only, play: answer === 'play' });
+    const only = get('[name="only"]')?.value ?? 'all';
+    window.edgefxHost.postMessage({ do: 'setColour', hex: hex(), only: only === 'all' ? undefined : only === 'light' ? only : Number(only), play: answer === 'play' });
   });
   for (const b of box.querySelectorAll('[data-hex]')) b.style.backgroundColor = b.dataset.hex;
   window.edgefxColour = () => { take(box.dataset.start); get('.was').style.backgroundColor = box.dataset.start; get('[name="hex"]').removeAttribute('aria-invalid'); box.showModal(); draw(); wheel.focus(); };

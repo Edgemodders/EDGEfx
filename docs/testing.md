@@ -12,12 +12,13 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
-| [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Built 2026-12-19 (0.0.18). By script: pass. By hand: not run |
+| [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
+| [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Built 2026-12-19 (0.0.19). On disk: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
-| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). **Its report came up blank for the owner** on 0.0.17 (2026-12-19). A page of EDGEfx's own since 0.0.18, not run by hand |
+| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). Its report came up blank for the owner on 0.0.17; a page of EDGEfx's own since 0.0.18, which shows (2026-12-19). Steps 2 to 4: not run by hand |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
@@ -135,7 +136,7 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 **Build:** EDGEfx 0.0.18.
 
-**What the number does:** fire, smoke, sparks and lightning take their colour from heat, so only their hue can be turned. It adds: of the game's own effects with a red name, the fires turn by 0.95 to 0.97, which takes orange back to red, and lightning by 0.32. So a picked colour becomes the turn from about 0.07 (fire's orange) or 0.65 (lightning's blue) to its hue. **Not seen in the game:** green would show it is the right way round, since blue is nearly half a turn either way.
+**What the number does:** fire, smoke, sparks and lightning take their colour from heat, so only their hue can be turned. It adds: of the game's own effects with a red name, the fires turn by 0.95 to 0.97, which takes orange back to red, and lightning by 0.32. So a picked colour becomes the turn from about 0.07 (fire's orange) or 0.65 (lightning's blue) to its hue. **Seen in the game on 2026-12-19:** green came out green, so it is the right way round.
 
 **By script, 2026-12-19:** 84 unit tests; `npm run smoke`, 58 of 58, opens the report and reads it, opens the wheel, takes blue by name, saves and plays it, and gives a Desk effect another name and back.
 
@@ -146,6 +147,34 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 | 3 | Drag on the wheel, then press the green square, and **Save and Play** | **Look:** are the flames green, and not purple or pink? Its light stays orange |
 | 4 | **Colour...** again, pick a red on the wheel, **Save and Play** | **Look:** are they red? |
 | 5 | Press **Check the Packed Copy** | **Look:** a report beside it that you can read, with no source and no empty window? |
+
+## The light, and the Blackwall's colours
+
+**Build:** EDGEfx 0.0.19.
+
+**The question, the owner's:** can EDGEfx recolour the Blackwall effect, as on some weapons and in Songbird's attack near the end of the game?
+
+**What the files say, 2026-12-19:** 171 effects have "blackwall" in their path. Their particles are drawn with materials of their own (`blackwall_dynamic`, `blackwall_voxelize`, `blackwall_horizon_cover`, `blackwall_onscreen`, `blackwall_onscreen_assembly`), and each has its colours as plain settings: a red, 255, 88, 128, and in some a blue, 90, 109, 198. Most emitters name neither and take them from the material. The sparks around it are the usual lightning and fire materials, whose hue turns.
+
+| Part | Where | Can EDGEfx change its colour? |
+|---|---|---|
+| On those hit in the attack | `q306_black_wall_character`, its `_upload`, `black_wall_activate_npc_v1` and `_v2`, and the drone's and Minotaur's | On disk, every emitter |
+| On the hands and the screen | `q306_songbird_use_black_wall`, `q306_player_use_black_wall_hand`, `blackwall_use_force`, `blackwall_force_screen` | On disk, every emitter that shows a colour |
+| The submachine gun with it (`midnight_borg4a`) | Its trail, impact and muzzle effects | On disk, all but their refraction and shells |
+| Blackwall on a character's own skin, clothes or eyes | Materials on the model (`blackwall_blendable_*`), not effects | No |
+| Panels and icons | `.inkwidget` files | No |
+
+A copy plays where it is asked to. For the game itself to show the new colour, the changed files have to take the place of the game's own, at the same paths, in a mod. **EDGEfx cannot put one in a project that way yet:** a clone always gets a path of its own.
+
+**By script, 2026-12-19:** 25 effects of the attack and the gun cloned, turned blue and read back, in 5.5 s: 22 changed, and 3 have no particles. One emitter of `blackwall_use_force` disagrees with its packed copy, as the game's own does. 87 unit tests. **Nothing seen in the game.**
+
+| | Do | Should see |
+|---|---|---|
+| 1 | On **Green Fire**'s page, **Colour...**, a blue, **Save and Play** | **Look:** is the light on the ground blue too? |
+| 2 | Find `blackwall dynamic example ground`, and play it | **Look:** does the Blackwall show in front of V, in red? |
+| 3 | Clone it to the Desk, **Colour...**, a blue, **Save and Play** | **Look:** is it blue where it was red? Which colour do its blue parts have now? |
+| 4 | The same with `blackwall_force_screen`, which covers the screen. **Stop** is in VS Code | **Look:** is it blue? |
+| 5 | The same with `q306_black_wall_character`, made for a person | **Look:** does anything show without one, and is it blue? |
 
 ## Try in Game, Solo and Where V looks
 

@@ -20,7 +20,7 @@ export class EffectPage {
     const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
     panel.iconPath = { light: icon('light'), dark: icon('dark') };
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; hex?: string; only?: number; play?: boolean }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; hex?: string; only?: number | 'light'; play?: boolean }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
       const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
       if (!this.entry) return;

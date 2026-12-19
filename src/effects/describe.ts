@@ -6,6 +6,7 @@ import { particleSystems } from '../particles/effect.ts';
 import { samples } from '../particles/packed.ts';
 import { type Resolve, handles } from '../particles/renderData.ts';
 import { heatHue, ofHue } from '../particles/heat.ts';
+import { type Materials, paints } from '../particles/paint.ts';
 
 type Json = Record<string, any>;
 
@@ -58,6 +59,8 @@ export interface EffectInfo {
   elsewhere: string[];
   /** It draws beams, which need a place to point at. */
   beams: boolean;
+  /** The colour of the light it gives. */
+  light?: [number, number, number];
 }
 
 // ---- Words for numbers -----------------------------------------------------------------------
@@ -200,7 +203,7 @@ function picture(values: Json, resolve: Resolve): { picture?: Picture; texture?:
   return { picture: { path: best[1]!, columns: side('subUVWidth'), rows: side('subUVHeight') }, texture: best[0] };
 }
 
-export function describeEmitter(e: Json, resolve: Resolve): EmitterInfo {
+export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials): EmitterInfo {
   const on: Json[] = (e.modules ?? []).map(resolve).filter((m: Json | null) => m?.isEnabled);
   const get = (name: string) => on.find((m) => m.$type === `CParticle${name}`);
   const setOff = !!get('EventReceiverSpawn');
@@ -269,9 +272,9 @@ export function describeEmitter(e: Json, resolve: Resolve): EmitterInfo {
   const base = pathOf(own?.baseMaterial) ?? pathOf(e.material);
   if (base) facts.push({ label: 'Material', value: fileName(base) });
   if (typeof values.Temperature === 'number') facts.push({ label: 'Colour, in the material', value: `temperature ${num(values.Temperature)}${typeof values.HueShift === 'number' ? `, hue ${num(values.HueShift)}` : ''}` });
-  const tint = ['Color', 'Tint', 'EmissiveColor'].map((k) => (own?.values ?? []).find((v: Json) => v[k]?.Red !== undefined)?.[k]).find(Boolean);
+  const main = paints(own, materials)[0]?.colour;
   const heat = base ? heatHue(base) : undefined;
-  const paint: EmitterInfo['paint'] = tint ? { rgb: [tint.Red, tint.Green, tint.Blue], heat: false } : heat !== undefined && own ? { rgb: ofHue((heat + (typeof values.HueShift === 'number' ? values.HueShift : 0)) % 1), heat: true } : undefined;
+  const paint: EmitterInfo['paint'] = heat !== undefined && own ? { rgb: ofHue((heat + (typeof values.HueShift === 'number' ? values.HueShift : 0)) % 1), heat: true } : main ? { rgb: [main.Red, main.Green, main.Blue], heat: false } : undefined;
   if (sheet) facts.push({ label: 'Picture', value: fileName(sheet.path) });
   const lod = e.lods?.[0];
   const delay = lod?.emitterDelaySettings?.emitterDelay;
@@ -320,7 +323,7 @@ const NAMES: [ItemKind, string, string][] = [['light', 'light', 'lights'], ['sou
  * What an effect file plays. A particle system in a file of its own is named in `elsewhere`; given its
  * JSON in `others`, by its path, it is read as the ones inside are.
  */
-export function describeEffect(path: string, file: Json, others: Map<string, Json> = new Map()): EffectInfo {
+export function describeEffect(path: string, file: Json, others: Map<string, Json> = new Map(), materials?: Materials): EffectInfo {
   const resolve = handles(file);
   const root = file.Data.RootChunk;
   const events: Json[] = (root.events ?? []).map(resolve).filter(Boolean);
@@ -328,14 +331,15 @@ export function describeEffect(path: string, file: Json, others: Map<string, Jso
   const inside: { name: string; system: Json; resolve: Resolve }[] = particleSystems(file, resolve).map((s) => ({ ...s, resolve }));
   for (const [name, json] of others) inside.push({ name, system: json.Data.RootChunk, resolve: handles(json) });
   const own = inside.length - others.size;
-  const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r)) }));
+  const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r, materials)) }));
   const elsewhere = [...new Set(events.map((x) => pathOf(x.particleSystem)).filter((p): p is string => !!p && !inside.some((s) => s.name === p)))];
+  const light = events.find((x) => /Light$/.test(x.$type) && x.color?.Red !== undefined)?.color;
   const loops = events.some((x) => x.$type === 'effectTrackItemLoopMarker') || (root.effectLoops ?? []).length > 0;
   const emitters = systems.reduce((n, s) => n + s.emitters.length, 0);
   const parts = [emitters && many(emitters, 'emitter'), ...NAMES.map(([kind, one, more]) => { const n = timeline.filter((x) => x.kind === kind).length; return n ? many(n, one, more) : ''; })].filter((x): x is string => !!x);
   const beams = inside.some(({ system, resolve: r }) => (system.emitters ?? []).map(r).some((e: Json | null) => /Beam$/.test(r(e?.particleDrawer)?.$type ?? '')));
   return {
-    path, length: root.length, loops, timeline, systems, elsewhere, beams,
+    path, length: root.length, loops, timeline, systems, elsewhere, beams, ...(light ? { light: [light.Red, light.Green, light.Blue] as [number, number, number] } : {}),
     summary: `${loops ? `Plays on until it is stopped (its timeline is ${seconds(root.length)} long)` : `Plays once, for ${seconds(root.length)}`}${parts.length ? `, with ${list(parts)}` : ''}.`,
   };
 }

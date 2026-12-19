@@ -185,12 +185,12 @@ export function activate(context: vscode.ExtensionContext): void {
       const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Check', title: 'Check an effect or particle file', filters: { 'Effects and particle systems': ['effect', 'particle'] } });
       if (picked?.[0]) await showCheck(context.extensionUri, picked[0].fsPath.split(/[\\/]/).pop()!, picked[0].fsPath);
     }),
-    command('edgefx.change', async (from, picked?: { colour?: string; only?: number; play?: boolean }) => {
+    command('edgefx.change', async (from, picked?: { colour?: string; only?: number | 'light'; play?: boolean }) => {
       const e = await chosen(from);
       if (!e) return;
       if (!e.file) throw new Error("This is the game's own effect. Clone it to the Desk, and change the copy.");
       const { bridge, dir } = await game();
-      const make = async (change: Change, only?: number): Promise<void> => {
+      const make = async (change: Change, only?: number | 'light'): Promise<void> => {
         const r = await applyChanges(bridge, e.file!, [change], only, dir);
         void vscode.window.showInformationMessage(`${e.name}: ${said(r.changed)}`);
         if (r.saved) await EffectPage.show(hub, e);

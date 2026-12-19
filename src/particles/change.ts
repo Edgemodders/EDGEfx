@@ -4,6 +4,7 @@
 // reproduce is left as it is, and the answer says why. No VS Code imports.
 import { particleSystems, print } from './effect.ts';
 import { heatHue, hueOf, turnTo } from './heat.ts';
+import { type Materials, paints, relight, repaint } from './paint.ts';
 import { type Resolve, handles, howMany, sync } from './renderData.ts';
 
 type Json = Record<string, any>;
@@ -15,6 +16,8 @@ export type Change =
 
 export interface Changed {
   emitter: string;
+  /** It is the effect's light, not an emitter. */
+  light?: boolean;
   /** What was changed, in words. Empty when nothing it has fits the change. */
   did: string[];
   /** Why it was left as it is, when it was. */
@@ -37,7 +40,7 @@ const enabled = (e: Json, resolve: Resolve, type: string): Json[] => (e.modules 
 const hex = ([r, g, b]: number[]) => `#${[r, g, b].map((x) => Math.round(x).toString(16).padStart(2, '0')).join('')}`;
 
 /** Makes one change to one emitter's readable side, and says what it did. */
-function changeEmitter(e: Json, resolve: Resolve, c: Change): string[] {
+function changeEmitter(e: Json, resolve: Resolve, c: Change, materials: Materials | undefined, asked: boolean): string[] {
   const did: string[] = [];
   const times = 'times' in c ? c.times : 1;
   if ('times' in c && !(c.times > 0)) throw new Error('A change by so many times needs a number above 0.');
@@ -61,19 +64,20 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change): string[] {
       else values.push({ $type: 'Float', HueShift: shift });
     };
     if (c.what === 'colour') {
-      for (const key of ['Color', 'Tint', 'EmissiveColor']) {
-        const at = values.find((v) => key in v && v[key]?.Red !== undefined);
-        if (!at) continue;
-        at[key] = { ...at[key], Red: c.rgb[0], Green: c.rgb[1], Blue: c.rgb[2] };
-        did.push(`${key === 'Color' ? 'colour' : key === 'Tint' ? 'tint' : 'glow colour'} ${hex(c.rgb)}`);
-      }
-      // No colour of its own, but one that comes from heat: turned as near to the one picked as it goes.
       const from = heatHue(base);
-      if (!did.length && from !== undefined) {
+      if (from !== undefined) { // its colour comes from heat: turned as near to the one picked as it goes
         if (hueOf(c.rgb).strength < 0.15) throw new Error('its colour comes from heat, so it can be turned to another colour but not to white or grey.');
         turn(turnTo(from, c.rgb));
         did.push(`turned to about ${hex(c.rgb)}`);
+        return did;
       }
+      const to = repaint(paints(resolve(e.localMaterialInstance), materials), c.rgb, asked);
+      for (const { name, colour } of to) {
+        const at = values.find((v) => name in v);
+        if (at) at[name] = colour;
+        else values.push({ $type: 'Color', [name]: colour });
+      }
+      if (to.length) did.push(`colour ${hex(c.rgb)}`);
     } else if (c.what === 'hue' && heatHue(base) !== undefined) {
       const shift = ((c.shift % 1) + 1) % 1;
       turn(shift);
@@ -85,9 +89,11 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change): string[] {
 
 /**
  * Makes changes to an effect or particle system file (WolvenKit's JSON), on every emitter or on one
- * (`only`: its place among all the file's emitters, from 0). Answers, per emitter, what was done.
+ * (`only`: its place among all the file's emitters, from 0), or on its light alone. A colour for the whole
+ * effect is its light's too. `materials`: the colours of the base materials (readMaterials), for those the
+ * emitters do not name. Answers, per emitter and for the light, what was done.
  */
-export function changeFile(file: Json, changes: Change[], only?: number): Changed[] {
+export function changeFile(file: Json, changes: Change[], only?: number | 'light', materials?: Materials): Changed[] {
   for (const c of changes) if ('times' in c && !(c.times > 0)) throw new Error('A change by so many times needs a number above 0.');
   const resolve = handles(file);
   const before = JSON.parse(print(file));
@@ -97,13 +103,13 @@ export function changeFile(file: Json, changes: Change[], only?: number): Change
   if (root?.$type !== 'worldEffect' && root?.$type !== 'CParticleSystem') throw new Error('Only an effect or a particle system can be changed.');
   const now = list(file, resolve);
   const was = list(before, resolveBefore);
-  if (only !== undefined && !now[only]) throw new Error(`It has no emitter ${only + 1}: it has ${now.length}.`);
-  return now.map((e: Json, i: number): Changed => {
+  if (typeof only === 'number' && !now[only]) throw new Error(`It has no emitter ${only + 1}: it has ${now.length}.`);
+  const done = now.map((e: Json, i: number): Changed => {
     const name = e.editorName || `emitter ${i + 1}`;
     if (only !== undefined && i !== only) return { emitter: name, did: [] };
     let did: string[];
     try {
-      did = changes.flatMap((c) => changeEmitter(e, resolve, c));
+      did = changes.flatMap((c) => changeEmitter(e, resolve, c, materials, only === i));
       sync(was[i], e, resolve, resolveBefore);
     } catch (err) {
       // Put it back as it was: half a change would leave its two sides disagreeing.
@@ -112,4 +118,11 @@ export function changeFile(file: Json, changes: Change[], only?: number): Change
     }
     return { emitter: name, did };
   });
+  if (typeof only === 'number') return done;
+  for (const light of (root.events ?? []).map(resolve).filter((x: Json | null) => x && /Light$/.test(x.$type) && x.color?.Red !== undefined)) {
+    const did: string[] = [];
+    for (const c of changes) if (c.what === 'colour') { light.color = relight(light.color, c.rgb); did.push(`colour ${hex([light.color.Red, light.color.Green, light.color.Blue])}`); }
+    if (did.length) done.push({ emitter: 'its light', light: true, did });
+  }
+  return done;
 }

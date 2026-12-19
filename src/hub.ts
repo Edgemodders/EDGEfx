@@ -6,6 +6,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, readCatalog, saveCatalog } from './effects/catalog.ts';
 import { type EffectInfo, describeEffect } from './effects/describe.ts';
+import { readMaterials } from './particles/paint.ts';
 import { type PlayRequest, type Played, play, stop, swap } from './play.ts';
 import { game } from './redcode.ts';
 
@@ -63,11 +64,12 @@ export class Hub {
     const file = shown.path;
     const json = JSON.parse((await (shown.file ? bridge.fileToJson(shown.file) : bridge.toJson(file))).json ?? 'null');
     if (!json) throw new Error(`${shown.file ?? file} could not be read.`);
-    let info = describeEffect(file, json);
+    const materials = shown.file ? await readMaterials(bridge, json) : undefined; // only one's own can be given a colour
+    let info = describeEffect(file, json, undefined, materials);
     if (info.elsewhere.length) {
       const others = new Map<string, any>();
       for (const p of info.elsewhere) await bridge.toJson(p).then((r) => { const j = JSON.parse(r.json ?? 'null'); if (j?.Data?.RootChunk?.emitters) others.set(p, j); }).catch(() => undefined); // named on the page as not read
-      if (others.size) info = describeEffect(file, json, others);
+      if (others.size) info = describeEffect(file, json, others, materials);
     }
     // Its name, its kind and where it is are known from its row, and are not in the file.
     if (shown.file) return { entry: { ...entryOf(file, json), name: shown.name, kind: shown.kind, place: shown.place, file: shown.file }, info };
