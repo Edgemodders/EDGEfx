@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -307,6 +307,21 @@
           "command": "edgefx.connectAssistant",
           "when": "view == edgefx.desk",
           "group": "z_assistant@1"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.desk && edgefx.playing",
+          "group": "navigation@0"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.project && edgefx.playing",
+          "group": "navigation@0"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.library && edgefx.playing",
+          "group": "navigation@0"
         }
       ],
       "view/item/context": [
@@ -534,6 +549,26 @@
           "command": "edgefx.change",
           "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\./",
           "group": "0_play@0"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect && edgefx.playing",
+          "group": "inline@-1"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk && edgefx.playing",
+          "group": "inline@-1"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/ && edgefx.playing",
+          "group": "inline@-1"
+        },
+        {
+          "command": "edgefx.stop",
+          "when": "view == edgefx.library && viewItem == edgefx.library && edgefx.playing",
+          "group": "inline@-1"
         }
       ],
       "commandPalette": [

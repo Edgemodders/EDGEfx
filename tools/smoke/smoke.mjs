@@ -204,10 +204,10 @@ try {
     await inner(`${doc}.querySelectorAll('[data-do="solo"]')[2].click()`);
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     const swapped = asked.find((a) => a.call === 'swap')?.args[0] ?? '';
-    check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Solo in the Game packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
-    check(asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\lib_fire_medium_solo.effect', `and plays it under edgefx\\try: ${asked.map((a) => a.call).join(', ')}`);
+    check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Play Only This packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
+    check(asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\playing.effect', `and plays it under edgefx\\try: ${asked.map((a) => a.call).join(', ')}`);
     await wait(400);
-    check(/only fire_area_sucked making particles/.test(await inner(`${doc}.querySelector('.said').innerText`) ?? ''), 'and the page says which emitter plays');
+    check(/^Only fire_area_sucked plays/.test(await inner(`${doc}.querySelector('.said').innerText`) ?? ''), 'and the page says which emitter plays');
     await wait(500);
     await shoot('page.png');
 
@@ -227,7 +227,17 @@ try {
     asked.length = 0;
     await inner(`${doc}.querySelector('[data-do="play"]').click()`);
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
-    check(asked.some((a) => a.call === 'swap') && asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\my_blue_fire.effect', `Play on the copy tries it in the game: ${asked.map((a) => `${a.call} ${a.args?.[0]?.path ?? ''}`).join(', ')}`);
+    check(asked.some((a) => a.call === 'swap') && asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\playing.effect', `Play on the copy tries it in the game: ${asked.map((a) => `${a.call} ${a.args?.[0]?.path ?? ''}`).join(', ')}`);
+
+    // From the copy's own row: Stop is in the status bar and on the row while it plays, and gone after.
+    const bar = "[...document.querySelectorAll('.statusbar-item')].find((e) => /^Stop My Blue Fire$/.test(e.innerText.trim()))";
+    check(await until(`!!${bar} || null`), 'while it plays, the status bar says Stop My Blue Fire');
+    asked.length = 0;
+    check(await rowButton('Desk', 'My Blue Fire', 'Stop What Plays in the Game'), 'and its row on the Desk has Stop');
+    for (let i = 0; i < 20 && !asked.some((a) => a.call === 'stop'); i++) await wait(250);
+    check(asked.some((a) => a.call === 'stop') && await until(`!${bar} || null`), 'which stops it, and the status bar clears');
+    const placed = path.join(T, 'local', 'EDGEfx', 'rednode');
+    check(fs.readFileSync(path.join(placed, 'service.mjs')).equals(fs.readFileSync(path.join(repo, 'rednode', 'service.mjs'))), 'the app for REDnode is at its fixed place');
 
     // Change... on the copy: twice the size, on every emitter, saved in place, its version raised.
     await inner(`${doc}.querySelector('[data-do="change"]').click()`);

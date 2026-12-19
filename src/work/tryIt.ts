@@ -1,16 +1,20 @@
 // Try in Game, the part without VS Code: an effect the game does not have (a copy of the modder's own),
 // or one of the game's with every emitter but one silenced (Solo), is packed into EDGEfx's own archive,
-// edgefx_try.archive, for EDGEfx's app in the game to swap in and play. Each plays under a game path of
-// its own, edgefx\try\<name>.effect, so it never meets a mod's file of the same path.
+// edgefx_try.archive, for EDGEfx's app in the game to swap in and play. All of them play under one game
+// path, edgefx\try\playing.effect: it never meets a mod's file, and a swap is known to show the new version
+// of a path the archive already had (P-P, docs/testing.md). With a path for each, a whole copy played after a
+// Solo looked like the Solo still (the owner's run, 2026-12-19); why the game did that is not known.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cloneEffect, particleSystems, print } from '../particles/effect.ts';
 import { handles, sync } from '../particles/renderData.ts';
-import { onDisk, safeId } from './items.ts';
+import { onDisk } from './items.ts';
 
 type Json = Record<string, any>;
 
 export const TRY_ARCHIVE = 'edgefx_try';
+/** The game path of whatever is tried. */
+export const TRY_PATH = 'edgefx\\try\\playing.effect';
 
 export interface Packer {
   toJson(path: string): Promise<{ json: string | null }>;
@@ -71,20 +75,18 @@ function archiveIn(dir: string): string {
  * Packs an effect for Try in Game: a game effect by its path, or a file on disk, made Solo when asked.
  * `staging` is a folder of EDGEfx's own, emptied each time. Answers the archive and the game path to play.
  */
-export async function prepare(bridge: Packer, from: { path: string; file?: string; name?: string }, staging: string, keep?: Which): Promise<{ archive: string; path: string; kept?: string; silenced?: string[] }> {
+export async function prepare(bridge: Packer, from: { path: string; file?: string }, staging: string, keep?: Which): Promise<{ archive: string; path: string; kept?: string; silenced?: string[] }> {
   const json = JSON.parse((await (from.file ? bridge.fileToJson(from.file) : bridge.toJson(from.path))).json ?? 'null');
   if (json?.Data?.RootChunk?.$type !== 'worldEffect') throw new Error(`${from.file ?? from.path} could not be read as an effect.`);
-  const id = safeId(from.name ?? from.path.split('\\').pop()!.replace(/\.effect$/, '')) || 'effect';
-  const gamePath = `edgefx\\try\\${id}${keep ? '_solo' : ''}.effect`;
-  const copy = cloneEffect(json, gamePath);
+  const copy = cloneEffect(json, TRY_PATH);
   const said = keep ? solo(copy, keep) : {};
   fs.rmSync(staging, { recursive: true, force: true });
   const work = path.join(staging, 'archive');
-  const file = onDisk(work, gamePath);
+  const file = onDisk(work, TRY_PATH);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   await bridge.fromJson(file, { json: print(copy) });
   if (!fs.existsSync(file)) throw new Error('REDbridge did not write the effect to try.');
   const out = path.join(staging, 'packed');
   await bridge.pack(work, out, TRY_ARCHIVE);
-  return { archive: archiveIn(out), path: gamePath, ...said };
+  return { archive: archiveIn(out), path: TRY_PATH, ...said };
 }

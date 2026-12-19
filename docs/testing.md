@@ -11,8 +11,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
-| [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: not run |
-| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Built 2026-12-18 (0.0.11). By script: pass. By hand: not run |
+| [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
+| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | By the owner on 0.0.13, 2026-12-19: Where V looks and Solo work. **A copy played after a Solo showed only the Solo's part.** Changed in 0.0.14, not run |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
@@ -114,7 +114,9 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 **By script, 2026-12-18:** unit tests for each change and for saving (78 tests in all); `npm run smoke`, 40 of 40, makes a Desk copy twice the size through **Change...** and sees it saved, version 2; `npm run smoke:mcp`, 17 of 17, changes size and hue through `fx_change` and checks the copy still agrees with itself; `tools/probes/change-check.mjs`: copies of 487 effects, every change at once, 2,497 emitters changed, none broken, 44 left as they were with their reasons. **Not tried:** what any change looks like in the game.
 
-**Before:** EDGEfx 0.0.12, with the app in the game updated as in the test above. The game running, a save loaded.
+**2026-12-19, on 0.0.13:** the owner said the sitting this test was in "all works". The game's log of that run has no play of a Test Sparks copy, so this test stays open until it is confirmed.
+
+**Before:** EDGEfx 0.0.14, with the app in the game as in the test below. The game running, a save loaded.
 
 | | Do | Should see |
 |---|---|---|
@@ -128,20 +130,33 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 ## Try in Game, Solo and Where V looks
 
-**Build:** EDGEfx 0.0.13 (`edgefx-0.0.13.vsix`), with its app for REDnode 0.2.0.
+**Build:** EDGEfx 0.0.14 (`edgefx-0.0.14.vsix`), with its app for REDnode 0.2.0.
 
 **By script, 2026-12-18:** unit tests for Solo, the packing, the app's swap and its look along the camera, with stand-ins (73 in all); `npm run smoke`, 39 of 39, sees Solo and a Desk copy's Play pack EDGEfx's archive with the real REDbridge, send the swap, and play under `edgefx\try\`; over all of `lib_fire_medium`'s seven emitters, the copies the check reads still agree with themselves. **Not tried:** any of it in the game.
 
-**Before:** EDGEfx 0.0.11 installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. The app in the game was 0.1.0: EDGEfx will ask for the new one.
+**The first run, 2026-12-19, the owner's, on 0.0.13:** "Sitting 2 all works but I have some observations."
+
+| Seen | Why | Changed in 0.0.14 |
+|---|---|---|
+| The copy on the Desk, played from its row after a Solo, showed only the Solo's part | **Not known.** The copy was whole: on the Desk and as sent to the game, every value is the game's own but its two names. The log has the right file swapped in and played, twice. What was new: an archive of the same name with another path inside. The swap that passed on 2026-12-15 kept the path | Whatever is tried plays under one path, `edgefx\try\playing.effect`, so each try is the kind of swap that passed. **Whether that cures it is not seen yet** |
+| No way to see how to stop an effect played from its row | Stop was only in the row's menu and on the page | While something plays, **Stop** is in the status bar with the effect's name, on each row and in each view's title |
+| Not clear what **Solo in the Game** does | Its name | It is **Play Only This**, with a line above the emitters that says what it does |
+
+Also in 0.0.14: the app for REDnode is copied to one folder for every version, so an update no longer asks for a new one.
+
+**By script, 2026-12-19, on 0.0.14:** 80 unit tests; `npm run smoke`, 44 of 44, sees a Solo and then the copy swapped in and played under the one path, Stop in the status bar and on the copy's row, and the app at its fixed place; `npm run smoke:mcp`, 17 of 17.
+
+**Before:** EDGEfx 0.0.14 installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. In REDnode's Development folders, `%LOCALAPPDATA%\EDGEfx\rednode` (written out in full) in place of the folder from 0.0.13.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | Open `lib_fire_medium`'s page and press **Play in the Game** | A message that EDGEfx's app in the game is older. Press **Copy the App's Folder**, put it in REDnode's Development folders in place of the old one, switch EDGEfx on and allow it to swap archives |
-| 2 | Press **Play in the Game** again | The fire 4 m in front of V, as before |
+| 1 | In the Mod Manager, see that **EDGEfx** is on and may swap archives | One EDGEfx app, 0.2.0 |
+| 2 | Open `lib_fire_medium`'s page and press **Play in the Game** | The fire 4 m in front of V, as before |
 | 3 | Set **Where** to **Where V looks**, look at a wall and press **Play in the Game** | **Look:** does the fire burn at the wall, where V looks? |
-| 4 | On the page, press **Solo in the Game** on the third emitter, **fire_area_sucked** | The page says only fire_area_sucked makes particles. **Look:** is it a smaller part of the fire alone, with the light still on? |
-| 5 | Clone `lib_fire_medium` to the Desk, and on its page press **Play in the Game** | A note that Try in Game puts `edgefx_try.archive` in the game, the first time. **Look:** does your copy burn as the game's own did? |
-| 6 | Press **Stop**. Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
+| 4 | On the page, press **Play Only This** on the third emitter, **fire_area_sucked** | The page says only fire_area_sucked makes particles. **Look:** is it a smaller part of the fire alone, with the light still on? |
+| 5 | Clone `lib_fire_medium` to the Desk, and press the play button on its row there | **Look:** does your whole copy burn, as the game's own did, and not only the part from step 4? |
+| 6 | Press **Stop** in the status bar | **Look:** is the fire gone? |
+| 7 | Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
 
 ## Assistants (MCP)
 

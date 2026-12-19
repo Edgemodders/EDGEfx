@@ -11,6 +11,7 @@ import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile, report } from './particles/check.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
+import { installApp } from './gameApp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
 import { COLOURS, applyChanges, colour, said } from './work/changeIt.ts';
 import type { Change } from './particles/change.ts';
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const hub = new Hub(context);
   const out = vscode.window.createOutputChannel('EDGEfx');
   installServer(context.extensionPath, (l) => out.appendLine(l));
+  const appIn = installApp(context.extensionPath, (l) => out.appendLine(l));
   context.subscriptions.push(out, ...registerWithEditor(String(context.extension.packageJSON.version), (l) => out.appendLine(l)));
   const effects = new EffectsView(hub);
   effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true });
@@ -44,12 +46,24 @@ export function activate(context: vscode.ExtensionContext): void {
     try { await run(...args); } catch (e) { void vscode.window.showErrorMessage(`EDGEfx: ${e instanceof Error ? e.message : String(e)}`); }
   });
 
+  // While something plays, Stop is in the status bar and beside every effect: Play on a row has no page to stop it from.
+  const stopItem = vscode.window.createStatusBarItem('edgefx.stop', vscode.StatusBarAlignment.Left);
+  stopItem.name = 'EDGEfx: Stop What Plays in the Game';
+  stopItem.command = 'edgefx.stop';
+  const playing = (name?: string): void => {
+    void vscode.commands.executeCommand('setContext', 'edgefx.playing', !!name);
+    if (!name) { stopItem.hide(); return; }
+    stopItem.text = `$(debug-stop) Stop ${name}`;
+    stopItem.tooltip = `${name} plays in the game. Click to stop it.`;
+    stopItem.show();
+  };
+
   /** Says why the game did not play, and what to do about it. */
   const notPlayed = async (e: NotPlayed): Promise<void> => {
     EffectPage.say(e.message);
     const how = 'How to Play in the Game';
     const copy = "Copy the App's Folder";
-    const folder = vscode.Uri.joinPath(context.extensionUri, 'rednode').fsPath;
+    const folder = appIn;
     const text = {
       noRednode: 'Start Cyberpunk 2077 with REDnode and load a save, then press Play again.',
       oldRednode: `${e.message} Update REDnode.`,
@@ -66,7 +80,7 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   context.subscriptions.push(
-    effects.view,
+    effects.view, stopItem,
     vscode.window.createTreeView('edgefx.desk', { treeDataProvider: desk }), project.view, vscode.window.createTreeView('edgefx.library', { treeDataProvider: library }),
     desk.watch(), project.watch(), library.watch(),
     ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
@@ -80,7 +94,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const request = { ...requestFor(e, typeof ahead === 'number' ? ahead : undefined), where: hub.where };
       EffectPage.say('Asking the game. The first time, press Allow in the game.');
       try {
-        let solo = '';
+        let only = '';
         if (e.file || keep) {
           // Try in Game: packed into EDGEfx's own archive, swapped into the running game, played from there.
           if (!context.globalState.get('edgefx.tried')) {
@@ -90,14 +104,17 @@ export function activate(context: vscode.ExtensionContext): void {
           EffectPage.say('Packing it for the game...');
           const { bridge } = await game();
           if (!bridge.pack) throw new Error('Try in Game needs a REDcode that can pack. Update REDcode in the Extensions view.');
-          const tried = await prepare(bridge as Parameters<typeof prepare>[0], { path: e.path, file: e.file, name: e.name }, hub.staging, keep);
+          const tried = await prepare(bridge as Parameters<typeof prepare>[0], { path: e.path, file: e.file }, hub.staging, keep);
           EffectPage.say('Putting it in the game...');
           await hub.swap(tried.archive);
           request.path = tried.path;
-          if (tried.kept) solo = `, only ${tried.kept} making particles`;
+          only = tried.kept ?? '';
+          out.appendLine(`Tried in the game: ${e.file ?? e.path}${only && `, only ${only}`}`);
+          playing(); // the swap stopped what played before
         }
         await hub.play(request);
-        EffectPage.say(`${e.name} plays ${request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`}${solo}${request.again ? ', again and again' : ''}, until you press Stop.`);
+        playing(only ? `${only} of ${e.name}` : e.name);
+        EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play in the Game plays all of it.' : ''}`);
       } catch (err) {
         if (err instanceof NotPlayed) await notPlayed(err);
         else throw err;
@@ -105,10 +122,13 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     command('edgefx.stop', async () => {
       try {
-        EffectPage.say((await hub.stop()) ? 'Stopped.' : 'Nothing was playing.');
+        const stopped = await hub.stop();
+        playing();
+        EffectPage.say(stopped ? 'Stopped.' : 'Nothing was playing.');
       } catch (err) {
-        if (err instanceof NotPlayed) await notPlayed(err);
-        else throw err;
+        if (!(err instanceof NotPlayed)) throw err;
+        if (err.why === 'noRednode' || err.why === 'noApp') playing(); // the game or its app is gone, and what played with it
+        await notPlayed(err);
       }
     }),
     command('edgefx.find', async () => {

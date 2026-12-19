@@ -40,7 +40,7 @@ test('Solo silences every emitter but one, on both sides, so the copy still agre
   assert.throws(() => solo(effect(), { system: 0, emitter: 5 }), /no emitter 6/);
 });
 
-test('an effect to try is packed under edgefx\\try\\, in EDGEfx\'s own archive, in a folder emptied first', async () => {
+test('an effect to try is packed under one game path, in EDGEfx\'s own archive, in a folder emptied first', async () => {
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-try-'));
   fs.writeFileSync(path.join(staging, 'left over'), '');
   const written: string[] = [];
@@ -51,13 +51,13 @@ test('an effect to try is packed under edgefx\\try\\, in EDGEfx\'s own archive, 
     fromJson: async (out: string, s: { json: string }) => { written.push(s.json); fs.writeFileSync(out, s.json); },
     pack: async (dir: string, out: string, mod: string) => { packed.push(fs.readdirSync(path.join(dir, 'edgefx', 'try')).join()); fs.mkdirSync(path.join(out, 'archive', 'pc', 'mod'), { recursive: true }); fs.writeFileSync(path.join(out, 'archive', 'pc', 'mod', `${mod}.archive`), 'x'); },
   };
-  const r = await prepare(bridge, { path: 'edgefx\\my_sparks.effect', file: 'C:\\desk\\my_sparks.effect', name: 'My Sparks' }, staging, { system: 0, emitter: 0 });
-  assert.equal(r.path, 'edgefx\\try\\my_sparks_solo.effect');
+  const r = await prepare(bridge, { path: 'edgefx\\my_sparks.effect', file: 'C:\\desk\\my_sparks.effect' }, staging, { system: 0, emitter: 0 });
+  assert.equal(r.path, 'edgefx\\try\\playing.effect');
   assert.equal(path.basename(r.archive), 'edgefx_try.archive');
   assert.deepEqual([r.kept, r.silenced], ['core', ['glow', 'smoke']]);
   assert.ok(!fs.existsSync(path.join(staging, 'left over')));
-  assert.match(written[0], /edgefx\\\\try\\\\my_sparks_solo\.particle/); // its particle system renamed beside it
+  assert.match(written[0], /edgefx\\\\try\\\\playing\.particle/); // its particle system renamed beside it
   const whole = await prepare(bridge, { path: 'game\\fx\\sparks.effect' }, staging);
-  assert.deepEqual([whole.path, whole.kept], ['edgefx\\try\\sparks.effect', undefined]);
-  assert.deepEqual(packed, ['my_sparks_solo.effect', 'sparks.effect']); // each time only the one to try
+  assert.deepEqual([whole.path, whole.kept], ['edgefx\\try\\playing.effect', undefined]); // the same path as the Solo before it: the swap that is known to show
+  assert.deepEqual(packed, ['playing.effect', 'playing.effect']); // each time only the one to try
 });
