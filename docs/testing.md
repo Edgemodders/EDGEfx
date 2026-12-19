@@ -13,7 +13,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | **Not passed.** The owner's runs of 2026-12-19: on 0.0.13, Where V looks played on the ground in place of the wall, and a copy played after a Solo showed only the Solo's part; on 0.0.14, one part alone looked like the whole fire. Changed in 0.0.15, not run |
-| [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Built 2026-12-19, not run |
+| [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
@@ -164,7 +164,7 @@ Also in 0.0.14: the app for REDnode is copied to one folder for every version, s
 | 1 | In the Mod Manager, see that **EDGEfx** is on and may swap archives | One EDGEfx app, 0.2.1 |
 | 2 | Open `lib_fire_medium`'s page and press **Play in the Game** | The fire 4 m in front of V, as before |
 | 3 | Set **Where** to **Where V looks**, look up at a wall and press **Play in the Game** | The page says how far away, and how many degrees up. **Look:** does the fire burn on the wall, where V looks? |
-| 4 | On the page, press **Play Only This** on the third emitter, **fire_area_sucked** | The page says only fire_area_sucked makes particles. **Look:** is it a smaller part of the fire alone, with the light still on? |
+| 4 | Set **Where** back to **In front of V**. On the page, press **Play Only This** on the second emitter, **heat** | The page says only heat plays. **Look:** are the flames gone, with only shimmering air or nothing, and the light on the ground? |
 | 5 | Clone `lib_fire_medium` to the Desk, and press the play button on its row there | **Look:** does your whole copy burn, as the game's own did, and not only the part from step 4? |
 | 6 | Press **Stop** in the status bar | **Look:** is the fire gone? |
 | 7 | Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
@@ -183,7 +183,23 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 | One part differs only where it is never swapped | The game keeps the old version after a swap: a question for REDnode |
 | One part never differs | Silencing an emitter does not reach what the game plays |
 
-**By script, 2026-12-19:** every file read back with the rates asked for, its packed copy agreeing; the app ran outside the game with stand-ins, 29 pictures. **Nothing seen in the game.**
+**By script, 2026-12-19:** every file read back with the rates asked for, its packed copy agreeing; the app ran outside the game with stand-ins, 29 pictures.
+
+**Run by the owner on 2026-12-19, game 2.51, all seven, four pictures each.** Flame is the share of the middle of the picture that is bright with it, the mean of four and their range:
+
+| Played | Flame, % | |
+|---|---|---|
+| The game's own | 8.4 (6.7 to 11.0) | |
+| A whole copy, never swapped | 8.3 (6.9 to 10.3) | The same fire |
+| One part (fire_area_sucked), never swapped | 4.8 (3.1 to 6.1) | Thinner, but still the body of the fire |
+| No parts | 0 (0 to 0) | Only the light on the ground and the wall |
+| One part, swapped in | 5.5 (4.4 to 6.1) | |
+| The whole fire, swapped in over it | 6.4 (4.2 to 8.0) | Between the two |
+| One part again, swapped in | 5.5 (5.1 to 6.2) | |
+
+- **Silencing an emitter reaches what the game draws.** With every part silenced, no flame is left. So Play Only This plays one part.
+- **This part looks much like the whole fire.** That is enough to explain "seemed to play the full effect", and it may be why a whole copy looked like the Solo before it.
+- **The swap is not settled by these pictures:** the means point the right way, but the ranges overlap. A part that looks nothing like fire tells them apart at a glance: `heat`, in the test above.
 
 **Before:** the game with REDnode, REDswap and Codeware, a save loaded, V somewhere dark if you can, looking level, with 4 m free in front.
 
