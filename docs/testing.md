@@ -95,7 +95,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 ## Another picture
 
-**Build:** EDGEfx 0.0.24.
+**Build:** EDGEfx 0.0.25.
 
 **What the game's files say, 2026-12-19:** of 23,442 emitters, 14,261 draw from a sheet of more than one picture, and nine in ten of those with a fire, smoke or spark material. These read a sheet's red as fire, its green as what light catches and its alpha as the shape (from the setting's name, `FireScatterAlpha`, and the sheets themselves; **not proven in the game**), and share 150 textures. A sheet with no alpha comes with a switch, `NoAlphaOnTexture`, so EDGEfx sets the switch with the sheet, as most of the game's emitters have it.
 
@@ -109,7 +109,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 2 | On the third emitter, **fire_area_sucked**, press **Picture...** | A gallery beside the page, its sheets filling in, and the one it has now playing on top |
 | 3 | Click `fx_smoke_puff_8x8`, then **Save and Play** | **Look:** are there puffs among the flames that were not there before? |
 | 4 | Press **Play Only This** on that emitter | **Look:** is it puffs alone? |
-| 5 | **Use an Image of Your Own...**, any picture with a clear shape on black or on nothing, set **Plays** to **one picture, at random**, **Save and Play**, then **Play Only This** again | **Look:** can you make out your picture, in the fire's colours? |
+| 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play Only This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
 
 ## Picture sheets in the game
