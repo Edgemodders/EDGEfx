@@ -43,6 +43,11 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
     this.changed.fire();
   }
 
+  /** Those the search leaves. Nothing with no search: the whole game is no group. */
+  async found(): Promise<Entry[]> {
+    return this.words.length ? (await this.hub.catalog()).entries.filter((e) => matches(e, this.words)) : [];
+  }
+
   async getChildren(node?: Node): Promise<Node[]> {
     if (!node) {
       let all: Entry[];

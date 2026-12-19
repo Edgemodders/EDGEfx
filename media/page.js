@@ -1,6 +1,8 @@
 // The effect page's script: its buttons, what the game said, and the pictures as they are read.
 const host = acquireVsCodeApi();
 window.edgefxHost = host; // for the colour wheel (media/colour.js)
+// What VS Code keeps for this page over a window reload, so the tab comes back (src/webview.ts).
+if (document.body.dataset.state) host.setState(JSON.parse(document.body.dataset.state));
 
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button');
@@ -8,6 +10,7 @@ document.addEventListener('click', (event) => {
   // Every click shows at once, a hand's or a script's (media/buttons.css).
   button.classList.add('hit');
   setTimeout(() => button.classList.remove('hit'), 100);
+  if (button.dataset.group) { for (const b of document.querySelectorAll('.group input[type="checkbox"]')) b.checked = button.dataset.group === 'all'; ticked(); return; }
   if (!button.dataset.do) return;
   if (button.dataset.do === 'colour') { window.edgefxColour?.(); return; }
   host.postMessage({
@@ -17,6 +20,16 @@ document.addEventListener('click', (event) => {
     ...(button.dataset.emitter !== undefined ? { system: Number(button.dataset.system), emitter: Number(button.dataset.emitter) } : {}),
   });
 });
+
+/** In a group: how many are ticked, and which are not. */
+function ticked() {
+  const rows = [...document.querySelectorAll('.group tr[data-key]')].map((r) => ({ key: r.dataset.key, on: r.querySelector('input').checked }));
+  const keys = rows.filter((r) => !r.on).map((r) => r.key);
+  document.querySelector('.count').textContent = rows.length - keys.length;
+  host.setState({ ...host.getState(), off: keys });
+  host.postMessage({ do: 'groupOff', keys });
+}
+document.addEventListener('change', (event) => { if (event.target.matches('.group tr input')) ticked(); });
 
 window.addEventListener('message', ({ data }) => {
   if (data.said !== undefined) document.querySelector('.said').textContent = data.said;

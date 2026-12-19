@@ -16,6 +16,12 @@ title: Change an effect
 
 It asks which emitters: every one, or one of them. Then it saves the file in place, raises a Desk or Library item's version, and opens the page again. **Play in the Game** on the page then tries it in the game.
 
+## One colour for a group
+
+In the Effects view, find some effects and press the palette icon on top, **Recolour All Found as a Group...**; or pick several with Ctrl and right-click, **Recolour as a Group...**. Each search adds to the page that is open. Choose a colour and where they go: in the open project in place of the game's own, or on the Desk as copies. Your own effects, on the Desk or in a project, are changed where they are.
+
+Each is made from the game's own file, so another colour later starts clean. One with no colour to change is not written, and its row says so.
+
 ## Both copies of each setting
 
 Each emitter keeps its settings twice, and the game plays the packed copy ([Check the packed copy](check.html)). A change goes into both. An emitter whose packed copy EDGEfx cannot first write as the game does is left as it is, and the message says why.

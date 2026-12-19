@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import { kindOf } from './effects/catalog.ts';
 import { iconOf } from './effectsView.ts';
 import type { Shown } from './hub.ts';
+import { isGames } from './particles/effect.ts';
 import { redcode } from './redcode.ts';
 import { type Item, deskItems, deskRoot, libraryConfig, libraryItems, libraryRoot } from './work/items.ts';
 import { type Project, type ProjectFile, newer, projectFiles } from './work/project.ts';
@@ -144,7 +145,7 @@ export class ProjectView extends View<ProjectNode> {
     const effect = f.kind === 'effect';
     const row = new vscode.TreeItem(nameOf(f.path));
     row.id = `project:${f.path}`;
-    row.description = [n ? `newer in the Library (v${n.item.asset.version})` : '', effect ? '' : 'particle system', f.path.split('\\').slice(0, -1).join('\\')].filter(Boolean).join(' · ');
+    row.description = [n ? `newer in the Library (v${n.item.asset.version})` : '', effect ? '' : 'particle system', isGames(f.path) ? "in place of the game's own" : '', f.path.split('\\').slice(0, -1).join('\\')].filter(Boolean).join(' · ');
     row.tooltip = `${f.path}\n${f.file}${n ? `\nThe EDGE Library has version ${n.item.asset.version}; this project took ${n.had ?? 'an older one'}. Refresh from Library takes the newer one.` : ''}`;
     row.iconPath = effect ? iconOf(kindOf(f.path)) : new vscode.ThemeIcon('circle-small-filled');
     row.contextValue = `edgefx.project.${f.kind}${n ? '.newer' : ''}`;

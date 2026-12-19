@@ -2,7 +2,7 @@
 // up blank for the owner (2026-12-19). The same words as report() in src/particles/check.ts, which is what its
 // Copy button copies. Pure (no VS Code), so the tests can read it.
 import { type FileCheck, VERDICT } from '../particles/check.ts';
-import { esc } from './pageHtml.ts';
+import { esc } from './html.ts';
 
 const words = (s: string) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 

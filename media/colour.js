@@ -1,7 +1,8 @@
 // The colour wheel of an effect's page: hue round the wheel, strength from its middle out, brightness below it. It
 // opens from Colour... on the page or Change..., and answers with a colour as #rrggbb and the emitters it is for.
+// On the page of a group it is always there, and answers with the colour for all of them.
 (() => {
-  const box = document.querySelector('dialog.colour');
+  const box = document.querySelector('.colour');
   if (!box) return;
   const get = (s) => box.querySelector(s);
   const wheel = get('canvas');
@@ -67,11 +68,13 @@
     if (named) { take(named.dataset.hex); draw(); return; }
     const answer = event.target.closest('[data-pick]')?.dataset.pick;
     if (!answer) return;
+    if (answer === 'group') { window.edgefxHost.postMessage({ do: 'recolour', hex: hex(), where: get('[name="where"]')?.value }); return; }
     box.close();
     if (answer === 'cancel') return;
     const only = get('[name="only"]')?.value ?? 'all';
     window.edgefxHost.postMessage({ do: 'setColour', hex: hex(), only: only === 'all' ? undefined : only === 'light' ? only : Number(only), play: answer === 'play' });
   });
   for (const b of box.querySelectorAll('[data-hex]')) b.style.backgroundColor = b.dataset.hex;
+  if (box.tagName !== 'DIALOG') { take(box.dataset.start); draw(); return; }
   window.edgefxColour = () => { take(box.dataset.start); get('.was').style.backgroundColor = box.dataset.start; get('[name="hex"]').removeAttribute('aria-invalid'); box.showModal(); draw(); wheel.focus(); };
 })();

@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -37,7 +37,11 @@
     "edgefx"
   ],
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onWebviewPanel:edgefx.effect",
+    "onWebviewPanel:edgefx.check",
+    "onWebviewPanel:edgefx.group"
+  ],
   "extensionDependencies": [
     "edgemodders.redcode-cyberpunk"
   ],
@@ -239,6 +243,22 @@
         "title": "Change...",
         "category": "EDGEfx",
         "icon": "$(edit)"
+      },
+      {
+        "command": "edgefx.recolourGroup",
+        "title": "Recolour as a Group...",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.replaceGame",
+        "title": "Replace the Game's Own in the Project...",
+        "category": "EDGEfx"
+      },
+      {
+        "command": "edgefx.recolourFound",
+        "title": "Recolour All Found as a Group...",
+        "category": "EDGEfx",
+        "icon": "$(symbol-color)"
       }
     ],
     "menus": {
@@ -327,6 +347,11 @@
           "command": "edgefx.stop",
           "when": "view == edgefx.library && edgefx.playing",
           "group": "navigation@0"
+        },
+        {
+          "command": "edgefx.recolourFound",
+          "when": "view == edgefx.effects && edgefx.finding",
+          "group": "navigation@4"
         }
       ],
       "view/item/context": [
@@ -579,6 +604,31 @@
           "command": "edgefx.stop",
           "when": "view == edgefx.library && viewItem == edgefx.library && edgefx.playing",
           "group": "inline@-1"
+        },
+        {
+          "command": "edgefx.recolourGroup",
+          "when": "view == edgefx.effects && viewItem == edgefx.effect",
+          "group": "3_group@1"
+        },
+        {
+          "command": "edgefx.recolourGroup",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "3_group@1"
+        },
+        {
+          "command": "edgefx.recolourGroup",
+          "when": "view == edgefx.project && viewItem =~ /^edgefx\\.project\\.effect/",
+          "group": "3_group@1"
+        },
+        {
+          "command": "edgefx.replaceGame",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.replaceGame",
+          "when": "view == edgefx.library && viewItem == edgefx.library",
+          "group": "navigation@2"
         }
       ],
       "commandPalette": [
@@ -629,6 +679,18 @@
         {
           "command": "edgefx.desk.rename",
           "when": "false"
+        },
+        {
+          "command": "edgefx.recolourGroup",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.replaceGame",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.recolourFound",
+          "when": "edgefx.finding"
         }
       ]
     },

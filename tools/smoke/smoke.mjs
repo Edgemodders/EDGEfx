@@ -145,7 +145,7 @@ try {
     if (!p) return false;
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...p, button: 'right', clickCount: 1 });
     await wait(400);
-    const line = `(() => { const all = (root) => [...root.querySelectorAll('*')].flatMap((e) => [e, ...(e.shadowRoot ? all(e.shadowRoot) : [])]); return all(document).find((e) => e.matches('.action-menu-item') && e.innerText.trim().startsWith('${item}')); })()`;
+    const line = `(() => { const all = (root) => [...root.querySelectorAll('*')].flatMap((e) => [e, ...(e.shadowRoot ? all(e.shadowRoot) : [])]); return all(document).find((e) => e.matches('.action-menu-item') && e.innerText.trim().startsWith(${JSON.stringify(item)})); })()`;
     return click(line);
   };
   /** Asks every webview, and takes the first answer. */
@@ -162,7 +162,7 @@ try {
     }
     return undefined;
   };
-  const dialog = async (button) => { const ok = await click(`[...document.querySelectorAll('.monaco-dialog-box .monaco-button')].find((b) => b.innerText.trim() === '${button}')`); await wait(400); return ok; };
+  const dialog = async (button) => { const ok = await click(`[...document.querySelectorAll('.monaco-dialog-box .monaco-button')].find((b) => b.innerText.trim() === ${JSON.stringify(button)})`); await wait(400); return ok; };
   const rows = "[...document.querySelectorAll('.sidebar .monaco-list-row')].map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())";
   const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 4 ? h : null; })()");
   check(heads?.join(' ') === 'desk project library effects', `the side bar has its views: ${heads}`);
@@ -250,10 +250,10 @@ try {
     }
 
     // A script's click shows too, at once, and passes quickly.
-    const click = await inner(`(() => { const b = ${doc}.querySelector('[data-do="copy"]'), s = () => getComputedStyle(b).backgroundColor, still = s(), t = performance.now(); b.click(); const hit = s(); const look = () => { if (b.classList.contains('hit')) setTimeout(look, 4); else b.dataset.took = Math.round(performance.now() - t); }; look(); return { still, hit }; })()`);
+    const flash = await inner(`(() => { const b = ${doc}.querySelector('[data-do="copy"]'), s = () => getComputedStyle(b).backgroundColor, still = s(), t = performance.now(); b.click(); const hit = s(); const look = () => { if (b.classList.contains('hit')) setTimeout(look, 4); else b.dataset.took = Math.round(performance.now() - t); }; look(); return { still, hit }; })()`);
     await wait(500);
     const took = Number(await inner(`${doc}.querySelector('[data-do="copy"]').dataset.took`));
-    check(click.hit !== click.still && took >= 90 && took < 200, `a script's click shows at once, for ${took} ms: ${click.still} to ${click.hit}`);
+    check(flash.hit !== flash.still && took >= 90 && took < 200, `a script's click shows at once, for ${took} ms: ${flash.still} to ${flash.hit}`);
 
     // Solo: the effect packed with one emitter making particles, swapped in, and played from there.
     asked.length = 0;
@@ -341,6 +341,26 @@ try {
     const taken = path.join(mod, 'source', 'archive', 'smoke_mod', 'fx', 'my_blue_fire.effect');
     check(fs.existsSync(taken) && fs.readFileSync(taken).includes('smoke_mod\\fx\\my_blue_fire.particle'), "under the mod's own name, its particles too");
 
+    // In place of the game's own: one from the Desk, then every one the search found, in one colour.
+    const taken2 = path.join(mod, 'source', 'archive', 'base', 'fx', '_library', 'fire');
+    check(await menuItem('Desk', 'My Blue Fire', "Replace the Game's Own"), "Replace the Game's Own, on the Desk");
+    check(await dialog("Replace the Game's Own"), 'asks first');
+    for (let i = 0; i < 40 && !fs.existsSync(path.join(taken2, 'lib_fire_medium.effect')); i++) await wait(250);
+    check(fs.existsSync(path.join(taken2, 'lib_fire_medium.effect')) && fs.readFileSync(path.join(taken2, 'lib_fire_medium.effect')).includes('edgefx\\own\\base_fx_library_fire_lib_fire_medium.particle'), "and it is in the project at the game's own path, its particles under a name of their own");
+    const over2 = await until(`(() => { const r = ${pane('Effects')}?.getBoundingClientRect(); return r ? { x: r.x + 60, y: r.y + 60 } : null; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over2 });
+    await wait(300);
+    check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Recolour All Found"]')`), 'Recolour All Found as a Group, whatever row is selected');
+    const g = "document.getElementById('active-frame')?.contentDocument?.querySelector('main.group')";
+    const group = await frame(`(() => { const m = ${g}; return m && { rows: m.querySelectorAll('tr[data-key]').length, count: m.querySelector('.count').innerText, where: m.querySelector('[name="where"]').value }; })()`);
+    check(group?.rows === 4 && group.count === '4' && group.where === 'project', `its page has them: ${JSON.stringify(group)}`);
+    await frame(`(() => { const m = ${g}; if (!m) return; m.querySelector('[data-hex][title="green"]').click(); m.querySelector('[data-pick="group"]').click(); return true; })()`);
+    check(await dialog('Replace'), 'asks about the one already there');
+    let results;
+    for (let i = 0; i < 40 && !(results?.length === 4 && results.every(Boolean)); i++) { await wait(400); results = await frame(`(() => { const m = ${g}; return m && [...m.querySelectorAll('.result')].map((r) => r.innerText); })()`); }
+    check(results?.every((r) => /emitters/.test(r)) && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length === 4, `all four are in the project: ${results?.join(' | ')}`);
+    await shoot('group.png');
+
     check(await rowButton('Desk', 'My Blue Fire', 'Add to Library'), 'Add to Library, on the Desk');
     await type(null); // the top folder
     await type(null); // right in it
@@ -360,6 +380,18 @@ try {
     check(note()[0]?.version === 2 && await until(`${rowsOf('Project')}.every((e) => !/newer/.test(e.innerText)) || null`), 'and takes version 2');
     check(await until("[...document.querySelectorAll('.notification-toast')].some((e) => /is now the Library.s version 2/.test(e.innerText)) || null"), 'and says so');
     check(await rowButton('Desk', 'My Blue Fire', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(desk), 'Remove from the Desk asks, and Cancel leaves it');
+
+    // The tabs come back after a window reload.
+    const titles = "[...document.querySelectorAll('.tabs-container .tab .label-name')].map((e) => e.innerText)";
+    const had = await run(titles);
+    await key('F1');
+    await type('>Developer: Reload Window');
+    await wait(4000);
+    let back;
+    for (let i = 0; i < 40 && !back; i++) { await wait(500); back = await frame("document.getElementById('active-frame')?.contentDocument?.querySelector('main.group, main h1') ? [document.getElementById('active-frame').contentDocument.querySelector('h1').innerText] : null").catch(() => undefined); }
+    const now = await until(`(() => { const t = ${titles}; return t.length >= ${had?.length ?? 1} ? t : null; })()`);
+    check(back && now?.join() === had?.join(), `after a window reload its tabs are back: ${now?.join(', ')}; one says ${back?.[0]}`);
+    await shoot('reloaded.png');
   }
   await Promise.race([send('Browser.close'), wait(1000)]); // it closes without an answer
 } catch (err) {

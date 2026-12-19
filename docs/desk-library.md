@@ -24,6 +24,7 @@ A copy cannot be changed or played in the game yet. Both come with the next phas
 | A click | Opens its page |
 | **Add to Project** | Copies it into the project open in REDcode |
 | **Add to Library** | Keeps it in the EDGE Library, for use in any project |
+| **Replace the Game's Own in the Project...** | Puts it in the open project at the path of the game's effect it was copied from. With the mod installed, the game plays yours everywhere it played that one. The Project view marks it |
 | **Rename...** (F2) | Gives it another name. Its file and its game path follow. Copies in a project or the Library keep theirs |
 | **Duplicate...** | Makes another copy on the Desk, under another name |
 | **Open in REDcode** | Opens the file in REDcode's editor |

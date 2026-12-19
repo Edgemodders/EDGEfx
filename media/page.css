@@ -84,3 +84,9 @@ table.check thead th { overflow-wrap: normal; }
 table.check th { text-align: left; font-weight: normal; color: var(--dim); }
 table.check th, table.check td { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.check td { overflow-wrap: anywhere; }
+
+/* Recolour a group */
+section.colour { border: 1px solid var(--line); padding: 16px 18px; margin: 14px 0; max-width: 560px; }
+.group table small { display: block; color: var(--dim); margin-left: 22px; }
+.group input[type="checkbox"] { accent-color: var(--yellow); }
+.group .result { width: 40%; }

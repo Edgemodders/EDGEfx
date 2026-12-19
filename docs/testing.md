@@ -13,7 +13,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
 | [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
-| [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Built 2026-12-19 (0.0.19). On disk: pass. By hand: not run |
+| [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Pass, 2026-12-19, on 0.0.19, the owner's run: "5c all worked" |
+| [In place of the game's own, a group, and tabs that come back](#in-place-of-the-games-own-a-group-and-tabs-that-come-back) | In VS Code and in the game | Built 2026-12-19 (0.0.20). By script: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
@@ -164,9 +165,11 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 | Blackwall on a character's own skin, clothes or eyes | Materials on the model (`blackwall_blendable_*`), not effects | No |
 | Panels and icons | `.inkwidget` files | No |
 
-A copy plays where it is asked to. For the game itself to show the new colour, the changed files have to take the place of the game's own, at the same paths, in a mod. **EDGEfx cannot put one in a project that way yet:** a clone always gets a path of its own.
+A copy plays where it is asked to. For the game itself to show the new colour, the changed files have to take the place of the game's own, at the same paths, in a mod. **EDGEfx cannot put one in a project that way yet:** a clone always gets a path of its own. (It can since 0.0.20, below.)
 
-**By script, 2026-12-19:** 25 effects of the attack and the gun cloned, turned blue and read back, in 5.5 s: 22 changed, and 3 have no particles. One emitter of `blackwall_use_force` disagrees with its packed copy, as the game's own does. 87 unit tests. **Nothing seen in the game.**
+**By script, 2026-12-19:** 25 effects of the attack and the gun cloned, turned blue and read back, in 5.5 s: 22 changed, and 3 have no particles. One emitter of `blackwall_use_force` disagrees with its packed copy, as the game's own does. 87 unit tests.
+
+**The owner's run, 2026-12-19, on 0.0.19:** all five steps worked, the light and the Blackwall effects in blue.
 
 | | Do | Should see |
 |---|---|---|
@@ -175,6 +178,24 @@ A copy plays where it is asked to. For the game itself to show the new colour, t
 | 3 | Clone it to the Desk, **Colour...**, a blue, **Save and Play** | **Look:** is it blue where it was red? Which colour do its blue parts have now? |
 | 4 | The same with `blackwall_force_screen`, which covers the screen. **Stop** is in VS Code | **Look:** is it blue? |
 | 5 | The same with `q306_black_wall_character`, made for a person | **Look:** does anything show without one, and is it blue? |
+
+## In place of the game's own, a group, and tabs that come back
+
+**Build:** EDGEfx 0.0.20.
+
+**How it works:** a mod's file at one of the game's own paths is played in place of the game's. The particle systems inside get names of their own, under `edgefx\own\`, since other effects of the game carry the same ones under the old names. A group is made from the game's own files each time, so another colour later starts clean.
+
+**By script, 2026-12-19:** 90 unit tests; `npm run smoke`, 66 of 66: a Desk copy put in place of the game's own, four found effects recoloured into the project as a group, and after a window reload the effect's, the group's and the report's tabs are back. **Not seen in the game:** whether it plays the replaced ones.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open an effect's page, then run **Developer: Reload Window** in the test window | Its tab is there, with the effect in it |
+| 2 | Open a REDcode project for the mod. In Effects find `q306 black wall` and press the palette icon on top of the view, **Recolour All Found as a Group...** | A page with 17 effects, all ticked |
+| 3 | Find `blackwall force`, press the icon again. Do it again for `borg4` | 25 on the same page |
+| 4 | Pick a colour, leave **in place of the game's own**, press **Recolour** | Each row says what was changed; those with no colour say so. The Project view has the rest, marked "in place of the game's own" |
+| 5 | Pack and install the project with REDcode as any other, and start the game | The mod is on |
+| 6 | Fire the Blackwall submachine gun (`midnight_borg4a`), if V has it | **Look:** are its trail and impacts in your colour? |
+| 7 | Load a save near Songbird's attack at the end, or another place the game uses these effects | **Look:** is the attack in your colour? What is still red? |
 
 ## Try in Game, Solo and Where V looks
 

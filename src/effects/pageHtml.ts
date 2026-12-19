@@ -1,10 +1,9 @@
 // The effect page's HTML, pure (no VS Code), so the tests can read it. Everything drawn is SVG with
 // plain attributes: the page's security policy allows no style in the HTML itself.
-import { COLOURS } from './colours.ts';
+import { colourBox } from './colourHtml.ts';
+import { esc } from './html.ts';
 import type { Entry } from './catalog.ts';
 import { type EffectInfo, type EmitterInfo, type TimelineItem, num, seconds } from './describe.ts';
-
-export const esc = (s: string | number): string => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const W = 1000; // the drawings' own width; they scale with the page
 
@@ -39,26 +38,6 @@ const colours = (e: EmitterInfo) => (e.colours.length ? `<div><dt>Colour, in the
 
 function emitter(e: EmitterInfo, i: number, system: number, solo: boolean): string {
   return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}${solo ? `<button class="solo" data-do="solo" data-system="${system}" data-emitter="${i}" title="Plays this emitter alone in the game, with the others making no particles. Nothing in the effect is changed">Play Only This</button>` : ''}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
-}
-
-/** The colour wheel (media/colour.js), for the emitters whose colour can be changed. */
-function colourBox(info: EffectInfo): string {
-  const all = info.systems.filter((s) => s.inside).flatMap((s) => s.emitters);
-  const can = all.map((e, at) => ({ e, at })).filter(({ e }) => e.paint);
-  if (!can.length && !info.light) return '';
-  const hex = (c: number[]) => `#${c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('')}`;
-  const heat = can.filter(({ e }) => e.paint!.heat).length;
-  const coloured = ({ e }: (typeof can)[number]) => Math.max(...e.paint!.rgb) - Math.min(...e.paint!.rgb) > 25;
-  const start = (can.find(coloured) ?? can[0])?.e.paint!.rgb ?? info.light!;
-  return `<dialog class="colour" data-start="${hex(start)}" aria-label="Choose a colour"><h2>Colour</h2>
-<div class="pick"><canvas width="240" height="240" tabindex="0" role="img" aria-label="Colour wheel: arrow keys turn it and go in and out"></canvas>
-<div class="side"><div class="two"><span class="was" title="Now"></span><span class="now" title="New"></span></div>
-<label>Brightness<input type="range" name="bright" min="0" max="100"></label><label>As a number<input type="text" name="hex" size="8" spellcheck="false"></label>
-<div class="named">${Object.entries(COLOURS).map(([name, c]) => `<button data-hex="${hex(c)}" title="${name}" aria-label="${name}"></button>`).join('')}</div></div></div>
-${all.length > 1 || info.light ? `<label>For <select name="only"><option value="all">${info.light ? 'Every part that has a colour, and the light' : 'Every part that has a colour'}</option>${info.light ? '<option value="light">Only the light</option>' : ''}${can.map(({ e, at }) => `<option value="${at}">${at + 1}  ${esc(e.name)}${e.paint!.heat ? ' (from heat)' : ''}</option>`).join('')}</select></label>` : ''}
-${heat ? `<p class="none">${heat === can.length ? 'The colour here comes' : `For ${heat} of ${can.length} emitters the colour comes`} from heat, as with fire and sparks. The game turns it as near as it can to the one you choose; brightness and paleness stay its own.</p>` : ''}
-${can.some(({ e }) => !e.paint!.heat) ? '<p class="none">Where a part has two colours, both turn together, so they stay as far apart as they were.</p>' : ''}
-<nav><button data-pick="play" class="main">Save and Play</button><button data-pick="save">Save</button><button data-pick="cancel">Cancel</button></nav></dialog>`;
 }
 
 /** The distances the page offers, in metres. */

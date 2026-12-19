@@ -1,9 +1,11 @@
 // The effect page: what an effect plays, in plain words, with its timeline, its emitters and their
 // picture sheets. One page that shows the effect picked last, so browsing does not pile up tabs.
 import * as vscode from 'vscode';
-import { esc, render } from './effects/pageHtml.ts';
+import { esc } from './effects/html.ts';
+import { render } from './effects/pageHtml.ts';
 import type { Hub, Shown } from './hub.ts';
 import { requestFor } from './play.ts';
+import { frameOf } from './webview.ts';
 
 export class EffectPage {
   private static open: EffectPage | undefined;
@@ -13,12 +15,13 @@ export class EffectPage {
 
   private readonly panel: vscode.WebviewPanel;
   private readonly hub: Hub;
+  private readonly frame: ReturnType<typeof frameOf>;
 
   private constructor(panel: vscode.WebviewPanel, hub: Hub) {
     this.panel = panel;
     this.hub = hub;
-    const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
-    panel.iconPath = { light: icon('light'), dark: icon('dark') };
+    // The storage as a file: URI, or no picture in it would load.
+    this.frame = frameOf(panel, hub.extensionUri, [vscode.Uri.file(hub.pictures)]);
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
     panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; hex?: string; only?: number | 'light'; play?: boolean }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
@@ -39,15 +42,17 @@ export class EffectPage {
   /** Shows an effect's page, in the page already open when there is one. */
   static async show(hub: Hub, entry: Shown): Promise<void> {
     if (!EffectPage.open) {
-      EffectPage.open = new EffectPage(vscode.window.createWebviewPanel('edgefx.effect', 'Effect', vscode.ViewColumn.Active, {
-        enableScripts: true, retainContextWhenHidden: true,
-        // The storage as a file: URI, or no picture in it would load.
-        localResourceRoots: [vscode.Uri.file(hub.pictures), vscode.Uri.joinPath(hub.extensionUri, 'media')],
-      }), hub);
+      EffectPage.open = new EffectPage(vscode.window.createWebviewPanel('edgefx.effect', 'Effect', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true }), hub);
     }
     const page = EffectPage.open;
     page.panel.reveal(undefined, true);
     await page.load(entry);
+  }
+
+  /** The page again, in the tab VS Code brought back after a window reload. */
+  static async restore(hub: Hub, panel: vscode.WebviewPanel, entry: Shown): Promise<void> {
+    EffectPage.open = new EffectPage(panel, hub);
+    await EffectPage.open.load(entry);
   }
 
   /** Whether the page shows this file. */
@@ -106,11 +111,6 @@ export class EffectPage {
   }
 
   private shell(body: string): string {
-    const w = this.panel.webview;
-    const media = (f: string) => w.asWebviewUri(vscode.Uri.joinPath(this.hub.extensionUri, 'media', f));
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource}; style-src ${w.cspSource}; script-src ${w.cspSource};">
-<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${media('page.css')}"><link rel="stylesheet" href="${media('buttons.css')}"></head>
-<body>${body}<script src="${media('page.js')}"></script><script src="${media('colour.js')}"></script></body></html>`;
+    return this.frame(body, { entry: this.entry });
   }
 }

@@ -6,6 +6,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { Hub, Shown } from './hub.ts';
 import { EffectPage } from './page.ts';
+import { isGames } from './particles/effect.ts';
 import { game, redcode } from './redcode.ts';
 import { type Source, copyEffect } from './work/copy.ts';
 import { type Item, addToLibrary, copyName, deskPath, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, setLibraryRoot, suggestedRoot } from './work/items.ts';
@@ -137,6 +138,16 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
       const to = pathInProject(project, item.asset.main);
       if (fs.existsSync(fileInProject(project, to)) && !(await sure(`${project.name} already has ${to}. Replace it?`, "The project's copy is written over.", 'Replace'))) return;
       await intoProject(project, item, to, 'library' in row!);
+    }),
+    command('edgefx.replaceGame', async (row: Row) => {
+      const item = itemOf(row);
+      const project = item && (await openProject());
+      if (!item || !project) return;
+      const to = item.asset.from;
+      if (!to || !isGames(to)) throw new Error(`EDGEfx does not know which of the game's effects ${item.asset.name} was copied from.`);
+      const there = fs.existsSync(fileInProject(project, to));
+      if (!(await sure(`Put ${item.asset.name} in place of the game's own ${to.split('\\').pop()}?`, `It goes into ${project.name} at the game's own path. With the mod installed, the game plays yours everywhere it played that effect.${there ? ' The project already has one there, which is written over.' : ''}`, 'Replace the Game\'s Own'))) return;
+      await intoProject(project, item, to, 'library' in row!, `${item.asset.name} is in ${project.name}, in place of the game's own ${to.split('\\').pop()}.`);
     }),
     command('edgefx.project.refreshFromLibrary', async (row: Row) => {
       const f = fileOf(row);

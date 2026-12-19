@@ -11,6 +11,7 @@ import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile } from './particles/check.ts';
 import { showReport } from './checkView.ts';
+import { GroupPage, type GroupState } from './groupView.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
 import { installApp } from './gameApp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
@@ -26,12 +27,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const appIn = installApp(context.extensionPath, (l) => out.appendLine(l));
   context.subscriptions.push(out, ...registerWithEditor(String(context.extension.packageJSON.version), (l) => out.appendLine(l)));
   const effects = new EffectsView(hub);
-  effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true });
+  effects.view = vscode.window.createTreeView('edgefx.effects', { treeDataProvider: effects, showCollapseAll: true, canSelectMany: true });
   const desk = new DeskView();
-  desk.view = vscode.window.createTreeView('edgefx.desk', { treeDataProvider: desk });
+  desk.view = vscode.window.createTreeView('edgefx.desk', { treeDataProvider: desk, canSelectMany: true });
   const project = new ProjectView();
   const library = new LibraryView();
-  project.view = vscode.window.createTreeView('edgefx.project', { treeDataProvider: project });
+  project.view = vscode.window.createTreeView('edgefx.project', { treeDataProvider: project, canSelectMany: true });
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
   const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {
@@ -100,7 +101,25 @@ export function activate(context: vscode.ExtensionContext): void {
     if (pressed === copy) { await vscode.env.clipboard.writeText(folder); void vscode.window.showInformationMessage(`Copied: ${folder}`); }
   };
 
+  const refreshWork = () => { desk.refresh(); project.refresh(); library.refresh(); };
+  /** A page whose tab VS Code brings back after a window reload. */
+  const comesBack = (type: string, restore: (panel: vscode.WebviewPanel, state: any) => Promise<void>) => vscode.window.registerWebviewPanelSerializer(type, {
+    async deserializeWebviewPanel(panel, state) {
+      try { if (!state) throw new Error('nothing was kept'); await restore(panel, state); } catch (e) { out.appendLine(`A tab could not be brought back: ${e instanceof Error ? e.message : String(e)}`); panel.dispose(); }
+    },
+  });
+
   context.subscriptions.push(
+    comesBack('edgefx.effect', (panel, state: { entry: Shown }) => EffectPage.restore(hub, panel, state.entry)),
+    comesBack('edgefx.check', (panel, state: { path: string; file?: string }) => showCheck(context.extensionUri, state.path, state.file, panel)),
+    comesBack('edgefx.group', (panel, state: GroupState) => GroupPage.restore(hub, panel, state, refreshWork)),
+    command('edgefx.recolourGroup', async (row, rows?: unknown) => {
+      const nodes = (Array.isArray(rows) && rows.length ? rows : row ? [row] : []) as (Node | DeskNode | ProjectNode)[];
+      const picked = (await Promise.all(nodes.map(async (n) => ('entries' in n ? n.entries : 'note' in n ? [] : [await chosen(n)])))).flat().filter((e): e is Shown => !!e && /\.effect$/i.test(e.path));
+      await GroupPage.show(hub, picked, refreshWork);
+    }),
+    // On the view's title, which hands over the selected row: every effect the search left, whatever is selected.
+    command('edgefx.recolourFound', async () => GroupPage.show(hub, await effects.found(), refreshWork)),
     effects.view, stopItem,
     desk.view, project.view, vscode.window.createTreeView('edgefx.library', { treeDataProvider: library }),
     desk.watch(), project.watch(), library.watch(),
@@ -231,12 +250,12 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 /** Checks a file's packed copies and shows what it found, in a report a modder can read or pass on. */
-async function showCheck(extensionUri: vscode.Uri, path: string, file?: string): Promise<void> {
+async function showCheck(extensionUri: vscode.Uri, path: string, file?: string, into?: vscode.WebviewPanel): Promise<void> {
   const { bridge } = await game();
   const json = JSON.parse((await (file ? bridge.fileToJson(file) : bridge.toJson(path))).json ?? 'null');
   if (!json) throw new Error(`${file ?? path} could not be read.`);
   const made = `EDGEfx ${vscode.extensions.getExtension('edgemodders.edgefx')?.packageJSON.version ?? ''} on ${new Date().toISOString().slice(0, 10)}`;
-  showReport(extensionUri, file ?? path, checkFile(path, json), made);
+  showReport(extensionUri, file ?? path, checkFile(path, json), made, { path, file }, into);
 }
 
 export function deactivate(): void {}

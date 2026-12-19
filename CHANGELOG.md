@@ -25,6 +25,8 @@ Nothing is released yet.
 - **An MCP server for AI assistants**, such as Claude Code: find, describe and check effects, play them in the game, and copy them to the Desk, a project or the Library. **Connect an Assistant (MCP)...** registers it, and VS Code's own agents see it by themselves: https://edgemodders.github.io/EDGEfx/assistants.html
 - **Change...** a copy of your own in plain terms: bigger or smaller, more or fewer, living longer or shorter, faster or slower, another colour, or another hue for fire, smoke and lightning, on every emitter or one. Each change goes into the packed copy the game plays too: https://edgemodders.github.io/EDGEfx/change.html
 - **Colour...** opens a colour wheel, with **Save and Play** to try it at once. The effect's light takes the colour too.
+- **Replace the Game's Own in the Project...** puts your copy where the game's effect is, so the game plays yours everywhere it played that one.
+- **Recolour as a Group...** gives many effects one colour at once, such as all of the Blackwall's.
 - **Rename...** gives an effect on the Desk another name.
 - **Try in Game**: **Play in the Game** plays your own copies too, from the Desk, a project or the Library, through EDGEfx's own small archive swapped into the running game. **Play Only This**, on each emitter of a page, plays that part of an effect alone. **Stop** is in the status bar while something plays, and the button of what plays stays lit. **Where V looks** plays it on the wall or floor V looks at. The app in the game is now 0.2.0 and asks to swap archives: https://edgemodders.github.io/EDGEfx/play.html
 - Needs REDcode, which reads the game's files.

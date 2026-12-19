@@ -16,15 +16,21 @@ export function particleSystems(file: Json, resolve: Resolve = handles(file)): {
 /** The JSON to write a file from. JSON.stringify alone drops the sign of -0, which the game's files have. */
 export const print = (file: Json): string => JSON.stringify(file, (_, v) => (Object.is(v, -0) ? '\u0000-0' : v)).replaceAll('"\\u0000-0"', '-0');
 
+/** Whether a game path is one of the game's own, which a mod's file takes the place of. */
+export const isGames = (path: string): boolean => /^(base|ep1)\\/i.test(path);
+
 /**
  * A copy of an effect to save at `path`. The particle systems it carries get names beside it, so the
- * game does not take its own loaded one for ours; what else it carries keeps its name.
+ * game does not take its own loaded one for ours; what else it carries keeps its name. At one of the game's own
+ * paths they go under edgefx\own\, since other effects of the game may carry the same ones under the old names.
  */
 export function cloneEffect(file: Json, path: string): Json {
-  if (!/^[a-z0-9_\-\\.]+\.effect$/.test(path)) throw new Error(`An effect's path needs small letters, digits, _ and -, and ends in .effect: ${path}`);
+  if (!isGames(path) && !/^[a-z0-9_\-\\.]+\.effect$/.test(path)) throw new Error(`An effect's path needs small letters, digits, _ and -, and ends in .effect: ${path}`);
   const copy = JSON.parse(print(file));
   const systems = particleSystems(copy);
-  const names = new Map(systems.map(({ name }, i) => [name, path.replace(/\.effect$/, `${systems.length > 1 ? `_${i + 1}` : ''}.particle`)]));
+  const stem = path.replace(/\.effect$/i, '');
+  const at = isGames(path) ? `edgefx\\own\\${stem.toLowerCase().replace(/[^a-z0-9]+/g, '_')}` : stem;
+  const names = new Map(systems.map(({ name }, i) => [name, `${at}${systems.length > 1 ? `_${i + 1}` : ''}.particle`]));
   const rename = (v: any): void => {
     if (!v || typeof v !== 'object') return;
     for (const [k, x] of Object.entries<any>(v)) {
