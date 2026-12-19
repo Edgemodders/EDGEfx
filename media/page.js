@@ -1,8 +1,8 @@
 // The effect page's script: its buttons, what the game said, and the pictures as they are read.
 const host = acquireVsCodeApi();
 
-// A press always shows (media/buttons.css): the button sinks, says it is working until EDGEfx has answered,
-// and lights up once. Clone and Change open a box of VS Code's own, which is their answer.
+// A press always shows (media/buttons.css): the fill changes, a line says it is working until EDGEfx has
+// answered, and the border blinks once. Clone and Change open a box of VS Code's own, which is their answer.
 const ANSWERED = ['play', 'solo', 'stop', 'check', 'copy', 'open'];
 const pressed = new Map(); // the presses EDGEfx has not answered yet
 let presses = 0;
@@ -37,7 +37,7 @@ function answered(id) {
   setTimeout(() => {
     press.button.removeAttribute('aria-busy');
     if (press.button.matches('[data-do="play"], [data-do="solo"]')) for (const b of players()) b.removeAttribute('aria-disabled');
-    brief(press.button, 'done', 900);
+    brief(press.button, 'done', 150);
   }, Math.max(0, SEEN - (Date.now() - press.at)));
 }
 

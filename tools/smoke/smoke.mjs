@@ -225,7 +225,7 @@ try {
       await shoot(`press-${selector.slice(10, -2)}.png`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y + 140, button: 'left' });
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y + 140, button: 'left', clickCount: 1 });
-      check(over.border === 'rgb(252, 238, 10)' && over.fill !== still.fill && held.fill !== over.fill && held.ring.includes('inset'), `${selector} lights up when pointed at, and goes in when pressed: ${[still, over, held].map((s) => `${s.border} ${s.fill} ${s.ring}`).join(' / ')}`);
+      check(over.border === 'rgb(252, 238, 10)' && over.fill !== still.fill && held.fill !== over.fill && !held.ring.includes('inset'), `${selector} lights up when pointed at, and its fill changes when pressed: ${[still, over, held].map((s) => `${s.border} ${s.fill} ${s.ring}`).join(' / ')}`);
     }
 
     // Solo: the effect packed with one emitter making particles, swapped in, and played from there.
