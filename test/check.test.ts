@@ -1,6 +1,7 @@
 // Checking an emitter's packed copy against its readable side (src/particles/check.ts). Every value is made up.
 //   node --test test/*.test.ts
 import assert from 'node:assert/strict';
+import { checkPage } from '../src/effects/checkHtml.ts';
 import { test } from 'node:test';
 import { checkEmitter, checkFile, moduleName, report } from '../src/particles/check.ts';
 import { packModules } from '../src/particles/packed.ts';
@@ -86,4 +87,14 @@ test('a particle system is checked, and the report says what disagrees and why i
 test('module types read as words', () => {
   assert.equal(moduleName('CParticleInitializerLifeTime'), 'Life time');
   assert.equal(moduleName('CParticleModificatorAlphaOverLife'), 'Alpha over life');
+});
+
+test('the report as a page says what the Markdown says, with a name that is no HTML', () => {
+  const html = checkPage('mods\\<b>.effect', { emitters: [{ system: 's', name: '<i>core</i>', version: 12, verdict: 'differs', notes: ['Life time: `1` and 2'] }, { system: 's', name: 'ok', version: 12, verdict: 'same', notes: [] }], elsewhere: ['a\\b.particle'] }, 'EDGEfx');
+  assert.match(html, /1 of 2 emitters disagree/);
+  assert.match(html, /&lt;i&gt;core/);
+  assert.match(html, /<b>disagrees<\/b>/);
+  assert.match(html, /Life time: <code>1<\/code> and 2/);
+  assert.match(html, /<code>a\\b\.particle<\/code>/);
+  assert.doesNotMatch(html, /<i>|\*\*|style=/);
 });

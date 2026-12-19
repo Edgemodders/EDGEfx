@@ -8,7 +8,7 @@ import type { Hub, Shown } from './hub.ts';
 import { EffectPage } from './page.ts';
 import { game, redcode } from './redcode.ts';
 import { type Source, copyEffect } from './work/copy.ts';
-import { type Item, addToLibrary, copyName, deskPath, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, safeFolder, setLibraryRoot, suggestedRoot } from './work/items.ts';
+import { type Item, addToLibrary, copyName, deskPath, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, setLibraryRoot, suggestedRoot } from './work/items.ts';
 import { type Project, type ProjectFile, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, setNote } from './work/project.ts';
 import { type DeskNode, type DeskView, type LibraryNode, type LibraryView, type ProjectNode, type ProjectView, shownItem } from './workViews.ts';
 
@@ -112,6 +112,17 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
     command('edgefx.desk.duplicate', async (row: Row) => {
       const item = itemOf(row);
       if (item) await toDesk({ path: item.asset.main, file: item.file }, `Duplicate ${item.asset.name}`, copyName(item.asset.name), item.asset.from);
+    }),
+    command('edgefx.desk.rename', async (row: Row) => {
+      const item = itemOf(row ?? views.desk.view?.selection[0]); // F2 gives no row
+      if (!item) return;
+      const typed = await vscode.window.showInputBox({ title: `Rename ${item.asset.name}`, prompt: 'Its file takes the name too. Copies in a project or the Library keep theirs.', value: item.asset.name, validateInput: (v) => renameProblem(item, v) });
+      if (typed === undefined || typed.trim() === item.asset.name) return;
+      const { bridge } = await game();
+      const open = EffectPage.shows(item.file);
+      const renamed = await renameOnDesk(item, typed, (file) => copyEffect(bridge, { path: item.asset.main, file: item.file }, deskPath(typed), file));
+      refresh();
+      if (open) await EffectPage.show(hub, shownItem(renamed, 'desk'));
     }),
     command('edgefx.desk.remove', async (row: Row) => {
       const item = itemOf(row);

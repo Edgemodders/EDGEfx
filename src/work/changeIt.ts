@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { type Change, type Changed, changeFile } from '../particles/change.ts';
 import { print } from '../particles/effect.ts';
+import { COLOURS } from '../effects/colours.ts';
 import { changedItem, isInside } from './items.ts';
 
 export interface Writer {
@@ -12,11 +13,7 @@ export interface Writer {
   fromJson(outFile: string, source: { json: string }): Promise<unknown>;
 }
 
-/** The colours a modder can name, as the game's own particles often are. */
-export const COLOURS: Record<string, [number, number, number]> = {
-  red: [255, 40, 30], orange: [255, 120, 20], yellow: [255, 220, 40], green: [40, 230, 80], cyan: [20, 220, 255],
-  blue: [40, 110, 255], purple: [150, 60, 255], pink: [255, 60, 190], white: [255, 255, 255],
-};
+export { COLOURS };
 
 /** A colour as the modder wrote it: a name above, or #rrggbb. */
 export function colour(text: string): [number, number, number] {

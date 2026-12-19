@@ -130,6 +130,24 @@ export async function newOnDesk(name: string, from: string | undefined, write: W
   return writeItem(root, path.join(root, `${safeId(name)}${SUFFIX}`), { format: 1, id: newId(), name: name.trim(), kind: 'effect', main: deskPath(name), version: 1, ...(from ? { from } : {}) }, write);
 }
 
+/** What is wrong with a new name for something on the Desk: its own file name is free to it. */
+export const renameProblem = (item: Item, name: string, root = deskRoot()): string | undefined => (safeId(name) && `${safeId(name)}${SUFFIX}` === path.basename(item.folder) ? undefined : nameProblem(name, root));
+
+/** Gives something on the Desk another name: its folder, its file and its game path follow. `write` is given the file to write, whose game path is deskPath(name). */
+export async function renameOnDesk(item: Item, name: string, write: Write, root = deskRoot()): Promise<Item> {
+  const problem = renameProblem(item, name, root);
+  if (problem) throw new Error(problem);
+  const asset = { ...item.asset, name: name.trim(), main: deskPath(name) };
+  const folder = path.join(root, `${safeId(name)}${SUFFIX}`);
+  if (folder === item.folder && asset.main === item.asset.main) { // only how it is written changes, such as its capitals
+    fs.writeFileSync(path.join(folder, 'asset.json'), `${JSON.stringify(asset, null, 2)}\n`);
+    return readItem(root, folder)!;
+  }
+  const renamed = await writeItem(root, folder, asset, write);
+  if (folder !== item.folder) fs.rmSync(item.folder, { recursive: true, force: true }); // only once the new one is whole
+  return renamed;
+}
+
 /** The Desk's copy of a Library item, when it has one. */
 export const onDesk = (id: string, root = deskRoot()) => deskItems(root).find((i) => i.asset.id === id);
 

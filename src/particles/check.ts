@@ -192,7 +192,7 @@ export function checkFile(path: string, file: Json): FileCheck {
   return { emitters, elsewhere: describeEffect(path, file).elsewhere };
 }
 
-const VERDICT: Record<Verdict, string> = {
+export const VERDICT: Record<Verdict, string> = {
   same: 'agrees, byte for byte',
   rounding: 'agrees, but for the last bits of some numbers',
   differs: '**disagrees**',

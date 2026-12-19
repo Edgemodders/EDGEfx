@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -133,6 +133,11 @@
         "title": "Clone to the Desk...",
         "category": "EDGEfx",
         "icon": "$(add)"
+      },
+      {
+        "command": "edgefx.desk.rename",
+        "title": "Rename...",
+        "category": "EDGEfx"
       },
       {
         "command": "edgefx.desk.duplicate",
@@ -369,6 +374,11 @@
           "command": "edgefx.addToProject",
           "when": "view == edgefx.desk && viewItem == edgefx.desk",
           "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.desk.rename",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "navigation@3"
         },
         {
           "command": "edgefx.desk.duplicate",
@@ -615,6 +625,10 @@
         {
           "command": "edgefx.change",
           "when": "false"
+        },
+        {
+          "command": "edgefx.desk.rename",
+          "when": "false"
         }
       ]
     },
@@ -642,6 +656,13 @@
       {
         "id": "edgefx.mcp",
         "label": "EDGEfx"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "edgefx.desk.rename",
+        "key": "f2",
+        "when": "focusedView == edgefx.desk && !inputFocus"
       }
     ]
   },

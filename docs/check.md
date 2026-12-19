@@ -14,7 +14,7 @@ Each emitter of an effect keeps its settings twice: the readable modules that ed
 | A row in Effects, Desk, Project or Library | Right-click, **Check the Packed Copy** |
 | Any `.effect` or `.particle` file on disk | **Check an Effect File...** in the Effects view's `...` menu, or the Command Palette |
 
-EDGEfx packs each emitter's modules again, as the game's files do, and compares the result with the packed copy in the file. It opens a report in Markdown, which can be read, copied, or passed on.
+EDGEfx packs each emitter's modules again, as the game's files do, and compares the result with the packed copy in the file. It opens a report beside the page. **Copy the Report** copies it as Markdown, to pass on.
 
 ## What the report says
 

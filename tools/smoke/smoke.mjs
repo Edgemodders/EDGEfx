@@ -139,6 +139,29 @@ try {
     await wait(300);
     return click(`${row}?.querySelector('.action-label[aria-label^="${button}"]')`);
   };
+  /** A row's menu, opened with the right button, and one of its lines. */
+  const menuItem = async (view, label, item) => {
+    const p = await until(`(() => { const r = ${rowsOf(view)}.find((e) => e.querySelector('.label-name')?.innerText === '${label}')?.getBoundingClientRect(); return r ? { x: r.x + 60, y: r.y + r.height / 2 } : null; })()`, 20);
+    if (!p) return false;
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...p, button: 'right', clickCount: 1 });
+    await wait(400);
+    const line = `(() => { const all = (root) => [...root.querySelectorAll('*')].flatMap((e) => [e, ...(e.shadowRoot ? all(e.shadowRoot) : [])]); return all(document).find((e) => e.matches('.action-menu-item') && e.innerText.trim().startsWith('${item}')); })()`;
+    return click(line);
+  };
+  /** Asks every webview, and takes the first answer. */
+  const frame = async (expression) => {
+    for (let i = 0; i < 12; i++) {
+      for (const t of (await fetch(`http://127.0.0.1:${PORT}/json`).then((r) => r.json())).filter((x) => /^vscode-webview:/.test(x.url))) {
+        const s = new WebSocket(t.webSocketDebuggerUrl);
+        await new Promise((ok) => { s.onopen = ok; s.onerror = ok; });
+        const v = await new Promise((ok) => { s.onmessage = (e) => ok(JSON.parse(e.data).result?.result?.value); s.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true } })); setTimeout(ok, 2000); });
+        s.close();
+        if (v) return v;
+      }
+      await wait(300);
+    }
+    return undefined;
+  };
   const dialog = async (button) => { const ok = await click(`[...document.querySelectorAll('.monaco-dialog-box .monaco-button')].find((b) => b.innerText.trim() === '${button}')`); await wait(400); return ok; };
   const rows = "[...document.querySelectorAll('.sidebar .monaco-list-row')].map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())";
   const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 4 ? h : null; })()");
@@ -248,8 +271,11 @@ try {
     await shoot('page.png');
 
     await inner(`${doc}.querySelector('[data-do="check"]').click()`);
-    const checked = await until("[...document.querySelectorAll('.tabs-container .tab')].map((t) => t.getAttribute('aria-label') ?? '').find((l) => /^Preview /.test(l)) ?? null");
+    const checked = await until("[...document.querySelectorAll('.tabs-container .tab')].map((t) => t.getAttribute('aria-label') ?? '').find((l) => /^Check: /.test(l)) ?? null");
     check(checked, `Check the Packed Copy opens its report: ${checked}`);
+    const said = await frame("document.getElementById('active-frame')?.contentDocument?.querySelector('table.check')?.closest('main')?.querySelector('.summary')?.innerText");
+    check(/7 of 7 emitters agree/.test(said ?? ''), `and the report is there to read: ${said}`);
+    await shoot('check.png');
 
     // The Desk, the project and the Library.
     await inner(`${doc}.querySelector('[data-do="clone"]').click()`);
@@ -284,6 +310,27 @@ try {
     for (let i = 0; i < 60 && version() !== 2; i++) await wait(250);
     const toast = await until("[...document.querySelectorAll('.notification-toast')].map((e) => e.innerText).find((t) => /emitters changed/.test(t)) ?? null");
     check(version() === 2 && /size times 2/.test(toast ?? ''), `Change... makes it twice the size and saves it, version 2: ${(toast ?? '').split('\n')[0]}`);
+
+    // Colour... on the copy: the wheel, blue by its name, saved and played.
+    await wait(500);
+    asked.length = 0;
+    await inner(`${doc}.querySelector('[data-do="colour"]').click()`);
+    await wait(300);
+    const wheel = await inner(`(() => { const d = ${doc}.querySelector('dialog.colour'); d.querySelector('[data-hex][title="blue"]').click(); return { open: d.open, hex: d.querySelector('[name="hex"]').value, now: getComputedStyle(d.querySelector('.now')).backgroundColor, for: d.querySelectorAll('[name="only"] option').length, w: d.querySelector('canvas').width, painted: d.querySelector('canvas').getContext('2d').getImageData(120, 20, 1, 1).data[3] }; })()`);
+    check(wheel?.open && wheel.hex === '#286eff' && wheel.now === 'rgb(40, 110, 255)' && wheel.painted === 255, `Colour... opens a wheel, and a named colour is taken: ${JSON.stringify(wheel)}`);
+    await wait(200);
+    await shoot('wheel.png');
+    await inner(`${doc}.querySelector('[data-pick="play"]').click()`);
+    for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
+    check(version() === 3 && asked.some((a) => a.call === 'play'), `Save and Play saves it, version ${version()}, and plays it`);
+
+    // A new name, and back.
+    check(await menuItem('Desk', 'My Blue Fire', 'Rename...'), 'Rename... is in the row\'s menu');
+    await type('Other Name');
+    check(await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'Other Name') || null`) && !fs.existsSync(desk), 'and gives it the new name, its folder too');
+    check(await menuItem('Desk', 'Other Name', 'Rename...'), 'and again');
+    await type('My Blue Fire');
+    check(await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire') || null`) && fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire.effect')), 'back to the first');
 
     check(await until(`/No REDcode project is open/.test(${pane('Project')}?.innerText) || null`), 'with no project open, the Project view says so');
     await key('F1');

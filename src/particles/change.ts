@@ -3,6 +3,7 @@
 // copy, which the game plays (docs/packed-format.md). An emitter whose packed copy EDGEfx cannot first
 // reproduce is left as it is, and the answer says why. No VS Code imports.
 import { particleSystems, print } from './effect.ts';
+import { heatHue, hueOf, turnTo } from './heat.ts';
 import { type Resolve, handles, howMany, sync } from './renderData.ts';
 
 type Json = Record<string, any>;
@@ -54,6 +55,11 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change): string[] {
     const values: Json[] | undefined = resolve(e.localMaterialInstance)?.values;
     if (!values) return did;
     const base = String(resolve(e.localMaterialInstance)?.baseMaterial?.DepotPath?.$value ?? '');
+    const turn = (shift: number) => {
+      const at = values.find((v) => 'HueShift' in v);
+      if (at) at.HueShift = shift;
+      else values.push({ $type: 'Float', HueShift: shift });
+    };
     if (c.what === 'colour') {
       for (const key of ['Color', 'Tint', 'EmissiveColor']) {
         const at = values.find((v) => key in v && v[key]?.Red !== undefined);
@@ -61,11 +67,16 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change): string[] {
         at[key] = { ...at[key], Red: c.rgb[0], Green: c.rgb[1], Blue: c.rgb[2] };
         did.push(`${key === 'Color' ? 'colour' : key === 'Tint' ? 'tint' : 'glow colour'} ${hex(c.rgb)}`);
       }
-    } else if (c.what === 'hue' && /blackbody|lightning_plasma/.test(base)) {
+      // No colour of its own, but one that comes from heat: turned as near to the one picked as it goes.
+      const from = heatHue(base);
+      if (!did.length && from !== undefined) {
+        if (hueOf(c.rgb).strength < 0.15) throw new Error('its colour comes from heat, so it can be turned to another colour but not to white or grey.');
+        turn(turnTo(from, c.rgb));
+        did.push(`turned to about ${hex(c.rgb)}`);
+      }
+    } else if (c.what === 'hue' && heatHue(base) !== undefined) {
       const shift = ((c.shift % 1) + 1) % 1;
-      const at = values.find((v) => 'HueShift' in v);
-      if (at) at.HueShift = shift;
-      else values.push({ $type: 'Float', HueShift: shift });
+      turn(shift);
       did.push(`hue shifted by ${Number(shift.toFixed(3))}`);
     }
   }

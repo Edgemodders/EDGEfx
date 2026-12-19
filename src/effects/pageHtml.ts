@@ -1,5 +1,6 @@
 // The effect page's HTML, pure (no VS Code), so the tests can read it. Everything drawn is SVG with
 // plain attributes: the page's security policy allows no style in the HTML itself.
+import { COLOURS } from './colours.ts';
 import type { Entry } from './catalog.ts';
 import { type EffectInfo, type EmitterInfo, type TimelineItem, num, seconds } from './describe.ts';
 
@@ -40,6 +41,24 @@ function emitter(e: EmitterInfo, i: number, system: number, solo: boolean): stri
   return `<article class="emitter"${e.picture ? ' data-has-picture' : ''}><div class="words"><h3><span class="n">${i + 1}</span>${esc(e.name)}${solo ? `<button class="solo" data-do="solo" data-system="${system}" data-emitter="${i}" title="Plays this emitter alone in the game, with the others making no particles. Nothing in the effect is changed">Play Only This</button>` : ''}</h3><p>${e.sentences.map(esc).join(' ')}</p><dl>${colours(e)}${e.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>${e.curves.length ? `<div class="curves">${e.curves.map(curve).join('')}</div>` : ''}</div>${sheet(e)}</article>`;
 }
 
+/** The colour wheel (media/colour.js), for the emitters whose colour can be changed. */
+function colourBox(info: EffectInfo): string {
+  const all = info.systems.filter((s) => s.inside).flatMap((s) => s.emitters);
+  const can = all.map((e, at) => ({ e, at })).filter(({ e }) => e.paint);
+  if (!can.length) return '';
+  const hex = (c: number[]) => `#${c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('')}`;
+  const heat = can.filter(({ e }) => e.paint!.heat).length;
+  return `<dialog class="colour" data-start="${hex(can[0].e.paint!.rgb)}" aria-label="Choose a colour"><h2>Colour</h2>
+<div class="pick"><canvas width="240" height="240" tabindex="0" role="img" aria-label="Colour wheel: arrow keys turn it and go in and out"></canvas>
+<div class="side"><div class="two"><span class="was" title="Now"></span><span class="now" title="New"></span></div>
+<label>Brightness<input type="range" name="bright" min="0" max="100"></label><label>As a number<input type="text" name="hex" size="8" spellcheck="false"></label>
+<div class="named">${Object.entries(COLOURS).map(([name, c]) => `<button data-hex="${hex(c)}" title="${name}" aria-label="${name}"></button>`).join('')}</div></div></div>
+${all.length > 1 ? `<label>Emitters <select name="only"><option value="-1">Every one that has a colour</option>${can.map(({ e, at }) => `<option value="${at}">${at + 1}  ${esc(e.name)}${e.paint!.heat ? ' (from heat)' : ''}</option>`).join('')}</select></label>` : ''}
+${heat ? `<p class="none">${heat === can.length ? 'The colour here comes' : `For ${heat} of ${can.length} emitters the colour comes`} from heat, as with fire and sparks. The game turns it as near as it can to the one you choose; brightness and paleness stay its own.</p>` : ''}
+${info.timeline.some((x) => x.kind === 'light') ? '<p class="none">The light this effect gives keeps its own colour for now.</p>' : ''}
+<nav><button data-pick="play" class="main">Save and Play</button><button data-pick="save">Save</button><button data-pick="cancel">Cancel</button></nav></dialog>`;
+}
+
 /** The distances the page offers, in metres. */
 export const DISTANCES = [2, 4, 8, 12, 20];
 
@@ -50,13 +69,14 @@ export type Where = 'ahead' | 'look';
 export function render(entry: Entry, info: EffectInfo, ahead: number, own = false, where: Where = 'ahead'): string {
   const solo = info.systems.reduce((n, s) => n + s.emitters.length, 0) > 1;
   const emitters = info.systems.map((s, n) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside)).join('')}`).join('');
+  const colours = own ? colourBox(info) : '';
   return `<main>
 <header><div><p class="kind">${esc(entry.kind)} · ${esc(entry.place)}</p><h1>${esc(entry.name)}</h1><p class="path"><code>${esc(entry.path)}</code></p></div>
 <div class="play"><button data-do="play" class="main">Play in the Game</button><button data-do="stop">Stop</button><label>Where <select data-where><option value="ahead"${where === 'ahead' ? ' selected' : ''}>In front of V</option><option value="look"${where === 'look' ? ' selected' : ''}>Where V looks</option></select></label><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>${own ? '<p class="none">A copy of your own: Play puts it in the game first, in EDGEfx\'s own archive.</p>' : ''}<p class="said" role="status"></p></div></header>
 <p class="summary">${esc(info.summary)}</p>
-<nav>${own ? '<button data-do="change" class="main">Change...</button>' : '<button data-do="clone" title="Puts a copy of the whole effect, every emitter, on your Desk, to change">Clone to the Desk</button>'}<button data-do="check">Check the Packed Copy</button><button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
+<nav>${own ? '<button data-do="change" class="main">Change...</button>' + (colours ? '<button data-do="colour">Colour...</button>' : '') : '<button data-do="clone" title="Puts a copy of the whole effect, every emitter, on your Desk, to change">Clone to the Desk</button>'}<button data-do="check">Check the Packed Copy</button><button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
 <h2>Timeline</h2>${timeline(info)}
 <h2>Emitters</h2>${emitters.includes('data-do="solo"') ? '<p class="none">Each emitter makes one part of the effect. <b>Play Only This</b> plays that part alone in the game, so you can see what it adds. It changes nothing in the effect or on your Desk.</p>' : ''}${emitters.includes('data-picture') ? '<p class="none">The pictures are shown as the game stores them. For most materials they are data, such as where the fire is and how thick, so their colours are not the ones in the game.</p>' : ''}${emitters || `<p class="none">${info.elsewhere.length ? 'Its particles are in files EDGEfx could not read.' : 'This effect has no particles.'}</p>`}
 ${info.elsewhere.length ? `<p class="none">Not read: ${info.elsewhere.map((p) => `<code>${esc(p)}</code>`).join(', ')}</p>` : ''}
-</main>`;
+${colours}</main>`;
 }

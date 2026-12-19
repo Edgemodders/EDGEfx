@@ -136,7 +136,7 @@ server.registerTool('fx_add', {
 server.registerTool('fx_change', {
   title: 'Change an effect in plain terms',
   description: "Changes a copy of the modder's own (a file on the Desk, in a project or in the Library: never the game's, which fx_clone copies first) and saves it in place. " +
-    "size, count, life and speed by so many times (2 is twice, 0.5 half): how big the particles are, how many there are, how long each lives, how fast they start. colour sets the colour of materials that have one (Color, Tint, EmissiveColor); hue turns fire, smoke and lightning, whose colour comes from a temperature, round the colour wheel (shift from 0 to 1). " +
+    "size, count, life and speed by so many times (2 is twice, 0.5 half): how big the particles are, how many there are, how long each lives, how fast they start. colour sets the colour of materials that have one, and turns fire, sparks and lightning, whose colour comes from heat, as near to it as their hue goes (Color, Tint, EmissiveColor); hue turns fire, smoke and lightning, whose colour comes from a temperature, round the colour wheel (shift from 0 to 1). " +
     "Each change goes into the emitter's readable side and its packed copy, which the game plays. An emitter whose packed copy EDGEfx cannot first reproduce is left as it is, and the answer says why. Then fx_play with file tries it in the game.",
   inputSchema: {
     file: onDisk,

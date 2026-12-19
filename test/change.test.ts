@@ -9,6 +9,7 @@ import { changeFile } from '../src/particles/change.ts';
 import { checkFile } from '../src/particles/check.ts';
 import { packModules } from '../src/particles/packed.ts';
 import { applyChanges, colour, said } from '../src/work/changeIt.ts';
+import { type Rgb, hueOf, ofHue, turnTo } from '../src/particles/heat.ts';
 
 const fixed = (value: number) => ({ $type: 'CEvaluatorFloatConst', value });
 const range = (min: number, max: number) => ({ $type: 'CEvaluatorFloatRandomUniform', min, max });
@@ -43,8 +44,9 @@ test('bigger, more, longer and faster go into both sides, and the copy still agr
 
 test('colour goes to a material with a colour of its own, hue to one whose colour comes from a temperature', () => {
   const f = system();
-  const r = changeFile(f, [{ what: 'colour', rgb: [40, 110, 255] }, { what: 'hue', shift: 1.25 }]);
-  assert.deepEqual(r.map((x) => x.did), [['hue shifted by 0.25'], ['colour #286eff']]);
+  const r = changeFile(f, [{ what: 'hue', shift: 1.25 }]);
+  assert.deepEqual(r.map((x) => x.did), [['hue shifted by 0.25'], []]);
+  assert.deepEqual(changeFile(f, [{ what: 'colour', rgb: [40, 110, 255] }], 1)[1].did, ['colour #286eff']);
   const [fire, glow] = emitters(f);
   assert.deepEqual(fire.localMaterialInstance.values.at(-1), { $type: 'Float', HueShift: 0.25 });
   assert.deepEqual(glow.localMaterialInstance.values[0].Color, { $type: 'Color', Red: 40, Green: 110, Blue: 255, Alpha: 200 }); // its alpha kept
@@ -85,4 +87,15 @@ test('colours by name or as #rrggbb', () => {
   assert.deepEqual(colour('Blue'), [40, 110, 255]);
   assert.deepEqual(colour('#3080ff'), [48, 128, 255]);
   assert.throws(() => colour('teal-ish'), /Not a colour/);
+});
+
+test('a colour picked for a material whose colour comes from heat turns it there, the way the game turns its own', () => {
+  const f = system();
+  const r = changeFile(f, [{ what: 'colour', rgb: [40, 230, 80] }]);
+  assert.deepEqual(r.map((x) => x.did), [['turned to about #28e650'], ['colour #28e650']]);
+  const turn = emitters(f)[0].localMaterialInstance.values.at(-1).HueShift;
+  assert.ok(Math.abs(0.07 + turn - hueOf([40, 230, 80]).hue) < 0.002); // orange and the turn make green
+  assert.ok(turnTo(0.07, [255, 40, 30]) > 0.9); // to red it goes back a little, as the game's red fires do (0.95 to 0.97)
+  assert.match(changeFile(system(), [{ what: 'colour', rgb: [255, 255, 255] }], 0)[0].skipped ?? '', /not to white/);
+  for (const c of [[255, 40, 30], [20, 220, 255], [150, 60, 255]] as Rgb[]) assert.ok(Math.abs(hueOf(ofHue(hueOf(c).hue)).hue - hueOf(c).hue) < 0.01);
 });

@@ -53,6 +53,7 @@ abstract class View<Node> implements vscode.TreeDataProvider<Node> {
 export type DeskNode = { desk: Item };
 
 export class DeskView extends View<DeskNode> {
+  view: vscode.TreeView<DeskNode> | undefined;
   watch(): vscode.Disposable {
     fs.mkdirSync(deskRoot(), { recursive: true });
     return follow(deskRoot(), '**', () => this.refresh());

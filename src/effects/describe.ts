@@ -5,6 +5,7 @@
 import { particleSystems } from '../particles/effect.ts';
 import { samples } from '../particles/packed.ts';
 import { type Resolve, handles } from '../particles/renderData.ts';
+import { heatHue, ofHue } from '../particles/heat.ts';
 
 type Json = Record<string, any>;
 
@@ -38,6 +39,8 @@ export interface EmitterInfo {
   curves: { label: string; points: number[] }[];
   /** The colours its colour setting gives, as 0 to 255, where it has one. */
   colours: [number, number, number][];
+  /** The colour a change of colour would start from, and whether it is the material's own or comes from heat. Nothing when it has neither. */
+  paint?: { rgb: [number, number, number]; heat: boolean };
   picture?: Picture;
 }
 
@@ -266,6 +269,9 @@ export function describeEmitter(e: Json, resolve: Resolve): EmitterInfo {
   const base = pathOf(own?.baseMaterial) ?? pathOf(e.material);
   if (base) facts.push({ label: 'Material', value: fileName(base) });
   if (typeof values.Temperature === 'number') facts.push({ label: 'Colour, in the material', value: `temperature ${num(values.Temperature)}${typeof values.HueShift === 'number' ? `, hue ${num(values.HueShift)}` : ''}` });
+  const tint = ['Color', 'Tint', 'EmissiveColor'].map((k) => (own?.values ?? []).find((v: Json) => v[k]?.Red !== undefined)?.[k]).find(Boolean);
+  const heat = base ? heatHue(base) : undefined;
+  const paint: EmitterInfo['paint'] = tint ? { rgb: [tint.Red, tint.Green, tint.Blue], heat: false } : heat !== undefined && own ? { rgb: ofHue((heat + (typeof values.HueShift === 'number' ? values.HueShift : 0)) % 1), heat: true } : undefined;
   if (sheet) facts.push({ label: 'Picture', value: fileName(sheet.path) });
   const lod = e.lods?.[0];
   const delay = lod?.emitterDelaySettings?.emitterDelay;
@@ -277,7 +283,7 @@ export function describeEmitter(e: Json, resolve: Resolve): EmitterInfo {
   const where = [['maskInsideCar', 'inside a car'], ['maskInsideInterior', 'inside interiors'], ['maskAboveWater', 'above water'], ['maskUnderWater', 'under water']].filter(([k]) => e[k]).map(([, w]) => w);
   if (where.length) facts.push({ label: 'Masked', value: list(where) });
   if (e.windInfluence > 0) facts.push({ label: 'Moved by the wind', value: num(e.windInfluence) });
-  return { name: e.editorName || 'No name', sentences, facts, curves, colours, ...(sheet ? { picture: sheet } : {}) };
+  return { name: e.editorName || 'No name', sentences, facts, curves, colours, ...(paint ? { paint } : {}), ...(sheet ? { picture: sheet } : {}) };
 }
 
 // ---- The timeline ----------------------------------------------------------------------------

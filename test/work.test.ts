@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 import { copyEffect } from '../src/work/copy.ts';
-import { addToLibrary, copyName, deskItems, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
+import { addToLibrary, copyName, deskItems, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
 import { type Project, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, projectFiles, readNote, setNote } from '../src/work/project.ts';
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-work-'));
@@ -165,4 +165,21 @@ test('a copy that keeps its path is the same file; one that does not is written 
   assert.deepEqual(wrote, [json('worldEffect')]); // the sign of -0 too
   await assert.rejects(copyEffect(bridge('CMesh'), { path: 'a\\x.effect', file: from }, 'a\\y.effect', to), /could not be read as an effect/);
   await assert.rejects(copyEffect(bridge('worldEffect'), { path: 'game\\gone.effect' }, 'a\\y.effect', to), /gone\.effect could not be read/);
+});
+
+test('a new name on the Desk: the folder, the file and the game path follow, and the id stays', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-rename-'));
+  const write = async (file: string) => fs.writeFileSync(file, 'fx');
+  const item = await newOnDesk('Blue Fire', 'base\\fx\\fire.effect', write, root);
+  await newOnDesk('Taken', undefined, write, root);
+  assert.match(renameProblem(item, 'taken', root) ?? '', /already has taken/);
+  assert.equal(renameProblem(item, 'BLUE fire', root), undefined);
+  const capitals = await renameOnDesk(item, 'BLUE fire', async () => assert.fail('nothing to write'), root);
+  assert.deepEqual([capitals.asset.name, capitals.folder], ['BLUE fire', item.folder]);
+  const renamed = await renameOnDesk(capitals, 'Green Fire', write, root);
+  assert.deepEqual([renamed.asset.id, renamed.asset.main, renamed.asset.from], [item.asset.id, 'edgefx\\green_fire.effect', 'base\\fx\\fire.effect']);
+  assert.ok(fs.existsSync(renamed.file) && !fs.existsSync(item.folder));
+  // A copy that cannot be written leaves the old one as it was.
+  await assert.rejects(renameOnDesk(renamed, 'Red Fire', async () => { throw new Error('full'); }, root), /full/);
+  assert.deepEqual(deskItems(root).map((i) => i.asset.name).sort(), ['Green Fire', 'Taken']);
 });

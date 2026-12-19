@@ -11,12 +11,13 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
-| [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
+| [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
+| [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Built 2026-12-19 (0.0.18). By script: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
-| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). By script: pass. By hand: not run |
+| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). **Its report came up blank for the owner** on 0.0.17 (2026-12-19). A page of EDGEfx's own since 0.0.18, not run by hand |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass, 2026-12-17, on 0.2.0, but for lifting the pen, which failed on 2026-12-18: the line kept drawing. Changed in 0.3.0, not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
@@ -116,7 +117,7 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 **By script, 2026-12-18:** unit tests for each change and for saving (78 tests in all); `npm run smoke`, 40 of 40, makes a Desk copy twice the size through **Change...** and sees it saved, version 2; `npm run smoke:mcp`, 17 of 17, changes size and hue through `fx_change` and checks the copy still agrees with itself; `tools/probes/change-check.mjs`: copies of 487 effects, every change at once, 2,497 emitters changed, none broken, 44 left as they were with their reasons. **Not tried:** what any change looks like in the game.
 
-**2026-12-19, on 0.0.13:** the owner said the sitting this test was in "all works". The game's log of that run has no play of a Test Sparks copy, so this test stays open until it is confirmed.
+**The owner's run, 2026-12-19, on 0.0.17, in the F5 window:** "Test 5 all worked, except something odd with step 6." EDGEfx's log has Test Sparks played five times: as it was, and after each of the four changes. Step 6 opened the report's source, and beside it an empty preview named "Preview Untitled-1": the report was Markdown for VS Code's preview to show. Two things asked for: a new name for an effect on the Desk, and a colour wheel in place of a number. All three are in 0.0.18, with a test of their own below.
 
 **Before:** EDGEfx 0.0.14, with the app in the game as in the test below. The game running, a save loaded.
 
@@ -129,6 +130,22 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 | 5 | **Change...**, **Live longer or shorter**, `3`, then play it | **Look:** do they stay longer before they go? |
 | 6 | Press **Check the Packed Copy** on the page | Every emitter agrees with its packed copy |
 | 7 | Remove **Test Sparks** from the Desk | Gone |
+
+## The colour wheel, a new name and the report
+
+**Build:** EDGEfx 0.0.18.
+
+**What the number does:** fire, smoke, sparks and lightning take their colour from heat, so only their hue can be turned. It adds: of the game's own effects with a red name, the fires turn by 0.95 to 0.97, which takes orange back to red, and lightning by 0.32. So a picked colour becomes the turn from about 0.07 (fire's orange) or 0.65 (lightning's blue) to its hue. **Not seen in the game:** green would show it is the right way round, since blue is nearly half a turn either way.
+
+**By script, 2026-12-19:** 84 unit tests; `npm run smoke`, 58 of 58, opens the report and reads it, opens the wheel, takes blue by name, saves and plays it, and gives a Desk effect another name and back.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | On the Desk, right-click **lib_fire_medium copy**, **Rename...** (or press F2), and type `Green Fire` | The Desk and its page say **Green Fire** |
+| 2 | On its page press **Colour...** | A colour wheel, with the colour it has now beside the new one |
+| 3 | Drag on the wheel, then press the green square, and **Save and Play** | **Look:** are the flames green, and not purple or pink? Its light stays orange |
+| 4 | **Colour...** again, pick a red on the wheel, **Save and Play** | **Look:** are they red? |
+| 5 | Press **Check the Packed Copy** | **Look:** a report beside it that you can read, with no source and no empty window? |
 
 ## Try in Game, Solo and Where V looks
 

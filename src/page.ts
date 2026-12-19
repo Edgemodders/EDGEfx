@@ -20,8 +20,8 @@ export class EffectPage {
     const icon = (theme: string) => vscode.Uri.joinPath(hub.extensionUri, 'images', `page-${theme}.svg`);
     panel.iconPath = { light: icon('light'), dark: icon('dark') };
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number }) => {
-      if (m.do === 'ready') { void this.pictures(); this.light(); }
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; hex?: string; only?: number; play?: boolean }) => {
+      if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
       const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
       if (!this.entry) return;
       if (m.do === 'play') run('edgefx.play', this.entry, m.ahead, m.where);
@@ -29,6 +29,7 @@ export class EffectPage {
       if (m.do === 'stop') run('edgefx.stop');
       if (m.do === 'clone') run('edgefx.desk.clone', this.entry);
       if (m.do === 'change') run('edgefx.change', this.entry);
+      if (m.do === 'setColour') run('edgefx.change', this.entry, { colour: m.hex, only: m.only, play: m.play });
       if (m.do === 'check') run('edgefx.check', this.entry);
       if (m.do === 'copy') run('edgefx.copyPath', this.entry);
       if (m.do === 'open') run('edgefx.openInREDcode', this.entry);
@@ -48,6 +49,19 @@ export class EffectPage {
     page.panel.reveal(undefined, true);
     await page.load(entry);
   }
+
+  /** Whether the page shows this file. */
+  static shows(file: string): boolean { return EffectPage.open?.entry?.file === file; }
+
+  /** Opens an effect's page with the colour wheel up. */
+  static async pickColour(hub: Hub, entry: Shown): Promise<void> {
+    const open = EffectPage.open;
+    if (open?.entry?.path === entry.path && open.entry.file === entry.file) { open.panel.reveal(undefined, false); void open.panel.webview.postMessage({ colour: true }); return; }
+    const page = EffectPage.show(hub, entry);
+    if (EffectPage.open) EffectPage.open.wheel = true;
+    await page;
+  }
+  private wheel = false;
 
   /** What the game said, on the page. */
   static say(text: string): void {
@@ -97,6 +111,6 @@ export class EffectPage {
     return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${w.cspSource}; style-src ${w.cspSource}; script-src ${w.cspSource};">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${media('page.css')}"><link rel="stylesheet" href="${media('buttons.css')}"></head>
-<body>${body}<script src="${media('page.js')}"></script></body></html>`;
+<body>${body}<script src="${media('page.js')}"></script><script src="${media('colour.js')}"></script></body></html>`;
   }
 }
