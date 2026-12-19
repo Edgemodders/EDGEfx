@@ -104,7 +104,7 @@ export async function desk(host: Host, a: { project?: string }) {
   const root = libraryRoot();
   const p = host.project(a.project);
   return {
-    desk: deskItems().map(shownItem),
+    desk: deskItems().map((i) => ({ ...shownItem(i), ...(i.place ? { deskFolder: i.place } : {}) })),
     library: root ? { root, effects: libraryItems(root).map(shownItem) } : { root: null, note: "No EDGE Library is set up yet. Any EDGE tool's Add to Library sets one up." },
     project: p ? { name: p.name, folder: p.dir, effects: projectFiles(p).map((f) => ({ gamePath: f.path, kind: f.kind, file: f.file })) } : null,
   };

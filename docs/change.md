@@ -18,7 +18,7 @@ It asks which emitters: every one, or one of them. Then it saves the file in pla
 
 ## One colour for a group
 
-In the Effects view, find some effects and press the palette icon on top, **Recolour All Found as a Group...**; or pick several with Ctrl and right-click, **Recolour as a Group...**. Each search adds to the page that is open. Choose a colour and where they go: in the open project in place of the game's own, or on the Desk as copies. Your own effects, on the Desk or in a project, are changed where they are.
+In the Effects view, find some effects and press the palette icon on top, **Recolour All Found as a Group...**; or pick several with Ctrl and right-click, **Recolour as a Group...**. Each search adds to the page that is open. Choose a colour and press **Recolour**. It asks where the new ones go: **on the Desk, in a folder**, to look at and change one by one first; or in the open project, in place of the game's own. Your own effects, on the Desk or in a project, are changed where they are.
 
 Each is made from the game's own file, so another colour later starts clean. One with no colour to change is not written, and its row says so.
 

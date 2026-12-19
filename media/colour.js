@@ -68,7 +68,7 @@
     if (named) { take(named.dataset.hex); draw(); return; }
     const answer = event.target.closest('[data-pick]')?.dataset.pick;
     if (!answer) return;
-    if (answer === 'group') { window.edgefxHost.postMessage({ do: 'recolour', hex: hex(), where: get('[name="where"]')?.value }); return; }
+    if (answer === 'group') { window.edgefxHost.postMessage({ do: 'recolour', hex: hex() }); return; }
     box.close();
     if (answer === 'cancel') return;
     const only = get('[name="only"]')?.value ?? 'all';

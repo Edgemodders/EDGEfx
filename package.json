@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -259,6 +259,11 @@
         "title": "Recolour All Found as a Group...",
         "category": "EDGEfx",
         "icon": "$(symbol-color)"
+      },
+      {
+        "command": "edgefx.desk.move",
+        "title": "Move to Folder...",
+        "category": "EDGEfx"
       }
     ],
     "menus": {
@@ -629,6 +634,36 @@
           "command": "edgefx.replaceGame",
           "when": "view == edgefx.library && viewItem == edgefx.library",
           "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.desk.move",
+          "when": "view == edgefx.desk && viewItem == edgefx.desk",
+          "group": "navigation@4"
+        },
+        {
+          "command": "edgefx.replaceGame",
+          "when": "view == edgefx.desk && viewItem == edgefx.deskFolder",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.recolourGroup",
+          "when": "view == edgefx.desk && viewItem == edgefx.deskFolder",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.desk.rename",
+          "when": "view == edgefx.desk && viewItem == edgefx.deskFolder",
+          "group": "navigation@3"
+        },
+        {
+          "command": "edgefx.desk.remove",
+          "when": "view == edgefx.desk && viewItem == edgefx.deskFolder",
+          "group": "inline@9"
+        },
+        {
+          "command": "edgefx.desk.remove",
+          "when": "view == edgefx.desk && viewItem == edgefx.deskFolder",
+          "group": "z@9"
         }
       ],
       "commandPalette": [
@@ -691,6 +726,10 @@
         {
           "command": "edgefx.recolourFound",
           "when": "edgefx.finding"
+        },
+        {
+          "command": "edgefx.desk.move",
+          "when": "false"
         }
       ]
     },

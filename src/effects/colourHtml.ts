@@ -29,14 +29,13 @@ ${can.some(({ e }) => !e.paint!.heat) ? '<p class="none">Where a part has two co
 
 export interface GroupRow { key: string; name: string; detail: string; off?: boolean; result?: { ok: boolean; text: string } }
 
-/** The page that gives a group one colour. `project` is the open project's name; `own`: they are the modder's, changed in place. */
-export function groupPage(rows: GroupRow[], hex: string, own: boolean, project: string | undefined): string {
+/** The page that gives a group one colour. `own`: they are the modder's, changed in place. */
+export function groupPage(rows: GroupRow[], hex: string, own: boolean): string {
   const on = rows.filter((r) => !r.off).length;
   return `<main class="group"><header><div><p class="kind">${own ? 'Your own effects' : "The game's effects"}</p><h1>Recolour a group</h1></div></header>
 <section class="colour" data-start="${esc(hex)}">${wheel(false)}
-${own ? '<p class="none">Each is changed where it is.</p>' : `<label>Put them <select name="where">${project ? `<option value="project">in ${esc(project)}, in place of the game's own</option>` : ''}<option value="desk">on the Desk, as copies</option></select></label>
-<p class="none">${project ? "In place of the game's own: with your mod installed, the game plays yours everywhere it played those." : "Open a project in REDcode to put them in place of the game's own."}</p>`}
-<nav><button data-pick="group" class="main">Recolour <span class="count">${on}</span></button><button data-group="all">All</button><button data-group="none">None</button></nav></section>
+<p class="none">${own ? 'Each is changed where it is.' : 'Recolour asks where the new ones go: in a folder on the Desk, or in your project. The game\'s own files are never changed.'}</p>
+<nav><button data-pick="group" class="main">Recolour <span class="count">${on}</span>${own ? '' : '...'}</button><button data-group="all">All</button><button data-group="none">None</button></nav></section>
 <p class="said" role="status"></p>
 <table class="check"><tbody>${rows.map((r) => `<tr data-key="${esc(r.key)}"><td><label><input type="checkbox"${r.off ? '' : ' checked'}> ${esc(r.name)}</label><small>${esc(r.detail)}</small></td><td class="result${r.result && !r.result.ok ? ' none' : ''}">${esc(r.result?.text ?? '')}</td></tr>`).join('')}</tbody></table>
 </main>`;

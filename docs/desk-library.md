@@ -13,7 +13,7 @@ EDGEfx's side bar has the three views every EDGE tool has, and the game's effect
 | [**Library**](#the-library) | Finished effects you keep for good | Every EDGE tool, in VS Code and in the game |
 | **Effects** | The game's own effects, to find, read, play and clone | EDGEfx |
 
-A copy cannot be changed or played in the game yet. Both come with the next phase of [the plan](design.html).
+A copy can be [changed](change.html) and [played in the game](play.html) from any of the three.
 
 ## The Desk
 
@@ -25,10 +25,13 @@ A copy cannot be changed or played in the game yet. Both come with the next phas
 | **Add to Project** | Copies it into the project open in REDcode |
 | **Add to Library** | Keeps it in the EDGE Library, for use in any project |
 | **Replace the Game's Own in the Project...** | Puts it in the open project at the path of the game's effect it was copied from. With the mod installed, the game plays yours everywhere it played that one. The Project view marks it |
+| **Move to Folder...** | Puts it in a folder on the Desk, a new one or one that is there |
 | **Rename...** (F2) | Gives it another name. Its file and its game path follow. Copies in a project or the Library keep theirs |
 | **Duplicate...** | Makes another copy on the Desk, under another name |
 | **Open in REDcode** | Opens the file in REDcode's editor |
 | **Remove from the Desk...** | Moves it to the Recycle Bin, after asking |
+
+Folders keep effects together, such as a group in one colour. On a folder: **Replace the Game's Own in the Project...** and **Recolour as a Group...** for all of it, **Rename...** and **Remove from the Desk...**. An empty folder goes by itself. Several rows can be picked with Ctrl or Shift.
 
 The newest is on top. The Desk is the folder `%LOCALAPPDATA%\EDGEfx\desk`, and lasts across restarts.
 

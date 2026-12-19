@@ -14,7 +14,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
 | [The colour wheel, a new name and the report](#the-colour-wheel-a-new-name-and-the-report) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.18, the owner's run: "5b all worked" |
 | [The light, and the Blackwall's colours](#the-light-and-the-blackwalls-colours) | In the game | Pass, 2026-12-19, on 0.0.19, the owner's run: "5c all worked" |
-| [In place of the game's own, a group, and tabs that come back](#in-place-of-the-games-own-a-group-and-tabs-that-come-back) | In VS Code and in the game | Built 2026-12-19 (0.0.20). By script: pass. By hand: not run |
+| [In place of the game's own, a group, and tabs that come back](#in-place-of-the-games-own-a-group-and-tabs-that-come-back) | In VS Code and in the game | Steps 1 to 4 pass, 2026-12-19, on 0.0.20, the owner's run. Steps 5 to 7, in the game, are put off by the owner and hold nothing up |
+| [Where a group goes, and folders on the Desk](#where-a-group-goes-and-folders-on-the-desk) | In VS Code | Built 2026-12-19 (0.0.21). By script: pass. By hand: not run |
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
@@ -196,6 +197,22 @@ A copy plays where it is asked to. For the game itself to show the new colour, t
 | 5 | Pack and install the project with REDcode as any other, and start the game | The mod is on |
 | 6 | Fire the Blackwall submachine gun (`midnight_borg4a`), if V has it | **Look:** are its trail and impacts in your colour? |
 | 7 | Load a save near Songbird's attack at the end, or another place the game uses these effects | **Look:** is the attack in your colour? What is still red? |
+
+**The owner's run, 2026-12-19, on 0.0.20:** "5d all worked", and the looks in the game saved for another time: the owner has neither the gun nor a save near the attack. Also: the group went into the project without asking, and it was not clear at first what had come of it. 0.0.21 asks, below.
+
+## Where a group goes, and folders on the Desk
+
+**Build:** EDGEfx 0.0.21.
+
+**By script, 2026-12-19:** 92 unit tests; `npm run smoke`, 70 of 70: a group of four asks where it goes, lands in a folder on the Desk, and the whole folder then goes into the project in place of the game's own.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Find some effects, **Recolour All Found as a Group...**, pick a colour and press **Recolour** | It asks where the new ones go |
+| 2 | Pick **On the Desk, in a folder**, and give it a name | **Look:** is it clear what was made and where? The folder opens on the Desk, and a message says the same |
+| 3 | Open one from the folder, change it, play it | It is an effect like any other on the Desk |
+| 4 | Right-click the folder, **Replace the Game's Own in the Project...** | One question for all, then they are in the project |
+| 5 | In the Project view, select several with Ctrl or Shift, and press the bin on one | One question for all of them, then they are gone |
 
 ## Try in Game, Solo and Where V looks
 

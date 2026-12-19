@@ -5,6 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
 import { groupPage } from '../src/effects/colourHtml.ts';
+import { nearestName } from '../src/effects/colours.ts';
 import { cloneEffect } from '../src/particles/effect.ts';
 import { inShort, recolouredCopy } from '../src/work/recolour.ts';
 
@@ -34,11 +35,14 @@ test('an effect is written in the new colour, and one with nothing to change is 
 
 test('the group page ticks what is on, says where they go, and its names are no HTML', () => {
   const rows = [{ key: 'a', name: '<b>a</b>', detail: 'base\\a.effect' }, { key: 'b', name: 'b', detail: 'x', off: true, result: { ok: false, text: 'no colour' } }];
-  const html = groupPage(rows, '#286eff', false, 'My Mod');
-  assert.match(html, /in My Mod, in place of the game's own|in My Mod, in place of the game&#39;s own/);
+  const html = groupPage(rows, '#286eff', false);
+  assert.match(html, /asks where the new ones go/);
   assert.equal(html.match(/ checked/g)?.length, 1);
   assert.match(html, /class="count">1</);
   assert.match(html, /&lt;b&gt;a/);
-  assert.doesNotMatch(groupPage(rows, '#286eff', false, undefined), /value="project"/);
-  assert.match(groupPage(rows, '#286eff', true, 'My Mod'), /changed where it is/);
+  assert.match(groupPage(rows, '#286eff', true), /changed where it is/);
+});
+
+test('a colour is named by the nearest one, for the folder it suggests', () => {
+  assert.deepEqual(([[20, 60, 200], [10, 120, 40], [250, 20, 60], [240, 240, 240], [10, 10, 10]] as [number, number, number][]).map(nearestName), ['blue', 'green', 'red', 'white', 'dark']);
 });

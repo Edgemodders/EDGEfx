@@ -99,53 +99,83 @@ export const deskRoot = () => process.env.EDGEFX_DESK ?? path.join(process.env.L
 /** The folder of the game's paths an effect has on the Desk. A project's own name takes its place there. */
 export const DESK_FOLDER = 'edgefx\\';
 
-/** What is on the Desk, newest first. */
+/** The folders the modder made on the Desk, one deep, by name. Only a way to keep things together: a Desk needs none. */
+export function deskFolders(root = deskRoot()): string[] {
+  let all: fs.Dirent[] = [];
+  try { all = fs.readdirSync(root, { withFileTypes: true }); } catch { /* nothing was on it yet */ }
+  return all.filter((e) => e.isDirectory() && !e.name.endsWith('.asset')).map((e) => e.name).sort(byName);
+}
+
+/** What is wrong with a name for a Desk folder, in words. */
+export function folderProblem(name: string): string | undefined {
+  if (!safeId(name)) return 'The folder needs a name with at least one letter from A to Z or a digit.';
+  if (/[<>:"/\\|?*]|[. ]$|\.asset$/i.test(name.trim())) return 'A folder name cannot have < > : " / \\ | ? *, or end in a dot.';
+  return undefined;
+}
+
+/** What is on the Desk, its folders' effects too, newest first. An item's `place` is its folder, '' for none. */
 export function deskItems(root = deskRoot()): Item[] {
-  let names: string[] = [];
-  try { names = fs.readdirSync(root); } catch { /* nothing was on it yet */ }
-  return names.filter((n) => n.endsWith(SUFFIX)).map((n) => readItem(root, path.join(root, n))).filter((x): x is Item => !!x)
+  const inside = (dir: string): string[] => { try { return fs.readdirSync(dir).filter((n) => n.endsWith(SUFFIX)).map((n) => path.join(dir, n)); } catch { return []; } };
+  return ['', ...deskFolders(root)].flatMap((f) => inside(path.join(root, f))).map((f) => readItem(root, f)).filter((x): x is Item => !!x)
     .sort((a, b) => b.modified - a.modified || byName(a.asset.name, b.asset.name));
 }
 
+/** Takes a Desk folder away once nothing is in it. */
+export function tidyFolder(folder: string, root = deskRoot()): void {
+  if (folder) try { fs.rmdirSync(path.join(root, folder)); } catch { /* it still has something, or is gone */ }
+}
+
 /** What is wrong with a name for something new on the Desk, in words, or undefined when it can be used. */
-export function nameProblem(name: string, root = deskRoot()): string | undefined {
+export function nameProblem(name: string, root = deskRoot(), folder = ''): string | undefined {
   if (!name.trim()) return 'It needs a name.';
   if (!safeId(name)) return "The name needs at least one letter from A to Z or a digit: the file's name comes from them.";
-  if (fs.existsSync(path.join(root, `${safeId(name)}${SUFFIX}`))) return `The Desk already has ${safeId(name)}. Choose another name.`;
+  if (fs.existsSync(path.join(root, folder, `${safeId(name)}${SUFFIX}`))) return `${folder ? `${folder} on the Desk` : 'The Desk'} already has ${safeId(name)}. Choose another name.`;
   return undefined;
 }
 
 /** A free name for a copy: "<name> copy", then "copy 2" and so on. */
-export function copyName(name: string, root = deskRoot()): string {
-  for (let n = 1; ; n++) { const to = `${name} copy${n === 1 ? '' : ` ${n}`}`; if (!nameProblem(to, root)) return to; }
+export function copyName(name: string, root = deskRoot(), folder = ''): string {
+  for (let n = 1; ; n++) { const to = `${name} copy${n === 1 ? '' : ` ${n}`}`; if (!nameProblem(to, root, folder)) return to; }
 }
 
 /** The game path something has on the Desk. */
-export const deskPath = (name: string) => `${DESK_FOLDER}${safeId(name)}.effect`;
+export const deskPath = (name: string, folder = '') => `${DESK_FOLDER}${folder ? `${safeId(folder)}\\` : ''}${safeId(name)}.effect`;
 
-/** Puts a new effect on the Desk. `write` is given the file to write, whose game path is deskPath(name). */
-export async function newOnDesk(name: string, from: string | undefined, write: Write, root = deskRoot()): Promise<Item> {
-  const problem = nameProblem(name, root);
+/** Puts a new effect on the Desk. `write` is given the file to write, whose game path is deskPath(name, folder). */
+export async function newOnDesk(name: string, from: string | undefined, write: Write, root = deskRoot(), folder = ''): Promise<Item> {
+  const problem = nameProblem(name, root, folder);
   if (problem) throw new Error(problem);
-  return writeItem(root, path.join(root, `${safeId(name)}${SUFFIX}`), { format: 1, id: newId(), name: name.trim(), kind: 'effect', main: deskPath(name), version: 1, ...(from ? { from } : {}) }, write);
+  return writeItem(root, path.join(root, folder, `${safeId(name)}${SUFFIX}`), { format: 1, id: newId(), name: name.trim(), kind: 'effect', main: deskPath(name, folder), version: 1, ...(from ? { from } : {}) }, write);
 }
 
 /** What is wrong with a new name for something on the Desk: its own file name is free to it. */
-export const renameProblem = (item: Item, name: string, root = deskRoot()): string | undefined => (safeId(name) && `${safeId(name)}${SUFFIX}` === path.basename(item.folder) ? undefined : nameProblem(name, root));
+export const renameProblem = (item: Item, name: string, root = deskRoot(), folder = item.place): string | undefined => (safeId(name) && path.join(root, folder, `${safeId(name)}${SUFFIX}`) === item.folder ? undefined : nameProblem(name, root, folder));
 
-/** Gives something on the Desk another name: its folder, its file and its game path follow. `write` is given the file to write, whose game path is deskPath(name). */
-export async function renameOnDesk(item: Item, name: string, write: Write, root = deskRoot()): Promise<Item> {
-  const problem = renameProblem(item, name, root);
+/** Gives something on the Desk another name, or another folder: its file and its game path follow. `write` is given the file to write, whose game path is deskPath(name, folder). */
+export async function renameOnDesk(item: Item, name: string, write: Write, root = deskRoot(), place = item.place): Promise<Item> {
+  const problem = renameProblem(item, name, root, place);
   if (problem) throw new Error(problem);
-  const asset = { ...item.asset, name: name.trim(), main: deskPath(name) };
-  const folder = path.join(root, `${safeId(name)}${SUFFIX}`);
+  const asset = { ...item.asset, name: name.trim(), main: deskPath(name, place) };
+  const folder = path.join(root, place, `${safeId(name)}${SUFFIX}`);
   if (folder === item.folder && asset.main === item.asset.main) { // only how it is written changes, such as its capitals
     fs.writeFileSync(path.join(folder, 'asset.json'), `${JSON.stringify(asset, null, 2)}\n`);
     return readItem(root, folder)!;
   }
   const renamed = await writeItem(root, folder, asset, write);
   if (folder !== item.folder) fs.rmSync(item.folder, { recursive: true, force: true }); // only once the new one is whole
+  if (place !== item.place) tidyFolder(item.place, root);
   return renamed;
+}
+
+/**
+ * Puts a game effect's copy in a Desk folder, under the effect's own name. One already there from the same effect is
+ * written over, its version raised, so a group made again does not pile up. `write` is also given the game path.
+ */
+export async function intoDeskFolder(folder: string, name: string, from: string, write: (file: string, gamePath: string) => Promise<void>, root = deskRoot()): Promise<Item> {
+  const there = deskItems(root).find((i) => i.place === folder && i.asset.from === from);
+  if (there) return writeItem(root, there.folder, { ...there.asset, version: there.asset.version + 1 }, (file) => write(file, there.asset.main));
+  const free = nameProblem(name, root, folder) ? copyName(name, root, folder) : name;
+  return newOnDesk(free, from, (file) => write(file, deskPath(free, folder)), root, folder);
 }
 
 /** The Desk's copy of a Library item, when it has one. */

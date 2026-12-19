@@ -352,14 +352,22 @@ try {
     await wait(300);
     check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Recolour All Found"]')`), 'Recolour All Found as a Group, whatever row is selected');
     const g = "document.getElementById('active-frame')?.contentDocument?.querySelector('main.group')";
-    const group = await frame(`(() => { const m = ${g}; return m && { rows: m.querySelectorAll('tr[data-key]').length, count: m.querySelector('.count').innerText, where: m.querySelector('[name="where"]').value }; })()`);
-    check(group?.rows === 4 && group.count === '4' && group.where === 'project', `its page has them: ${JSON.stringify(group)}`);
+    const group = await frame(`(() => { const m = ${g}; return m && { rows: m.querySelectorAll('tr[data-key]').length, count: m.querySelector('.count').innerText }; })()`);
+    check(group?.rows === 4 && group.count === '4', `its page has them: ${JSON.stringify(group)}`);
     await frame(`(() => { const m = ${g}; if (!m) return; m.querySelector('[data-hex][title="green"]').click(); m.querySelector('[data-pick="group"]').click(); return true; })()`);
-    check(await dialog('Replace'), 'asks about the one already there');
+    await type('On the Desk');
+    await type(null); // the name it suggests
     let results;
     for (let i = 0; i < 40 && !(results?.length === 4 && results.every(Boolean)); i++) { await wait(400); results = await frame(`(() => { const m = ${g}; return m && [...m.querySelectorAll('.result')].map((r) => r.innerText); })()`); }
-    check(results?.every((r) => /emitters/.test(r)) && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length === 4, `all four are in the project: ${results?.join(' | ')}`);
+    check(results?.every((r) => /emitters/.test(r)), `it asks where, and all four are made: ${results?.join(' | ')}`);
+    const folder = path.join(T, 'local', 'EDGEfx', 'desk', 'Recoloured green');
+    check(fs.existsSync(folder) && fs.readdirSync(folder).length === 4 && await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium_stronger') || null`), 'in a folder on the Desk, which is opened and shows them');
     await shoot('group.png');
+    check(await menuItem('Desk', 'Recoloured green', "Replace the Game's Own"), "Replace the Game's Own, on the folder");
+    check(await dialog("Replace the Game's Own"), 'asks once for all');
+    for (let i = 0; i < 40 && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length < 4; i++) await wait(250);
+    check(fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length === 4, 'and all four are in the project');
+    check(await rowButton('Desk', 'Recoloured green', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(folder), 'removing the folder asks, and Cancel leaves it');
 
     check(await rowButton('Desk', 'My Blue Fire', 'Add to Library'), 'Add to Library, on the Desk');
     await type(null); // the top folder

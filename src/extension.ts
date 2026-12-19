@@ -17,6 +17,7 @@ import { installApp } from './gameApp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
 import { applyChanges, colour, said } from './work/changeIt.ts';
 import type { Change } from './particles/change.ts';
+import { deskItems } from './work/items.ts';
 import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
@@ -101,7 +102,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (pressed === copy) { await vscode.env.clipboard.writeText(folder); void vscode.window.showInformationMessage(`Copied: ${folder}`); }
   };
 
-  const refreshWork = () => { desk.refresh(); project.refresh(); library.refresh(); };
+  const refreshWork = (folder?: string) => { desk.refresh(); project.refresh(); library.refresh(); if (folder) void desk.showFolder(folder); };
   /** A page whose tab VS Code brings back after a window reload. */
   const comesBack = (type: string, restore: (panel: vscode.WebviewPanel, state: any) => Promise<void>) => vscode.window.registerWebviewPanelSerializer(type, {
     async deserializeWebviewPanel(panel, state) {
@@ -115,7 +116,7 @@ export function activate(context: vscode.ExtensionContext): void {
     comesBack('edgefx.group', (panel, state: GroupState) => GroupPage.restore(hub, panel, state, refreshWork)),
     command('edgefx.recolourGroup', async (row, rows?: unknown) => {
       const nodes = (Array.isArray(rows) && rows.length ? rows : row ? [row] : []) as (Node | DeskNode | ProjectNode)[];
-      const picked = (await Promise.all(nodes.map(async (n) => ('entries' in n ? n.entries : 'note' in n ? [] : [await chosen(n)])))).flat().filter((e): e is Shown => !!e && /\.effect$/i.test(e.path));
+      const picked = (await Promise.all(nodes.map(async (n) => ('entries' in n ? n.entries : 'note' in n ? [] : 'deskFolder' in n ? deskItems().filter((i) => i.place === n.deskFolder).map((i) => shownItem(i, 'desk')) : [await chosen(n)])))).flat().filter((e): e is Shown => !!e && /\.effect$/i.test(e.path));
       await GroupPage.show(hub, picked, refreshWork);
     }),
     // On the view's title, which hands over the selected row: every effect the search left, whatever is selected.

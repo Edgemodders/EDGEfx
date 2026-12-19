@@ -9,7 +9,7 @@ import { iconOf } from './effectsView.ts';
 import type { Shown } from './hub.ts';
 import { isGames } from './particles/effect.ts';
 import { redcode } from './redcode.ts';
-import { type Item, deskItems, deskRoot, libraryConfig, libraryItems, libraryRoot } from './work/items.ts';
+import { type Item, deskFolders, deskItems, deskRoot, libraryConfig, libraryItems, libraryRoot } from './work/items.ts';
 import { type Project, type ProjectFile, newer, projectFiles } from './work/project.ts';
 
 const nameOf = (gamePath: string) => gamePath.split('\\').pop()!.replace(/\.(effect|particle)$/, '');
@@ -51,7 +51,7 @@ abstract class View<Node> implements vscode.TreeDataProvider<Node> {
   abstract getTreeItem(node: Node): vscode.TreeItem;
 }
 
-export type DeskNode = { desk: Item };
+export type DeskNode = { desk: Item } | { deskFolder: string };
 
 export class DeskView extends View<DeskNode> {
   view: vscode.TreeView<DeskNode> | undefined;
@@ -59,8 +59,26 @@ export class DeskView extends View<DeskNode> {
     fs.mkdirSync(deskRoot(), { recursive: true });
     return follow(deskRoot(), '**', () => this.refresh());
   }
-  getChildren(node?: DeskNode): DeskNode[] { return node ? [] : deskItems().map((desk) => ({ desk })); }
-  getTreeItem({ desk }: DeskNode): vscode.TreeItem { return itemRow(desk, 'desk'); }
+  getChildren(node?: DeskNode): DeskNode[] {
+    if (node && 'desk' in node) return [];
+    return [...(node ? [] : deskFolders().map((deskFolder) => ({ deskFolder }))), ...deskItems().filter((i) => i.place === (node?.deskFolder ?? '')).map((desk) => ({ desk }))];
+  }
+  /** For showing a row: the folder it is in. */
+  getParent(node: DeskNode): DeskNode | undefined { return 'desk' in node && node.desk.place ? { deskFolder: node.desk.place } : undefined; }
+  getTreeItem(node: DeskNode): vscode.TreeItem {
+    if ('desk' in node) return itemRow(node.desk, 'desk');
+    const row = new vscode.TreeItem(node.deskFolder, vscode.TreeItemCollapsibleState.Collapsed);
+    row.id = `deskFolder:${node.deskFolder}`;
+    row.description = String(deskItems().filter((i) => i.place === node.deskFolder).length);
+    row.iconPath = vscode.ThemeIcon.Folder;
+    row.contextValue = 'edgefx.deskFolder';
+    return row;
+  }
+  /** Opens a folder in the view, and selects it. */
+  async showFolder(deskFolder: string): Promise<void> {
+    this.refresh();
+    await this.view?.reveal({ deskFolder }, { select: true, focus: false, expand: true });
+  }
 }
 
 export type LibraryNode = { library: Item } | { folder: string };

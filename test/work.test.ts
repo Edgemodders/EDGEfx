@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 import { copyEffect } from '../src/work/copy.ts';
-import { addToLibrary, copyName, deskItems, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
+import { addToLibrary, copyName, deskFolders, deskItems, folderProblem, intoDeskFolder, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
 import { type Project, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, projectFiles, readNote, setNote } from '../src/work/project.ts';
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-work-'));
@@ -182,4 +182,25 @@ test('a new name on the Desk: the folder, the file and the game path follow, and
   // A copy that cannot be written leaves the old one as it was.
   await assert.rejects(renameOnDesk(renamed, 'Red Fire', async () => { throw new Error('full'); }, root), /full/);
   assert.deepEqual(deskItems(root).map((i) => i.asset.name).sort(), ['Green Fire', 'Taken']);
+});
+
+test('folders on the Desk: a group goes into one, made again in place, and an effect moves in and out', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-folders-'));
+  const write = async (file: string) => fs.writeFileSync(file, 'fx');
+  const paths: string[] = [];
+  const group = async (file: string, gamePath: string) => { paths.push(gamePath); fs.writeFileSync(file, 'fx'); };
+  const one = await intoDeskFolder('Blackwall Blue', 'wall', 'ep1\\a\\wall.effect', group, root);
+  const two = await intoDeskFolder('Blackwall Blue', 'wall', 'ep1\\b\\wall.effect', group, root); // another of the same name
+  assert.deepEqual([one, two].map((i) => [i.asset.name, i.place]), [['wall', 'Blackwall Blue'], ['wall copy', 'Blackwall Blue']]);
+  assert.deepEqual(paths, ['edgefx\\blackwall_blue\\wall.effect', 'edgefx\\blackwall_blue\\wall_copy.effect']);
+  const again = await intoDeskFolder('Blackwall Blue', 'wall', 'ep1\\a\\wall.effect', group, root);
+  assert.deepEqual([again.asset.id, again.asset.version, deskItems(root).length], [one.asset.id, 2, 2]);
+  assert.equal(nameProblem('wall', root), undefined); // a folder's names are its own
+  const out = await renameOnDesk(again, 'wall', write, root, '');
+  assert.deepEqual([out.place, out.asset.main, out.asset.id], ['', 'edgefx\\wall.effect', one.asset.id]);
+  assert.deepEqual(deskFolders(root), ['Blackwall Blue']);
+  await renameOnDesk(two, 'wall two', write, root, '');
+  assert.deepEqual(deskFolders(root), []); // an empty folder goes
+  for (const bad of ['', '火', 'a/b', 'x.asset', 'dot.']) assert.ok(folderProblem(bad), bad);
+  assert.equal(folderProblem('Songbird, blue'), undefined);
 });
