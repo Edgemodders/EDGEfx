@@ -9,7 +9,7 @@ import { EffectPage } from './page.ts';
 import { isGames } from './particles/effect.ts';
 import { game, redcode } from './redcode.ts';
 import { type Source, copyEffect } from './work/copy.ts';
-import { type Item, addToLibrary, copyName, deskFolders, deskItems, deskPath, deskRoot, folderProblem, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, setLibraryRoot, suggestedRoot, tidyFolder } from './work/items.ts';
+import { type Item, addToLibrary, copyName, deskFolders, deskItems, deskPath, deskRoot, folderProblem, homePath, isInside, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, setLibraryRoot, suggestedRoot, tidyFolder } from './work/items.ts';
 import { type Project, type ProjectFile, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, setNote } from './work/project.ts';
 import { type DeskNode, type DeskView, type LibraryNode, type LibraryView, type ProjectNode, type ProjectView, shownItem } from './workViews.ts';
 
@@ -240,7 +240,7 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
       const effect = { id: item?.asset.id ?? note?.id, name: had?.asset.name ?? f!.path.split('\\').pop()!.replace(/\.effect$/, ''), main: project ? pathOutOfProject(project, f!.path) : item!.asset.main, from: had?.asset.from };
       const there = effect.id ? libraryItems(root).find((i) => i.asset.id === effect.id) : undefined;
       if (there && !(await sure(`The EDGE Library already has ${there.asset.name}, version ${there.asset.version}${there.place ? `, in ${there.place}` : ''}. Replace it with this one?`, 'It stays where it is, with its version raised. Projects that took it can refresh from it.', 'Replace'))) return;
-      const place = there ? there.place : await askFolder(context, root, effect.name, effect.main);
+      const place = there ? there.place : await askFolder(context, root, effect.name, homePath(effect));
       if (place === undefined) return;
       const { bridge } = await game();
       const added = await addToLibrary(root, place, effect, (file) => copyEffect(bridge, from, effect.main, file));

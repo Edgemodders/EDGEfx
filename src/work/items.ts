@@ -9,6 +9,7 @@ import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { isGames } from '../particles/effect.ts';
 
 const SUFFIX = '.effect.asset';
 const ANY_ITEM = /\.(asset|bake)$/i;
@@ -201,6 +202,12 @@ export function changedItem(file: string): void {
 }
 
 // ---- The Library -----------------------------------------------------------------------------
+
+/**
+ * The game path whose folders "Use the game path" makes. A copy's own path (edgefx\\...) says nothing of where it
+ * belongs, so a copy of one of the game's effects goes by the one it came from (the owner, 2026-12-19).
+ */
+export const homePath = (asset: Pick<Asset, 'main'> & { from?: string }): string => (asset.main.startsWith(DESK_FOLDER) && asset.from && isGames(asset.from) ? asset.from : asset.main);
 
 /** Where every EDGE tool finds the Library's root: %APPDATA%\EDGE\library.json. EDGE_LIBRARY_CONFIG for tests. */
 export const libraryConfig = () => process.env.EDGE_LIBRARY_CONFIG ?? path.join(process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'), 'EDGE', 'library.json');

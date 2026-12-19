@@ -59,7 +59,7 @@ One folder of your own that every EDGE tool shares, for work you keep: [The EDGE
 
 1. The first time any EDGE tool needs the Library, where its folder goes.
 2. Which of your folders in it the effect goes in. The one used last comes first, and **New Folder...** makes one.
-3. **In that folder**, or **Use the game path**, which puts it in the game's own folders under the one you picked.
+3. **In that folder**, or **Use the game path**, which puts it in the game's own folders under the one you picked, made if they are missing: those of the effect it was copied from, such as `base/fx/_library/fire`.
 
 An effect already in the Library is replaced where it is, with its version raised, after asking. A project that took the older version shows **Refresh from Library** beside it.
 

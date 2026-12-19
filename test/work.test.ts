@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 import { copyEffect } from '../src/work/copy.ts';
-import { addToLibrary, copyName, deskFolders, deskItems, folderProblem, intoDeskFolder, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
+import { addToLibrary, copyName, deskFolders, deskItems, folderProblem, homePath, intoDeskFolder, deskPath, libraryFolders, libraryItems, libraryRoot, libraryToDesk, nameProblem, newOnDesk, onDesk, renameOnDesk, renameProblem, safeFolder, safeId, setLibraryRoot } from '../src/work/items.ts';
 import { type Project, fileInProject, newer, noteOf, pathInProject, pathOutOfProject, projectFiles, readNote, setNote } from '../src/work/project.ts';
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-work-'));
@@ -203,4 +203,10 @@ test('folders on the Desk: a group goes into one, made again in place, and an ef
   assert.deepEqual(deskFolders(root), []); // an empty folder goes
   for (const bad of ['', '火', 'a/b', 'x.asset', 'dot.']) assert.ok(folderProblem(bad), bad);
   assert.equal(folderProblem('Songbird, blue'), undefined);
+});
+
+test('Use the game path: a copy goes by the effect it came from, and what has a path of its own by that', () => {
+  assert.equal(homePath({ main: 'edgefx\\test_fire.effect', from: 'base\\fx\\_library\\fire\\lib_fire_medium.effect' }), 'base\\fx\\_library\\fire\\lib_fire_medium.effect');
+  assert.equal(homePath({ main: 'edgefx\\mine.effect' }), 'edgefx\\mine.effect');
+  assert.equal(homePath({ main: 'my_mod\\fx\\a.effect', from: 'base\\fx\\a.effect' }), 'my_mod\\fx\\a.effect');
 });
