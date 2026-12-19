@@ -6,7 +6,7 @@ import { EffectsView, type Node } from './effectsView.ts';
 import { Hub, type Shown } from './hub.ts';
 import { DOCS_URL, LIBRARY_URL, PLAY_URL, WORK_URL } from './links.ts';
 import { EffectPage } from './page.ts';
-import { NotPlayed, requestFor } from './play.ts';
+import { NotPlayed, requestFor, whereWords } from './play.ts';
 import { redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile, report } from './particles/check.ts';
@@ -112,9 +112,9 @@ export function activate(context: vscode.ExtensionContext): void {
           out.appendLine(`Tried in the game: ${e.file ?? e.path}${only && `, only ${only}`}`);
           playing(); // the swap stopped what played before
         }
-        await hub.play(request);
+        const played = await hub.play(request);
         playing(only ? `${only} of ${e.name}` : e.name);
-        EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play in the Game plays all of it.' : ''}`);
+        EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${whereWords(request, played)}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play in the Game plays all of it.' : ''}`);
       } catch (err) {
         if (err instanceof NotPlayed) await notPlayed(err);
         else throw err;

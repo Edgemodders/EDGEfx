@@ -96,10 +96,27 @@ async function ready(file: string): Promise<void> {
   if (older(version, APP_VERSION)) throw new NotPlayed('olderApp', `EDGEfx's app in the game is ${version}; this EDGEfx needs ${APP_VERSION}.`);
 }
 
-/** Plays an effect in front of V, in place of the one before. */
-export async function play(request: PlayRequest, file = channelFile()): Promise<void> {
+/** Where an effect went, when it was sent where V looks. */
+export interface Played {
+  onSurface?: boolean;
+  /** Metres from the camera, and how far up it looks, in degrees (down is below 0). */
+  metres?: number;
+  pitch?: number;
+}
+
+/** Plays an effect in front of V or where V looks, in place of the one before. */
+export async function play(request: PlayRequest, file = channelFile()): Promise<Played> {
   await ready(file);
-  await callApp('play', [request], file);
+  return (await callApp<Played | null>('play', [request], file)) ?? {};
+}
+
+/** Where it plays, in words. */
+export function whereWords(request: Pick<PlayRequest, 'where' | 'ahead'>, played: Played = {}): string {
+  if (request.where !== 'look') return `${request.ahead} m in front of V`;
+  if (played.metres === undefined) return 'where V looks';
+  const up = played.pitch ?? 0;
+  const way = up > 2 ? `, looking ${up} degrees up` : up < -2 ? `, looking ${-up} degrees down` : ', looking level';
+  return played.onSurface ? `where V looks, ${played.metres.toFixed(1)} m away${way}` : `in the air ${Math.round(played.metres)} m away, since V looks at nothing solid${way}`;
 }
 
 /** Puts EDGEfx's own archive into the running game (Try in Game). The app has to be one that can. */

@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, matches, readCatalog, saveCatalog, wanted } from '../effects/catalog.ts';
 import { describeEffect } from '../effects/describe.ts';
 import { checkFile, report } from '../particles/check.ts';
-import { play, requestFor, stop, swap } from '../play.ts';
+import { play, requestFor, stop, swap, whereWords } from '../play.ts';
 import { prepare } from '../work/tryIt.ts';
 import { applyChanges, colour, said } from '../work/changeIt.ts';
 import type { Change } from '../particles/change.ts';
@@ -166,8 +166,8 @@ export async function playIt(host: Host, a: { path?: string; file?: string; ahea
     request.path = tried.path;
     solo = tried.kept;
   }
-  await game.play(request);
-  return { playing: file ?? at, where: request.where === 'look' ? 'where V looks' : `${request.ahead} m in front of V`, ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
+  const played = await game.play(request);
+  return { playing: file ?? at, where: whereWords(request, played), ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
 }
 
 export async function change(host: Host, a: { file: string; changes: { what: 'size' | 'count' | 'life' | 'speed' | 'colour' | 'hue'; times?: number; colour?: string; shift?: number }[]; emitter?: number }) {

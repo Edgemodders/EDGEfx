@@ -6,7 +6,7 @@ import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, test } from 'node:test';
-import { APP, APP_VERSION, type NotPlayed, older, play, requestFor, stop } from '../src/play.ts';
+import { APP, APP_VERSION, type NotPlayed, older, play, requestFor, stop, whereWords } from '../src/play.ts';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-'));
 const door = path.join(dir, 'editor.json');
@@ -70,4 +70,10 @@ test('where an effect plays suits its kind; one that ends starts again, a beam h
   assert.deepEqual(requestFor({ ...e, kind: 'Explosions', loops: false, length: 5 }), { path: 'a.effect', ahead: 12, up: 0.3, again: 6 });
   assert.deepEqual(requestFor({ ...e, kind: 'Lights and lasers', beams: true }, 8), { path: 'a.effect', ahead: 8, up: 1.2, target: 2 });
   assert.equal(requestFor({ ...e, loops: false, length: 600 }).again, 30);
+});
+
+test('where it went is said in words, with how far and which way V looked', () => {
+  assert.equal(whereWords({ where: 'ahead', ahead: 4 }), '4 m in front of V');
+  assert.equal(whereWords({ where: 'look', ahead: 4 }, { onSurface: true, metres: 12.34, pitch: 25 }), 'where V looks, 12.3 m away, looking 25 degrees up');
+  assert.equal(whereWords({ where: 'look', ahead: 4 }, { onSurface: false, metres: 40, pitch: -1 }), 'in the air 40 m away, since V looks at nothing solid, looking level');
 });

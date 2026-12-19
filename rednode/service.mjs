@@ -25,12 +25,6 @@ const bits = (metres) => ({ Bits: Math.round(metres * 131072) }); // the game's 
 const FAR = 40; // metres a look reaches
 const SOLID = ['Static', 'Terrain', 'Dynamic'];
 
-/** A vector turned by a quaternion. */
-function turned([x, y, z], { i, j, k, r }) {
-  const [tx, ty, tz] = [2 * (j * z - k * y), 2 * (k * x - i * z), 2 * (i * y - j * x)];
-  return [x + r * tx + (j * tz - k * ty), y + r * ty + (k * tx - i * tz), z + r * tz + (i * ty - j * tx)];
-}
-
 /** Where the camera's line first meets the world, a little in front of it; or as far as it reaches. */
 async function looked() {
   const cameras = await api.GameInstance.GetCameraSystem(game.instance);
@@ -38,11 +32,15 @@ async function looked() {
   const t = r?.out?.transform;
   if (!r?.result || !t) throw new Error('The game gave no camera to look along');
   const from = [t.position.X, t.position.Y, t.position.Z];
-  const ahead = turned([0, 1, 0], t.orientation);
+  const f = await cameras.GetActiveCameraForward(); // the crosshair's line, as REDnode's VATS spike aims on 2.5
+  const ahead = [f?.X, f?.Y, f?.Z];
+  if (!ahead.every(Number.isFinite)) throw new Error('The game did not say where the camera looks');
   const to = from.map((v, n) => v + ahead[n] * FAR);
   const hit = await world.ray({ x: from[0], y: from[1], z: from[2] }, { x: to[0], y: to[1], z: to[2] }, { groups: SOLID });
   const reach = hit ? Math.max(0, hit.distance - 0.05) : FAR; // just off the wall, so the effect is not inside it
-  return { at: from.map((v, n) => v + ahead[n] * reach), hit: !!hit, ahead };
+  const pitch = Math.round((Math.asin(Math.max(-1, Math.min(1, ahead[2]))) * 180) / Math.PI);
+  console.log(`V looks ${pitch} degrees up from ${from.map((v) => v.toFixed(1))}: ${hit ? `${hit.group} ${hit.distance.toFixed(1)} m away` : `nothing within ${FAR} m`}`);
+  return { at: from.map((v, n) => v + ahead[n] * reach), hit: !!hit, metres: reach, pitch };
 }
 
 const number = (v, low, high, or) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(high, Math.max(low, v)) : or);
@@ -90,11 +88,10 @@ export function play(request) {
     const f = await v.GetWorldForward();
     const l = Math.hypot(f.X, f.Y) || 1;
     let at;
-    let surface = null;
+    let seen = null;
     if (request.where === 'look') {
-      const seen = await looked();
+      seen = await looked();
       at = seen.at;
-      surface = seen.hit;
     } else {
       const p = await v.GetWorldPosition();
       at = [p.X + (f.X / l) * ahead, p.Y + (f.Y / l) * ahead, p.Z + up];
@@ -115,7 +112,7 @@ export function play(request) {
     let left = MOST;
     if (again) one.timer = setInterval(() => { if (now !== one || left-- <= 0) clearInterval(one.timer); else start(one).catch(() => clearInterval(one.timer)); }, again * 1000);
     console.log(`Playing ${path}${again ? `, again every ${again} s` : ''}`);
-    return { playing: path, at, ...(surface === null ? {} : { onSurface: surface }) };
+    return { playing: path, at, ...(seen ? { onSurface: seen.hit, metres: seen.metres, pitch: seen.pitch } : {}) };
   });
 }
 

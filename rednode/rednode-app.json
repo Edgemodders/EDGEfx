@@ -1,7 +1,7 @@
 {
   "id": "edgefx",
   "name": "EDGEfx",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Edgemodders",
   "description": "Plays effects for EDGEfx, the effects editor in VS Code: press Play there. It has no window. To play a copy of your own it swaps EDGEfx's small archive into the running game (archives permission); an effect stays until it is stopped, another is played, or a save loads.",
   "service": "service.mjs",

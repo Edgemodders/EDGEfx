@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 const said: string[] = [];
 const state = { player: true, entity: true, spawned: 0 };
 let app: { hello(): { version: string }; play(r: unknown): Promise<any>; stop(): Promise<{ stopped: boolean }>; swap(f: unknown): Promise<any> };
-const look = { hit: true as boolean, swap: { reloaded: ['x'], failed: [] as string[] } };
+const look = { ahead: { X: -1, Y: 0, Z: 0 } as any, hit: true as boolean, swap: { reloaded: ['x'], failed: [] as string[] } };
 
 // What REDnode's `rednode` package gives, as far as the app uses it.
 const rednode = {
@@ -25,8 +25,8 @@ const rednode = {
   },
   archives: { reload: async (files: string[]) => { said.push(`swap ${files.join()}`); return { ...look.swap, ms: 140 }; } },
   api: {
-    // The camera at 10, 20, 6.6 looks along +Y, turned a quarter to the left (around Z): along -X.
-    GameInstance: { GetCameraSystem: async () => ({ GetActiveCameraWorldTransform: async () => ({ result: true, out: { transform: { position: { X: 10, Y: 20, Z: 6.6 }, orientation: { i: 0, j: 0, k: Math.SQRT1_2, r: Math.SQRT1_2 } } } }) }) },
+    // The camera at 10, 20, 6.6 looks along -X, and up when asked.
+    GameInstance: { GetCameraSystem: async () => ({ GetActiveCameraWorldTransform: async () => ({ result: true, out: { transform: { position: { X: 10, Y: 20, Z: 6.6 }, orientation: { i: 0, j: 0, k: Math.SQRT1_2, r: Math.SQRT1_2 } } } }), GetActiveCameraForward: async () => look.ahead }) },
     $out: { $out: true },
     GetPlayer: async () => (state.player ? { GetWorldPosition: async () => ({ X: 10, Y: 20, Z: 5 }), GetWorldForward: async () => ({ X: 0, Y: 1, Z: 0 }) } : null),
     $new: async (type: string, props: any) => {
@@ -49,7 +49,7 @@ before(async () => {
   fs.copyFileSync('rednode/service.mjs', path.join(dir, 'service.mjs'));
   app = await import(pathToFileURL(path.join(dir, 'service.mjs')).href);
 });
-beforeEach(async () => { await app?.stop(); said.length = 0; Object.assign(look, { hit: true, swap: { reloaded: ['x'], failed: [] } }); Object.assign(state, { player: true, entity: true, spawned: 0 }); });
+beforeEach(async () => { await app?.stop(); said.length = 0; Object.assign(look, { ahead: { X: -1, Y: 0, Z: 0 }, hit: true, swap: { reloaded: ['x'], failed: [] } }); Object.assign(state, { player: true, entity: true, spawned: 0 }); });
 
 test('an effect plays from an object of its own in front of V, and stops with it', async () => {
   await app.play({ path: 'a\\b.effect', ahead: 4, up: 1 });
@@ -99,10 +99,17 @@ test('where V looks: on the wall a line from the camera meets, just off it; or a
   const r = await app.play({ path: 'wall.effect', where: 'look' });
   assert.equal(said[0], 'look from 10.0,20.0,6.6 to -30.0,20.0,6.6');
   assert.match(said[1], /^object 1 at 4\.[01],20\.0,6\.6 turned 0$/); // 5 cm off the wall at x 4
-  assert.equal(r.onSurface, true);
+  assert.deepEqual([r.onSurface, r.metres, r.pitch], [true, 5.95, 0]);
   look.hit = false;
   assert.equal((await app.play({ path: 'air.effect', where: 'look' })).onSurface, false);
   assert.match(said.find((s) => s.startsWith('object 2'))!, /^object 2 at -30\.0,20\.0,6\.6/);
+  // Up at a wall, 30 degrees: it goes up there, not to the ground.
+  Object.assign(look, { hit: true, ahead: { X: -Math.cos(Math.PI / 6), Y: 0, Z: 0.5 } });
+  const up = await app.play({ path: 'high.effect', where: 'look' });
+  assert.equal(up.pitch, 30);
+  assert.ok(Math.abs(up.at[2] - (6.6 + 5.95 / 2)) < 1e-6);
+  look.ahead = {};
+  await assert.rejects(app.play({ path: 'a.effect', where: 'look' }), /where the camera looks/);
 });
 
 test('swap puts an archive in the game, after taking what plays away, and says when the game refuses it', async () => {
