@@ -12,7 +12,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Partly run, 2026-12-15: ran by script on 0.0.3 with the real REDcode, as expected, but for step 8's end (the Recycle Bin); step 1's look is a yes from the owner (2026-12-16). Steps 10 to 12, new in 0.0.5, ran by script on 2026-12-16, as expected. Step 13: not run |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Built 2026-12-18, not run |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Built 2026-12-18 (0.0.12). By script: pass. By hand: no run in the game's log yet |
-| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | **Not passed.** The owner's runs of 2026-12-19: on 0.0.13, Where V looks played on the ground in place of the wall, and a copy played after a Solo showed only the Solo's part; on 0.0.14, one part alone looked like the whole fire. Changed in 0.0.15, not run |
+| [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
@@ -156,6 +156,16 @@ Also in 0.0.14: the app for REDnode is copied to one folder for every version, s
 | Play Only This on the third emitter, on 0.0.14, "seemed to play the full effect", "but it could just be me not seeing it properly" | **Not known.** The file sent last was read back: the other six make no particles, on both sides. The log has five presses in three seconds, since no button showed it was pressed | A press shows, and one goes to the game at a time. [One part alone, in pictures](#one-part-alone-in-pictures) settles what the game draws |
 
 **By script, 2026-12-19, on 0.0.15:** 81 unit tests; `npm run smoke`, 51 of 51; `npm run smoke:mcp`, 17 of 17.
+
+**The owner's run, 2026-12-19, on 0.0.17, in the F5 window:** "Test 4 all worked from what I could tell." The logs agree:
+
+| Step | In the logs |
+|---|---|
+| 3, Where V looks | "V looks 20 degrees up", "Static 6.5 m away": it met a wall |
+| 4, one part | The copy, "only heat" |
+| 5, the whole copy after it | The whole copy, swapped in under the same path. Heat alone has no flames, so flames after it are the new version |
+
+So a swap shows the new version under one path. Why the first runs failed is still not known: the aim and the path both changed since.
 
 **Before:** EDGEfx 0.0.15, in the F5 window or installed. The game with REDnode, REDswap and Codeware, a save loaded, V near a wall. In REDnode's Development folders, `%LOCALAPPDATA%\EDGEfx\rednode` (written out in full) in place of the folder from 0.0.13.
 
