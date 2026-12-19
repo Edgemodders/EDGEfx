@@ -25,6 +25,7 @@ const extension = {
   entryPoints: ["src/extension.ts"],
   outfile: "dist/extension.js",
   external: ["vscode"],
+  metafile: true,
 };
 
 const server = {
@@ -41,7 +42,7 @@ const server = {
 };
 
 /** The npm packages a bundle holds, each with its version, license and license text, to go with it. */
-function notices(metafile) {
+function notices(metafile, what) {
   const dirs = new Set();
   for (const input of Object.keys(metafile.inputs)) {
     const m = /^(.*?node_modules[\\/](?:@[^\\/]+[\\/])?[^\\/]+)/.exec(input);
@@ -53,12 +54,17 @@ function notices(metafile) {
     const text = file ? fs.readFileSync(path.join(dir, file), "utf8").trim() : `License: ${pkg.license ?? "see the package"}`;
     return `${pkg.name} ${pkg.version} (${pkg.license ?? "unknown"})\n\n${text}`;
   });
-  return `Third-party software in EDGEfx's MCP server (edgefx-mcp), bundled into one file:\n\n${parts.join(`\n\n${"-".repeat(72)}\n\n`)}\n`;
+  return `Third-party software in ${what}, bundled into one file:\n\n${parts.join(`\n\n${"-".repeat(72)}\n\n`)}\n`;
+}
+
+async function buildExtension() {
+  const result = await esbuild.build(extension);
+  fs.writeFileSync("dist/THIRD-PARTY-NOTICES.txt", notices(result.metafile, "EDGEfx's extension"));
 }
 
 async function buildServer() {
   const result = await esbuild.build(server);
-  const text = notices(result.metafile);
+  const text = notices(result.metafile, "EDGEfx's MCP server (edgefx-mcp)");
   fs.writeFileSync("packages/edgefx-mcp/THIRD-PARTY-NOTICES.txt", text);
   fs.mkdirSync("dist/mcp", { recursive: true });
   fs.copyFileSync(server.outfile, "dist/mcp/edgefx-mcp.cjs");
@@ -78,4 +84,4 @@ const testBuild = {
 
 if (tests) await esbuild.build(testBuild);
 else if (watch) await (await esbuild.context(extension)).watch();
-else await Promise.all([esbuild.build(extension), buildServer()]);
+else await Promise.all([buildExtension(), buildServer()]);

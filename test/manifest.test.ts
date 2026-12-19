@@ -18,7 +18,7 @@ test('the docs link is the site package.json names', () => {
 test('every command and view the manifest names is registered, and no other', () => {
   const registered = (call: string) => [...code.matchAll(new RegExp(`${call}\\('([^']+)'`, 'g'))].map((m) => m[1]).sort();
   assert.deepEqual(registered('command'), pkg.contributes.commands.map((c: { command: string }) => c.command).sort());
-  assert.deepEqual(registered('createTreeView'), pkg.contributes.views.edgefx.map((v: { id: string }) => v.id).sort());
+  assert.deepEqual(registered('createTreeView'), pkg.contributes.views.edgefx.filter((v: { type?: string }) => v.type !== 'webview').map((v: { id: string }) => v.id).sort());
 });
 
 test('every command a menu uses is there, and the pictures are', () => {

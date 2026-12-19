@@ -166,6 +166,7 @@ function movement(get: (name: string) => Json | undefined, resolve: Resolve): st
     const r = m && single(resolve(m.outerRadius));
     if (!m || !r) continue;
     const force = single(resolve(m.forceScale));
+    if (r.hi === 0) continue; // from one spot
     const across = `a ${shape} ${metres(2 * r.hi)} across`;
     if (m.velocity && force && force.hi > 0) places.push(`thrown out from ${across} (force ${between(force.lo, force.hi, num)})`);
     else places.push(`from ${across}`);

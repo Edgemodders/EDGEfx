@@ -10,7 +10,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
-| [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | The sheets are made and read as one motion on the PC, 2026-12-19. Not seen in the game |
+| [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
+| [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Built 2026-12-19 (0.0.26). By script: pass, with a stand-in for the image service. By hand: not run |
 | [Another picture](#another-picture) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.25, the owner's run: a sheet of the game's and an image of their own both show. On 0.0.24 the effect's page could not show one's own image |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Pass, 2026-12-19, on 0.2.0, the owner's run: both questions answered, in 72 pictures. The first run, on 0.1.0, drew nothing, the test's own fault |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
@@ -115,6 +116,30 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play Only This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
 
+## Create, and From Words
+
+**Build:** EDGEfx 0.0.26. [Create a new effect](create.md) says what it does. Asked for by the owner on 2026-12-19: a Create view as EDGEanim has it, with a template to start from beside the description.
+
+**How a plain effect is made:** from one small effect of the game's, the one the picture sheets test and the trial played, with its settings replaced. New since those: the loop (a loop entry, a marker on the timeline, and an emitter that runs on, as 68 of the game's looping effects were seen to have it), many at once, and rising. **Those three are not seen in the game.**
+
+**By script, 2026-12-19:**
+
+- 106 unit tests.
+- `tools/probes/create-check.mjs`: the four plain effects read back the same, their packed copies agree, and their pages say what was asked. The ten of the game's are there and take a colour.
+- `npm run smoke`: 87 of 87. A description fills in the form, Make puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: **no picture was paid for, and the real service is not tried through these buttons.**
+
+**Before:** the F5 window with EDGEfx 0.0.26, and the game with EDGEfx's app. Steps 2 and 6 each cost you about $0.11 at OpenAI.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open EDGEfx's side bar | **Create** on top. If it is short, drag its lower edge down |
+| 2 | Type `a burst of purple magic with curling sparks`. Press **Make, about $0.11**. The first time, REDcode asks whether EDGEfx may use your key: **Allow** | **Start from** turns to One burst and **Colour** to Purple as you type. After about a minute the effect's page opens, with its picture |
+| 3 | **Play in the Game** | **Look:** does it look like what you described, in purple? |
+| 4 | In Create, empty the description. Pick **Rising, again and again** and **Green**, press **Start Without Words**, then **Play in the Game** | **Look:** does green smoke keep rising, one puff after another, with no gaps? |
+| 5 | The same with **Many at once, scattered** | **Look:** are there many small puffs around one spot? |
+| 6 | Pick **Fire, small**, press **Start Without Words**. On its first part press **Picture...**, then **From Words...**, describe a flame, and press **Make** | After about a minute your picture plays on top, and is under **Made from your words** |
+| 7 | **Save and Play** | **Look:** does the fire still look like a fire, with your flames in it? |
+
 ## A sheet from words, the trial
 
 **The question:** do the frames of a sheet made from words read as one motion? Agreed by the owner on 2026-12-19, with at most US$2 to spend on their own keys.
@@ -135,6 +160,8 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 - A picture moved by a script looks like a still picture that swells. It is cheaper, and the weaker one by eye.
 - Not tried, since the first way worked: a first frame to follow, and frame by frame.
 - **Spent: US$0.77** of 2. The prices are worked out from the tokens used and rates read on other sites than the services' own, so they are near, not exact.
+
+**The owner's run, 2026-12-19:** "Sitting 8 all worked". The log shows all five played.
 
 **In the game:** five effects in the owner's Desk folder **From words**, each one large particle of 1.6 m, 3 seconds long, three times over. Made by `tools/words/to-desk.mjs` in the probe's folder, outside this repo; each reads back the same, with its packed copy in agreement.
 

@@ -15,6 +15,7 @@ import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writePng } from '../../src/work/png.ts';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
@@ -62,13 +63,30 @@ const rednode = http.createServer((req, res) => {
 await new Promise((r) => rednode.listen(0, '127.0.0.1', r));
 fs.mkdirSync(path.join(T, 'local', 'REDnode'), { recursive: true });
 fs.writeFileSync(path.join(T, 'local', 'REDnode', 'editor.json'), JSON.stringify({ port: rednode.address().port, token: 'smoke' }));
+// A stand-in for the image service: it draws a disc that grows, 8 by 8 frames of it, and keeps what it is asked. Nothing is paid for.
+const drawn = [];
+const images = http.createServer((req, res) => {
+  let body = '';
+  req.on('data', (d) => { body += d; });
+  req.on('end', async () => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (req.url === '/v1/models') { res.end(JSON.stringify({ data: [{ id: 'gpt-image-2.6-sunburst' }] })); return; }
+    drawn.push({ auth: req.headers.authorization, ...JSON.parse(body) });
+    await new Promise((r) => setTimeout(r, 1500));
+    const [side, cell] = [512, 64];
+    const data = new Uint8Array(side * side * 4).fill(255);
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) { const n = Math.floor(y / cell) * 8 + Math.floor(x / cell); const v = Math.hypot((x % cell) - 32, (y % cell) - 32) < 4 + n * 0.3 ? 220 : 0; data.set([v, v, v], (y * side + x) * 4); }
+    res.end(JSON.stringify({ data: [{ b64_json: writePng({ width: side, height: side, data }).toString('base64') }], usage: { output_tokens: 1 } }));
+  });
+});
+await new Promise((r) => images.listen(0, '127.0.0.1', r));
 const mod = path.join(T, 'mod');
 const library = path.join(T, 'library');
 fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
 fs.mkdirSync(library);
 fs.mkdirSync(path.join(T, 'edge'));
 fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: library }));
-Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
+Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
 const dirs = ['--user-data-dir', path.join(T, 'ud'), '--extensions-dir', path.join(T, 'ex')];
 
 // A VS Code started from another folder registers itself as the vscode:// link handler of this
@@ -164,8 +182,14 @@ try {
   };
   const dialog = async (button) => { const ok = await click(`[...document.querySelectorAll('.monaco-dialog-box .monaco-button')].find((b) => b.innerText.trim() === ${JSON.stringify(button)})`); await wait(400); return ok; };
   const rows = "[...document.querySelectorAll('.sidebar .monaco-list-row')].map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())";
-  const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 4 ? h : null; })()");
-  check(heads?.join(' ') === 'desk project library effects', `the side bar has its views: ${heads}`);
+  const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 5 ? h : null; })()");
+  check(heads?.join(' ') === 'create desk project library effects', `the side bar has its views: ${heads}`);
+  await wait(1500);
+  await shoot('create-first.png');
+  const create = "document.getElementById('active-frame')?.contentDocument?.getElementById('create')";
+  check(await frame(`(() => { const m = ${create}; return m && !m.querySelector('.notice').hidden && m.querySelector('[data-create="words"]').hidden && /Add Key/.test(m.querySelector('.notice').innerText); })()`), 'Create, with no key, offers to add one');
+  const header = (name) => `${pane(name)}?.querySelector('.pane-header')`;
+  await click(header('Create')); // closed, to leave the lists room
   const server = path.join(T, 'local', 'EDGEfx', 'server', 'edgefx-mcp.cjs');
   for (let i = 0; i < 40 && !fs.existsSync(server); i++) await wait(250); // EDGEfx may still be starting
   check(fs.existsSync(server) && fs.readFileSync(server).equals(fs.readFileSync(path.join(T, 'ex', fs.readdirSync(path.join(T, 'ex')).find((d) => d.startsWith('edgemodders.edgefx-')), 'dist', 'mcp', 'edgefx-mcp.cjs'))), 'the MCP server is put in its place for assistants');
@@ -228,7 +252,7 @@ try {
 
     // The buttons answer the mouse: pointed at, and held down (let go beside it, so nothing is asked).
     const spot = async (selector) => {
-      const frame = await run("(() => { const r = [...document.querySelectorAll('iframe.webview')].map((x) => x.getBoundingClientRect()).find((x) => x.width > 0); return r && { x: r.x, y: r.y }; })()");
+      const frame = await run("(() => { const r = [...document.querySelectorAll('iframe.webview')].map((x) => x.getBoundingClientRect()).filter((x) => x.width > 0).sort((a, b) => b.width - a.width)[0]; return r && { x: r.x, y: r.y }; })()"); // the widest: Create is one too, in the side bar
       const r = await inner(`(() => { const b = ${doc}.querySelector('${selector}').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
       return { x: frame.x + r.x, y: frame.y + r.y };
     };
@@ -401,6 +425,8 @@ try {
     check(fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length === 4, 'and all four are in the project');
     check(await rowButton('Desk', 'Recoloured green', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(folder), 'removing the folder asks, and Cancel leaves it');
 
+    await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'Recoloured green')?.querySelector('.monaco-tl-twistie')`); // closed, or it hides the rows below it
+    await wait(400);
     check(await rowButton('Desk', 'My Blue Fire', 'Add to Library'), 'Add to Library, on the Desk');
     await type(null); // the top folder
     await type(null); // right in it
@@ -421,6 +447,54 @@ try {
     check(await until("[...document.querySelectorAll('.notification-toast')].some((e) => /is now the Library.s version 2/.test(e.innerText)) || null"), 'and says so');
     check(await rowButton('Desk', 'My Blue Fire', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(desk), 'Remove from the Desk asks, and Cancel leaves it');
 
+    // Create: from words, then without.
+    await key('F1');
+    await type('>EDGEfx: New Effect');
+    await wait(800);
+    await frame(`(() => { const m = ${create}; if (!m) return; m.querySelector('[data-create="key"]').click(); return true; })()`);
+    const fill = (name, value) => `(() => { const m = ${create}; if (!m) return; const x = m.querySelector('[name="${name}"]'); x.value = ${JSON.stringify(value)}; x.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
+    await frame(fill('words', 'green smoke rising from a vent'));
+    let form;
+    for (let i = 0; i < 20 && form?.start !== 'rising'; i++) { await wait(200); form = await frame(`(() => { const m = ${create}; return m && { start: m.querySelector('[name="start"]').value, colour: m.querySelector('[name="colour"]').value, make: m.querySelector('[data-create="words"]').hidden ? '' : m.querySelector('[data-create="words"]').innerText }; })()`); }
+    check(form?.start === 'rising' && form.colour === 'green' && form.make === 'Make, about $0.11', `the words fill in the form, and the button has the price: ${JSON.stringify(form)}`);
+    await shoot('create.png');
+    await frame(`(() => { const b = ${create}?.querySelector('[data-create="words"]'); if (!b) return; b.click(); b.click(); return true; })()`);
+    const words = path.join(T, 'local', 'EDGEfx', 'desk', 'green_smoke_rising_vent.effect.asset');
+    for (let i = 0; i < 60 && !fs.existsSync(path.join(words, 'asset.json')); i++) await wait(250);
+    const ofWords = (f) => path.join(words, 'source', 'archive', 'edgefx', f);
+    check(fs.existsSync(ofWords('green_smoke_rising_vent.effect')) && fs.existsSync(ofWords('green_smoke_rising_vent_picture.xbm')), 'Make puts the effect on the Desk with its picture');
+    check(drawn.length === 1 && drawn[0].auth === 'Bearer sk-smoke' && /Each cell shows green smoke rising from a vent/.test(drawn[0].prompt), `two quick presses draw, and pay, once (${drawn.length})`);
+    let its;
+    for (let i = 0; i < 30 && !its; i++) { await wait(300); its = await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; const h = d?.querySelector('h1')?.innerText; const x = d?.querySelector('img[data-picture$=\"green_smoke_rising_vent_picture.xbm\"]'); return h === 'Green Smoke Rising Vent' && x?.naturalWidth ? d.querySelector('.summary').innerText + ' ' + d.querySelector('.emitter p').innerText : null; })()"); }
+    check(/until it is stopped/.test(its ?? ''), `and its page opens, with the picture: ${its}`);
+    await wait(1500);
+    await shoot('created.png');
+    await frame(fill('start', 'fire_small'));
+    await frame(fill('colour', 'blue'));
+    await frame(`(() => { const m = ${create}; if (!m || !m.querySelector('[data-create="words"]').hidden) return; m.querySelector('[data-create="new"]').click(); return true; })()`);
+    const second = path.join(T, 'local', 'EDGEfx', 'desk', 'green_smoke_rising_vent_2.effect.asset');
+    for (let i = 0; i < 60 && !(fs.existsSync(path.join(second, 'asset.json')) && JSON.parse(fs.readFileSync(path.join(second, 'asset.json'), 'utf8')).version === 2); i++) await wait(250);
+    check(fs.existsSync(path.join(second, 'asset.json')) && JSON.parse(fs.readFileSync(path.join(second, 'asset.json'), 'utf8')).version === 2 && drawn.length === 1, 'Start Without Words copies a fire of the game, in the colour picked, and draws nothing');
+
+    // From Words..., on the Picture page of that fire.
+    let fire;
+    for (let i = 0; i < 30 && !fire; i++) { await wait(300); fire = await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Green Smoke Rising Vent 2') return; d.querySelector('[data-do=\"picture\"]').click(); return true; })()"); }
+    const of = `(document.getElementById('active-frame')?.contentDocument?.querySelector('main.picture .kind')?.innerText === 'Green Smoke Rising Vent 2' ? ${P} : undefined)`;
+    let offered;
+    for (let i = 0; i < 30 && !offered; i++) { await wait(300); offered = await frame(`(() => { const m = ${of}; if (!m) return; const s = m.querySelector('.words'); if (s.hidden) m.querySelector('[data-picture="words"]').click(); return { made: m.querySelectorAll('.made .card').length, price: m.querySelector('[data-picture="make"]').innerText }; })()`); }
+    check(offered?.made === 1 && offered.price === 'Make, about $0.11', `From Words... has the price, and the picture made before is offered: ${JSON.stringify(offered)}`);
+    await frame(`(() => { const m = ${of}; if (!m) return; const x = m.querySelector('[name="words"]'); x.value = 'a licking flame'; x.dispatchEvent(new Event('input')); m.querySelector('[data-picture="make"]').click(); return true; })()`);
+    let taken3;
+    for (let i = 0; i < 40 && !taken3; i++) { await wait(300); taken3 = await frame(`(() => { const m = ${of}; return m && /a licking flame, 64 pictures/.test(m.querySelector('.which').innerText) && m.querySelector('.made .card.on img')?.naturalWidth ? m.querySelector('.which').innerText : null; })()`); }
+    check(taken3 && drawn.length === 2, `a new one is drawn, shown and taken: ${taken3}`);
+    await wait(500);
+    await shoot('words.png');
+    await frame(`(() => { const m = ${of}; if (!m) return; m.querySelector('[data-picture="save"]').click(); return true; })()`);
+    const flame = path.join(second, 'source', 'archive', 'edgefx', 'green_smoke_rising_vent_2_picture.xbm');
+    for (let i = 0; i < 40 && !fs.existsSync(flame); i++) await wait(250);
+    check(fs.existsSync(flame), 'and Save puts it in the effect');
+    check(!fs.readdirSync(path.join(T, 'local', 'EDGEfx', 'made')).some((f) => fs.readFileSync(path.join(T, 'local', 'EDGEfx', 'made', f)).includes('sk-smoke')), 'the key is in none of the files kept');
+
     // The tabs come back after a window reload.
     const titles = "[...document.querySelectorAll('.tabs-container .tab .label-name')].map((e) => e.innerText)";
     const had = await run(titles);
@@ -439,9 +513,11 @@ try {
 } finally {
   socket?.close();
   rednode.close();
+  images.close();
   await wait(1500);
   if (code.exitCode === null) code.kill();
   rednode.closeAllConnections();
+  images.closeAllConnections();
 }
 log(failed ? `${failed} failed` : 'all passed');
 process.exitCode = failed ? 1 : 0;

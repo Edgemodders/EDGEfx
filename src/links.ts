@@ -6,3 +6,5 @@ export const PLAY_URL = `${DOCS_URL}play.html`;
 export const WORK_URL = `${DOCS_URL}desk-library.html`;
 /** The EDGE Library, the same for every EDGE tool: the wiki's page. */
 export const LIBRARY_URL = 'https://edgemodders.ai/wiki/library.html';
+/** The Create view (docs/create.md). */
+export const CREATE_URL = `${DOCS_URL}create.html`;

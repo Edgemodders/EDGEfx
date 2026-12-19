@@ -24,10 +24,21 @@ export interface Bridge {
   pack?(dir: string, outDir: string, modName: string): Promise<unknown>;
 }
 
+/** The AI service keys every EDGE tool shares. REDcode asks the modder once whether a tool may read one. */
+export interface Keys {
+  get(service: string, caller: string): Promise<string | undefined>;
+  /** Asks for a key in a password box, and keeps it for every tool. */
+  ask(service: string, caller: string): Promise<string | undefined>;
+  /** What is known of a key, never the key, and nothing is asked. */
+  status?(service: string, caller: string): Promise<{ set: boolean; unreadable: boolean; access: 'allowed' | 'denied' | 'unasked' }>;
+  onDidChange?: vscode.Event<string>;
+}
+
 interface REDcodeApi {
   readonly apiVersion: 1;
   bridge(): Bridge | undefined;
   gamePath(): string | undefined;
+  readonly keys?: Keys;
   /** Opens a file in REDcode's CR2W editor, read-only for a game path. */
   openFile?(target: string): Promise<void>;
   /** The open project, and when another one is opened or it is closed. */

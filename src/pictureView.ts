@@ -4,7 +4,8 @@ import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { picturePage } from './effects/pictureHtml.ts';
+import { madeCard, madeKey, picturePage } from './effects/pictureHtml.ts';
+import { type KeyState, fixKey, fromWords, keyState } from './fromWords.ts';
 import type { Hub, Shown } from './hub.ts';
 import type { Play } from './particles/sheet.ts';
 import { game } from './redcode.ts';
@@ -12,10 +13,11 @@ import { frameOf } from './webview.ts';
 import { applyChanges, said } from './work/changeIt.ts';
 import { newPicturePath, readPicture, rootOf, writeTexture } from './work/ownPicture.ts';
 import { resize, writePng } from './work/png.ts';
+import { type Kind, madeBefore, madeRoot } from './work/words.ts';
 
 export interface PictureState { entry: Shown; at: number }
 
-interface Message { do?: string; path?: string; own?: string; columns?: number; rows?: number; how?: string; number?: number; play?: boolean }
+interface Message { do?: string; path?: string; own?: string; columns?: number; rows?: number; how?: string; number?: number; play?: boolean; words?: string; kind?: Kind; state?: KeyState }
 
 export class PicturePage {
   private static open: PicturePage | undefined;
@@ -37,6 +39,9 @@ export class PicturePage {
       if (m.do === 'sheet' && m.path) void this.sheet(m.path);
       if (m.do === 'ownPicture') this.pick().catch(told);
       if (m.do === 'setPicture') this.save(m).catch(told);
+      if (m.do === 'wordsKey') this.key().catch(told);
+      if (m.do === 'fixKey') fixKey(m.state).then(() => this.key()).catch(told);
+      if (m.do === 'makePicture') this.make(m).catch(told);
     });
   }
 
@@ -58,7 +63,7 @@ export class PicturePage {
     this.panel.title = `Picture: ${e.name}`;
     const { sheets } = await this.hub.catalog();
     const state: PictureState = { entry, at: this.at };
-    this.panel.webview.html = this.frame(picturePage(entry.name, e, sheets.filter((s) => s.role === this.role)), state);
+    this.panel.webview.html = this.frame(picturePage(entry.name, e, sheets.filter((s) => s.role === this.role), madeBefore()), state);
   }
 
   private src(file: string | undefined): string | undefined {
@@ -67,20 +72,38 @@ export class PicturePage {
 
   /** A sheet for the gallery: the game's, or one of the effect's own on disk. */
   private async sheet(p: string): Promise<void> {
-    const file = this.entry && await this.hub.pictureOf(this.entry, p, true);
+    const file = p.startsWith('made:') ? await this.small(this.own.get(p) ?? path.join(madeRoot(), path.basename(p.slice(5)))).catch(() => undefined) : this.entry && await this.hub.pictureOf(this.entry, p, true);
+    if (file && p.startsWith('made:')) this.own.set(p, path.join(madeRoot(), path.basename(p.slice(5))));
     void this.panel.webview.postMessage({ sheet: p, src: this.src(file) });
+  }
+
+  /** An image on disk, small enough for the page, where the page may load it from. Made once. */
+  private async small(file: string): Promise<string> {
+    const thumb = path.join(this.hub.pictures, `own-${crypto.createHash('sha1').update(`${file}|${fs.statSync(file).mtimeMs}`).digest('hex')}.png`);
+    if (fs.existsSync(thumb)) return thumb;
+    const { bridge } = await game();
+    const p = await readPicture(bridge, file, this.hub.pictureStaging);
+    const by = Math.min(1, 512 / Math.max(p.width, p.height));
+    fs.mkdirSync(path.dirname(thumb), { recursive: true });
+    fs.writeFileSync(thumb, writePng(resize(p, Math.max(1, Math.round(p.width * by)), Math.max(1, Math.round(p.height * by)))));
+    return thumb;
+  }
+
+  private async key(): Promise<void> { void this.panel.webview.postMessage({ key: await keyState() }); }
+
+  /** A new picture from words. It is shown and taken on the page; the effect changes only with Save. */
+  private async make(m: Message): Promise<void> {
+    const made = await fromWords(m.kind === 'one' ? 'one' : 'sheet', m.words ?? '');
+    const key = madeKey(made);
+    this.own.set(key, made.file);
+    void this.panel.webview.postMessage({ made: key, card: madeCard(made), src: this.src(await this.small(made.file)) });
   }
 
   private async pick(): Promise<void> {
     const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Use This Image', title: 'An image of your own: one picture, or a sheet of them in rows', filters: { Images: ['png', 'jpg', 'jpeg', 'tga', 'bmp', 'tif', 'tiff', 'dds'] } });
     const file = picked?.[0]?.fsPath;
     if (!file) return;
-    const { bridge } = await game();
-    const p = await readPicture(bridge, file, this.hub.pictureStaging);
-    const by = Math.min(1, 512 / Math.max(p.width, p.height));
-    const thumb = path.join(this.hub.pictures, `own-${crypto.createHash('sha1').update(`${file}|${fs.statSync(file).mtimeMs}`).digest('hex')}.png`);
-    fs.mkdirSync(path.dirname(thumb), { recursive: true });
-    fs.writeFileSync(thumb, writePng(resize(p, Math.max(1, Math.round(p.width * by)), Math.max(1, Math.round(p.height * by)))));
+    const thumb = await this.small(file);
     const name = path.basename(file);
     this.own.set(name, file);
     // A grid in the name, as the game's sheets have it: smoke_8x8.png.

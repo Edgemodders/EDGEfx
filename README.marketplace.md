@@ -12,7 +12,7 @@ What it does now:
 What it is heading for:
 
 - **Change.** Colour, size, how many, how long and how fast, in plain terms.
-- **Pictures.** Another picture sheet for the particles, picked or made from words.
+- **Pictures.** Another picture sheet for the particles: one of the game's, an image of your own, or one drawn from your description, which needs an OpenAI key of your own.
 
 What it needs:
 

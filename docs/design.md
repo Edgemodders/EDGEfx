@@ -169,7 +169,9 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 | **An effect from words** ("make these sparks blue and twice as wide") | An assistant with EDGEfx's MCP tools: find, describe, clone, change a value, try in game | The assistant's own |
 | **Describe an effect** | EDGEfx reads the file and says in plain words what it plays and when | None |
 
-Frames that read as one motion are the hard part of a sheet from words. A trial on 2026-12-19 made sheets of 64 frames as one picture of a grid, and by measure they are as steady as the game's own smoke ([testing.md](testing.md#a-sheet-from-words-the-trial)). **Not seen in the game.**
+Frames that read as one motion are the hard part of a sheet from words. A trial on 2026-12-19 made sheets of 64 frames as one picture of a grid, and by measure they are as steady as the game's own smoke ([testing.md](testing.md#a-sheet-from-words-the-trial)). They passed in the game the same day.
+
+**Built on 2026-12-19, in 0.0.26, its hand test not run:** **From Words...** on the Picture page, and the **Create** view ([Create a new effect](create.md)), at the owner's word: a description, or a template to start from, then the effect's own page. EDGEmat's core is on npm with the picture making in it (`generateImage`), so EDGEfx calls that, and nothing was needed of EDGEmat.
 
 ## Screen effects, later
 
@@ -207,7 +209,7 @@ Each becomes a `request` issue once the owner agrees. One was filed, EDGEbuilder
 |---|---|
 | REDbridge | Nothing for P-F: its file methods read and write both kinds. The packed copy's writer can be EDGEfx's own code, worked out from the game's files |
 | REDnode | Nothing for P-P: it plays, stops and swaps effects with what it has. A handle from the effects system called directly is lost at once; the game's own script operation keeps it, so EDGEfx plays through that |
-| EDGEmat | A frame sheet as an output of its texture making; the emitter's material opened in EDGEmat from EDGEfx |
+| EDGEmat | Nothing for a frame sheet: its core package draws the picture, and EDGEfx makes a sheet of it. Later, the emitter's material opened in EDGEmat from EDGEfx |
 | REDcode | The Project view convention; packing; perhaps the 3D view for a sketch later |
 | EDGEbuilder | An `effect` kind in the Library's shared rules: done 2026-12-15 ([#16](https://github.com/Edgemodders/EDGEbuilder/issues/16)); later, placing an effect in a scene |
 | EDGEweb | A dashboard entry (code `FX`), then a card, a platform section and a wiki section at the first release |

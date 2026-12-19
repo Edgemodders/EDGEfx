@@ -1,0 +1,20 @@
+/* The Create view, in VS Code's theme, shaped as EDGEanim's. How its buttons answer is in buttons.css. */
+:root { --line: var(--vscode-panel-border, rgba(128, 128, 128, .35)); --dim: var(--vscode-descriptionForeground); }
+body { margin: 0; padding: 8px 12px 0; color: var(--vscode-foreground); font: var(--vscode-font-size) var(--vscode-font-family); }
+[hidden] { display: none !important; }
+p { margin: 0 0 8px; line-height: 1.45; }
+.note { color: var(--dim); }
+label { display: block; margin: 0 0 8px; color: var(--dim); }
+textarea, select, input { box-sizing: border-box; width: 100%; margin-top: 3px; padding: 4px 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); }
+select { color: var(--vscode-dropdown-foreground, var(--vscode-input-foreground)); background: var(--vscode-dropdown-background, var(--vscode-input-background)); }
+textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
+textarea:focus, select:focus, input:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+button { box-sizing: border-box; width: 100%; padding: 5px 10px; margin: 0; font: inherit; cursor: pointer; color: var(--vscode-foreground); background: transparent; border: 1px solid var(--line); }
+button.main { color: var(--vscode-button-foreground); background: var(--vscode-button-background); border-color: transparent; }
+/* In sight while the form scrolls, where the view is tall enough to have both. */
+@media (min-height: 260px) { nav { position: sticky; bottom: 0; } }
+nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--vscode-sideBar-background); }
+nav button { flex: 1 1 130px; width: auto; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.notice { padding: 8px 10px; margin: 0 0 8px; border: 1px solid var(--line); border-left: 3px solid var(--vscode-focusBorder); }
+.notice button { margin: 0; }

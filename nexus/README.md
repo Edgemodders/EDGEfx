@@ -57,3 +57,5 @@ The Nexus tool is shared, in [EDGErepo](https://github.com/Edgemodders/EDGErepo)
 ## BBCode used
 
 Nexus's BBCode has no tables or Markdown, so the page uses only: `[b]`, `[i]`, `[size=2..5]`, `[color=#hex]`, `[center]`, `[quote]`, `[line]`, `[list]` with `[*]`, `[url=...]` and `[img]`. Square brackets that are not tags confuse the checker, so placeholders use parentheses. The banner is linked from this repo's `main` branch on GitHub, so it must stay at its path. The colours are the house palette: yellow `#fcee0a` for headings, cyan `#19f3ff` for highlights.
+
+**Left off Nexus, whole:** pictures from words (**Make** in Create, **From Words...**), since they need a paid service (the owner's rule, 2026-12-17, in EDGEweb's CLAUDE.md). Before a release that updates Nexus, take their lines out of the changelog text that goes there, and run REDcode's `tools/nexus-words.mjs` on it and on the description.

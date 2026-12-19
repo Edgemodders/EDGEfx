@@ -110,3 +110,9 @@ section.colour { border: 1px solid var(--line); padding: 16px 18px; margin: 14px
 .card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; }
 .card span { overflow-wrap: anywhere; margin-top: 4px; }
 .card small { color: var(--dim); }
+
+/* From Words... */
+.words, .notice { border: 1px solid var(--line); padding: 10px 12px; margin: 0 0 8px; }
+.words[hidden], .notice[hidden], .words button[hidden], .made[hidden] { display: none; }
+.words textarea { display: block; box-sizing: border-box; width: 100%; margin: 3px 0 8px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); padding: 4px 6px; resize: vertical; }
+.words p { margin: 8px 0; }

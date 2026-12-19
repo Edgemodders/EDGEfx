@@ -10,6 +10,8 @@ Most particles are drawn from a **picture sheet**: one texture with many picture
 |---|---|
 | **From the game** | Every sheet the game's effects use that this emitter's material can read, the most used first. Find one by a word or a grid, such as `smoke` or `8x8`. A click takes it, with its grid |
 | **Use an Image of Your Own...** | Any common picture file: one picture, or a sheet of them in rows. A grid in its name, such as `smoke_4x4.png`, is taken. Otherwise set the columns and rows |
+| **From Words...** | Describe it, and OpenAI draws it with a key of your own: a sheet of 64 pictures that read as one motion, about $0.11, or one picture, about $0.05. It is shown and picked, and your effect changes only when you save. What it costs and where it is kept: [Create a new effect](create.html#what-a-picture-from-words-costs) |
+| **Made from your words** | Every picture made before, for any effect, to use again for free |
 | **Plays** | **Over its life**: so many pictures, however long the particle lives. **So many a second**. Or **one picture, at random** |
 | **Save and Play** | Saves it and tries it in the running game |
 
@@ -25,6 +27,5 @@ It becomes a texture beside the effect, named after it: `blue_fire_picture.xbm`.
 
 ## Not in it yet
 
-- Pictures made from words. That is the next step.
 - An animation for an emitter that plays none: it shows the first picture.
 - The soft change from one picture to the next that some materials have.

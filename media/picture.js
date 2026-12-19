@@ -16,7 +16,8 @@
 
   const ask = (path) => { if (asked.has(path)) return; asked.add(path); host.postMessage({ do: 'sheet', path }); };
   const grid = () => [columns, rows].map((x) => Math.min(64, Math.max(1, Math.round(Number(x.value)) || 1)));
-  const name = (p) => p.split(/[\\/]/).pop().replace(/\.xbm$/i, '');
+  const cardOf = (p) => [...page.querySelectorAll('.card')].find((b) => b.dataset.sheet === p);
+  const name = (p) => cardOf(p)?.dataset.name ?? p.split(/[\\/]/).pop().replace(/\.xbm$/i, '');
 
   function tell() {
     const [c, r] = grid();
@@ -53,17 +54,39 @@
     columns.value = c;
     rows.value = r;
     if (how?.value === 'life' && (whole || Number(number.value) > c * r)) number.value = c * r;
-    for (const b of page.querySelectorAll('.card')) b.classList.toggle('on', !now.own && b.dataset.sheet === now.path);
+    for (const b of page.querySelectorAll('.card')) b.classList.toggle('on', b.dataset.sheet === (now.own ?? now.path));
     start = performance.now();
     tell();
   }
 
+  const words = get('.words');
+  const price = () => { get('[data-picture="make"]').textContent = get('[name="kind"]').selectedOptions[0].dataset.price; };
+  const notes = {
+    none: ['Pictures from words are drawn by OpenAI, a paid service. You need a key of your own, from platform.openai.com.', 'Add Key...'],
+    denied: ['You told REDcode that EDGEfx may not use your OpenAI key. Its Keys view can change that.', 'Show Keys'],
+    old: ['Pictures from words need a newer REDcode.', 'Show REDcode'],
+  };
+  let key = 'unknown';
+  function showWords() {
+    const note = notes[key];
+    words.querySelector('.notice').hidden = !note;
+    if (note) [words.querySelector('.notice p').textContent, words.querySelector('.notice button').textContent] = note;
+    get('[data-picture="make"]').hidden = !!note;
+    get('[data-picture="make"]').disabled = !get('[name="words"]').value.trim();
+  }
+  for (const n of ['words', 'kind']) get(`[name="${n}"]`).addEventListener('input', () => { price(); showWords(); });
+  /** A card taken: one made from words is an image of the modder's own, the game's are named by their path. */
+  const pickCard = (card) => take(card.dataset.name ? { path: now.path, own: card.dataset.sheet } : { path: card.dataset.sheet }, card.dataset.columns, card.dataset.rows);
+
   page.addEventListener('click', (event) => {
     const card = event.target.closest('.card');
-    if (card) { ask(card.dataset.sheet); take({ path: card.dataset.sheet }, card.dataset.columns, card.dataset.rows); return; }
+    if (card) { ask(card.dataset.sheet); pickCard(card); return; }
     const button = event.target.closest('[data-picture]');
     if (!button || button.tagName !== 'BUTTON') return;
     if (button.dataset.picture === 'own') { host.postMessage({ do: 'ownPicture' }); return; }
+    if (button.dataset.picture === 'words') { words.hidden = !words.hidden; showWords(); if (!words.hidden) { host.postMessage({ do: 'wordsKey' }); get('[name="words"]').focus(); } return; }
+    if (button.dataset.picture === 'key') { host.postMessage({ do: 'fixKey', state: key }); return; }
+    if (button.dataset.picture === 'make') { host.postMessage({ do: 'makePicture', words: get('[name="words"]').value, kind: get('[name="kind"]').value }); return; }
     const [c, r] = grid();
     host.postMessage({ do: 'setPicture', path: now.path, own: now.own, columns: c, rows: r, how: how?.value, number: Number(number?.value), play: button.dataset.picture === 'play' });
   });
@@ -78,13 +101,20 @@
   for (const b of page.querySelectorAll('.card')) seen.observe(b);
 
   window.addEventListener('message', ({ data }) => {
-    const got = data.sheet ?? data.own;
+    if (data.key) { key = data.key; showWords(); return; }
+    if (data.made) {
+      get('.made').hidden = false;
+      get('.made .gallery').insertAdjacentHTML('afterbegin', data.card);
+      asked.add(data.made);
+    }
+    const got = data.sheet ?? data.own ?? data.made;
     if (!got) return;
     if (!data.src) { for (const b of page.querySelectorAll('.card')) if (b.dataset.sheet === got) b.querySelector('img').alt = 'This sheet could not be read'; return; }
     const image = new Image();
     image.src = data.src;
     images.set(got, image);
     for (const b of page.querySelectorAll('.card')) if (b.dataset.sheet === got) b.querySelector('img').src = data.src;
+    if (data.made) pickCard(cardOf(got));
     if (data.own) take({ own: got }, data.columns ?? 1, data.rows ?? 1);
   });
   ask(now.path);

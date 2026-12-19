@@ -51,6 +51,15 @@ exports.activate = (context) => {
     project = { name: 'Smoke Mod', modName: 'Smoke Mod', file: path.join(dir, 'Smoke Mod.cpmodproj'), dir, archive: path.join(dir, 'source', 'archive'), raw: path.join(dir, 'source', 'raw') };
     opened.fire(project);
   }));
-  return { apiVersion: 1, version: '99.0.0', bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {}, project: () => project, onDidChangeProject: opened.event, revealInProject: async () => true };
+  // The shared keys: none is set until EDGEfx asks for one, and then it is a made-up one.
+  const changed = new vscode.EventEmitter();
+  let key;
+  const keys = {
+    get: async () => key,
+    ask: async () => { key = 'sk-smoke'; changed.fire('openai'); return key; },
+    status: async () => ({ set: !!key, unreadable: false, access: key ? 'allowed' : 'unasked' }),
+    onDidChange: changed.event,
+  };
+  return { apiVersion: 1, version: '99.0.0', keys, bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {}, project: () => project, onDidChangeProject: opened.event, revealInProject: async () => true };
 };
 exports.deactivate = () => child?.stdin.end();
