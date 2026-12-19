@@ -7,6 +7,8 @@ import * as vscode from 'vscode';
 import { type Catalog, type Entry, entryOf, gameStamp, loadCatalog, readCatalog, saveCatalog } from './effects/catalog.ts';
 import { type EffectInfo, describeEffect } from './effects/describe.ts';
 import { readMaterials } from './particles/paint.ts';
+import { onDisk } from './work/items.ts';
+import { rootOf } from './work/ownPicture.ts';
 import { readPng, resize, writePng } from './work/png.ts';
 import { type PlayRequest, type Played, play, stop, swap } from './play.ts';
 import { game } from './redcode.ts';
@@ -102,6 +104,13 @@ export class Hub {
     return made;
   }
   private shrinking: Promise<unknown> = Promise.resolve();
+  /** A texture an effect names, as a picture: one of the modder's own beside it on disk, or the game's. */
+  async pictureOf(shown: Shown, texture: string, small = false): Promise<string | undefined> {
+    const root = shown.file && rootOf(shown.file, shown.path);
+    const own = root ? onDisk(root, texture) : '';
+    if (own && fs.existsSync(own)) return this.ownThumb(own);
+    return small ? this.thumb(texture) : this.picture(texture);
+  }
   /** The same for a texture of the modder's own, on disk. */
   async ownThumb(file: string): Promise<string | undefined> {
     const small = path.join(this.pictures, `own-${crypto.createHash('sha1').update(`${file.toLowerCase()}|${fs.statSync(file).mtimeMs}`).digest('hex')}.png`);

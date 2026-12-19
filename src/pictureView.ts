@@ -67,9 +67,7 @@ export class PicturePage {
 
   /** A sheet for the gallery: the game's, or one of the effect's own on disk. */
   private async sheet(p: string): Promise<void> {
-    const root = this.entry?.file && rootOf(this.entry.file, this.entry.path);
-    const own = root ? path.join(root, ...p.split('\\')) : '';
-    const file = own && fs.existsSync(own) ? await this.hub.ownThumb(own) : await this.hub.thumb(p);
+    const file = this.entry && await this.hub.pictureOf(this.entry, p, true);
     void this.panel.webview.postMessage({ sheet: p, src: this.src(file) });
   }
 

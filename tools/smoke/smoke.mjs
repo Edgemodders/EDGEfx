@@ -349,6 +349,12 @@ try {
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     check(fs.existsSync(path.join(desk, 'source', 'archive', 'edgefx', 'my_blue_fire_picture.xbm')) && holds('my_blue_fire_picture.xbm') && asked.some((a) => a.call === 'play'), 'it becomes a texture beside the effect, and the effect plays with it');
 
+    let shows;
+    for (let i = 0; i < 20 && !shows?.width; i++) { await wait(300); shows = await inner(`(() => { const x = ${doc}.querySelector('img[data-picture$="my_blue_fire_picture.xbm"]'); return x && { width: x.naturalWidth, alt: x.alt }; })()`); }
+    check(shows?.width > 0, `and its own page shows it: ${JSON.stringify(shows)}`);
+    const hides = await frame(`(() => { const m = ${P}; if (!m) return; const h = m.querySelector('[name="how"]'), n = m.querySelector('.number'), see = (v) => { h.value = v; h.dispatchEvent(new Event('input')); return getComputedStyle(n).display !== 'none'; }; return [see('one'), see('speed')].join(); })()`);
+    check(hides === 'false,true', 'a number is asked for only where there is one to give');
+
     // A new name, and back.
     check(await menuItem('Desk', 'My Blue Fire', 'Rename...'), 'Rename... is in the row\'s menu');
     await type('Other Name');

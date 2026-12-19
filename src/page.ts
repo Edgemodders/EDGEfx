@@ -105,7 +105,7 @@ export class EffectPage {
   private async pictures(): Promise<void> {
     const turn = this.turn;
     for (const texture of this.textures) {
-      const file = await this.hub.picture(texture);
+      const file = this.entry && await this.hub.pictureOf(this.entry, texture);
       if (turn !== this.turn) return;
       void this.panel.webview.postMessage({ picture: texture, src: file && this.panel.webview.asWebviewUri(vscode.Uri.file(file)).toString() });
     }
