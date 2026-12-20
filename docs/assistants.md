@@ -29,7 +29,7 @@ The other choices copy the command, or a JSON entry for another MCP client, or s
 | `fx_change` | [Changes a copy of yours](change.html) in plain terms: size, count, life, speed, colour, hue, on every emitter or one | Yes |
 | `fx_create` | [A new effect](create.html) on the Desk: one burst, again and again, many at once, rising, or a copy of one of ten effects of the game's. Its picture can be one on disk, or drawn from a description | Yes |
 | `fx_picture` | [Another picture](picture.html) for one emitter of an effect of yours: a sheet of the game's, one on disk, or drawn from a description | Yes |
-| `fx_play` | Plays an effect in the running game, as [Play in the Game](play.html) does: one of the game's, a file of your own (Try in Game), or one emitter alone (Play Only This), in front of V or where V looks | Yes |
+| `fx_play` | Plays an effect in the running game, as [Play Live](play.html) does: one of the game's, a file of your own (Try in Game), or one emitter alone (Play This), in front of V or where V looks | Yes |
 | `fx_stop` | Stops it | No |
 
 Claude Code asks you before every call of a tool marked **Asks first**, in every permission mode.

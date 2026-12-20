@@ -4,16 +4,16 @@ title: Play in the game
 
 # Play in the game
 
-**Play in the Game**, on an effect's page and beside its name in a view, plays the effect in the running game: one of the game's, or a copy of your own (**Try in Game**). **Play Only This**, on each emitter of a page, plays that part of the effect alone, so you can see what it adds. It changes nothing in the effect.
+**Play Live**, on an effect's page and beside its name in a view, plays the effect in the running game: one of the game's, or a copy of your own (**Try in Game**). **Play This**, on each emitter of a page, plays that part of the effect alone, so you can see what it adds. It changes nothing in the effect.
 
 ## Set it up, once
 
 EDGEfx comes with a small app for [REDnode](https://edgemodders.github.io/REDnode/), which it puts in `%LOCALAPPDATA%\EDGEfx\rednode`. It has no window. It needs REDnode 0.78.1 or later and Codeware.
 
-1. Press **Play in the Game**. While the app is not there, EDGEfx says so: press **Copy the App's Folder**.
+1. Press **Play Live**. While the app is not there, EDGEfx says so: press **Copy the App's Folder**.
 2. In the game, open REDnode's Settings panel (**F10**, the **REDNODE** tab, the gear) and switch **Developer mode** on. Paste the folder under **Development folders** and press **Enter**.
-3. In the Mod Manager, switch **EDGEfx** on, and allow it to swap archives (it asks for that permission: copies of your own and **Play Only This** use it).
-4. Press **Play in the Game** again. The first time, REDnode asks in the game, in its **Editor request** window: press **Allow**. It asks again after the game is restarted.
+3. In the Mod Manager, switch **EDGEfx** on, and allow it to swap archives (it asks for that permission: copies of your own and **Play This** use it).
+4. Press **Play Live** again. The first time, REDnode asks in the game, in its **Editor request** window: press **Allow**. It asks again after the game is restarted.
 
 The folder is the same for every version of EDGEfx, which keeps the app in it up to date. EDGEfx tells you when the app in the game is too old.
 
@@ -30,9 +30,9 @@ While something plays, **Stop** is in the status bar at the bottom of VS Code, w
 | An effect that ends | Starts again a second after its end, at most 40 times, until you press **Stop** |
 | A beam | Points 2 m up |
 
-## Try in Game and Play Only This
+## Try in Game and Play This
 
-A copy of your own, on the Desk, in a project or in the Library, is in no archive of the game's. So **Play in the Game** first packs it into EDGEfx's own archive, `edgefx_try.archive`, which EDGEfx's app puts in the game's `archive/pc/mod` and swaps into the running game, then plays it. **Play Only This** does the same with a copy of the effect whose other emitters make no particles. The effect's lights, sounds and decals still play.
+A copy of your own, on the Desk, in a project or in the Library, is in no archive of the game's. So **Play Live** first packs it into EDGEfx's own archive, `edgefx_try.archive`, which EDGEfx's app puts in the game's `archive/pc/mod` and swaps into the running game, then plays it. **Play This** does the same with a copy of the effect whose other emitters make no particles. The effect's lights, sounds and decals still play.
 
 | | |
 |---|---|

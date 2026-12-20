@@ -86,7 +86,7 @@ export function activate(context: vscode.ExtensionContext): void {
   /** Says why the game did not play, and what to do about it. */
   const notPlayed = async (e: NotPlayed): Promise<void> => {
     EffectPage.say(e.message);
-    const how = 'How to Play in the Game';
+    const how = 'How to Play Live';
     const copy = "Copy the App's Folder";
     const folder = appIn;
     const text = {
@@ -175,7 +175,7 @@ export function activate(context: vscode.ExtensionContext): void {
         before = [];
         const played = await hub.play(request);
         before = [only ? `${only} of ${e.name}` : e.name, chosenOne, keep];
-        EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${whereWords(request, played)}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play in the Game plays all of it.' : ''}`);
+        EffectPage.say(`${only ? `Only ${only}` : e.name} plays ${whereWords(request, played)}${request.again ? ', again and again' : ''}, until you press Stop.${only ? ' The effect itself is not changed: Play Live plays all of it.' : ''}`);
       } catch (err) {
         if (err instanceof NotPlayed) void notPlayed(err); // its message stays until it is closed; the button need not
         else throw err;

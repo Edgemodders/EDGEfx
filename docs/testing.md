@@ -55,9 +55,9 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 5 | Press **Show All Effects** (the icon beside the glass). Find `lib fire medium` and click `lib_fire_medium` | Its page: a light and particles on the timeline, 7 emitters, sheets of 8 by 8 pictures |
 | 6 | Read the first three emitters | **Look:** would somebody who does not mod understand these sentences? |
 | 7 | Click two or three other effects | The same page shows each in turn |
-| 8 | On any page press **Play in the Game** | A message that EDGEfx's app is not running in the game, with **Copy the App's Folder**. Press that |
+| 8 | On any page press **Play Live** | A message that EDGEfx's app is not running in the game, with **Copy the App's Folder**. Press that |
 | 9 | In the game, add the copied folder to REDnode's Development folders, and switch **EDGEfx** on in the Mod Manager | **EDGEfx** in the Mod Manager, marked **DEV** |
-| 10 | Open `lib_fire_medium` and press **Play in the Game** | In the game, REDnode's **Editor request** window asks. Press **Allow**. **Look:** does a fire burn about 4 m in front of V? |
+| 10 | Open `lib_fire_medium` and press **Play Live** | In the game, REDnode's **Editor request** window asks. Press **Allow**. **Look:** does a fire burn about 4 m in front of V? |
 | 11 | Press **Stop** | **Look:** is the fire gone? |
 | 12 | Set **Metres ahead of V** to 8 and play it again. Then press the play button beside another effect in the list | **Look:** was the fire farther away, and did the other effect take its place? |
 | 13 | Play an effect without "loops" beside its name, such as `dest_paper_document` (under Breaking things) | **Look:** does it play again and again until you press **Stop**? |
@@ -112,8 +112,8 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 1 | Clone `lib_fire_medium` to the Desk as `Picture Fire`. The first time, EDGEfx reads the game's effects once more | Its page, with **Picture...** on each emitter |
 | 2 | On the third emitter, **fire_area_sucked**, press **Picture...** | A gallery beside the page, its sheets filling in, and the one it has now playing on top |
 | 3 | Click `fx_smoke_puff_8x8`, then **Save and Play** | **Look:** are there puffs among the flames that were not there before? |
-| 4 | Press **Play Only This** on that emitter | **Look:** is it puffs alone? |
-| 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play Only This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
+| 4 | Press **Play This** on that emitter | **Look:** is it puffs alone? |
+| 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
 
 ## Create, and From Words
@@ -134,8 +134,8 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 |---|---|---|
 | 1 | Open EDGEfx's side bar | **Create** on top. If it is short, drag its lower edge down |
 | 2 | Type `a burst of purple magic with curling sparks`. Press **Generate**: its tooltip says about $0.11. The first time, REDcode asks whether EDGEfx may use your key: **Allow** | **Start from** turns to One burst and **Colour** to Purple as you type. After about a minute the effect's page opens, with its picture |
-| 3 | **Play in the Game** | **Look:** does it look like what you described, in purple? |
-| 4 | In Create, empty the description. Pick **Rising, again and again** and **Green**, press **Create**, then **Play in the Game** | **Look:** does green smoke keep rising, one puff after another, with no gaps? |
+| 3 | **Play Live** | **Look:** does it look like what you described, in purple? |
+| 4 | In Create, empty the description. Pick **Rising, again and again** and **Green**, press **Create**, then **Play Live** | **Look:** does green smoke keep rising, one puff after another, with no gaps? |
 | 5 | The same with **Many at once, scattered** | **Look:** are there many small puffs around one spot? |
 | 6 | Pick **Fire, small**, press **Create**. On its first part press **Picture...**, then **From Words...**, describe a flame, and press **Generate** | After about a minute your picture plays on top, and is under **Made from your words** |
 | 7 | **Save and Play** | **Look:** does the fire still look like a fire, with your flames in it? |
@@ -227,8 +227,8 @@ The two tests X3 Pictures waits on (the design, "From a modder's questions"):
 
 | | Do | Should see |
 |---|---|---|
-| 1 | Find `lib sparks impact small` and clone `lib_sparks_impact_small_02` to the Desk, as **Test Sparks**. Press **Play in the Game** on its page | The sparks, as the game's own |
-| 2 | Press **Change...**, **Bigger or smaller**, type `3`, **Every emitter**. Then **Play in the Game** | **Look:** are the sparks about three times as big? |
+| 1 | Find `lib sparks impact small` and clone `lib_sparks_impact_small_02` to the Desk, as **Test Sparks**. Press **Play Live** on its page | The sparks, as the game's own |
+| 2 | Press **Change...**, **Bigger or smaller**, type `3`, **Every emitter**. Then **Play Live** | **Look:** are the sparks about three times as big? |
 | 3 | **Change...**, **More or fewer**, `4`, then play it | **Look:** about four times as many? |
 | 4 | **Change...**, **Hue**, `0.5`, then play it | **Look:** another colour, such as blue in place of orange? |
 | 5 | **Change...**, **Live longer or shorter**, `3`, then play it | **Look:** do they stay longer before they go? |
@@ -357,9 +357,9 @@ So a swap shows the new version under one path. Why the first runs failed is sti
 | | Do | Should see |
 |---|---|---|
 | 1 | In the Mod Manager, see that **EDGEfx** is on and may swap archives | One EDGEfx app, 0.2.1 |
-| 2 | Open `lib_fire_medium`'s page and press **Play in the Game** | The fire 4 m in front of V, as before |
-| 3 | Set **Where** to **Where V looks**, look up at a wall and press **Play in the Game** | The page says how far away, and how many degrees up. **Look:** does the fire burn on the wall, where V looks? |
-| 4 | Set **Where** back to **In front of V**. On the page, press **Play Only This** on the second emitter, **heat** | The page says only heat plays. **Look:** are the flames gone, with only shimmering air or nothing, and the light on the ground? |
+| 2 | Open `lib_fire_medium`'s page and press **Play Live** | The fire 4 m in front of V, as before |
+| 3 | Set **Where** to **Where V looks**, look up at a wall and press **Play Live** | The page says how far away, and how many degrees up. **Look:** does the fire burn on the wall, where V looks? |
+| 4 | Set **Where** back to **In front of V**. On the page, press **Play This** on the second emitter, **heat** | The page says only heat plays. **Look:** are the flames gone, with only shimmering air or nothing, and the light on the ground? |
 | 5 | Clone `lib_fire_medium` to the Desk, and press the play button on its row there | **Look:** does your whole copy burn, as the game's own did, and not only the part from step 4? |
 | 6 | Press **Stop** in the status bar | **Look:** is the fire gone? |
 | 7 | Remove the copy from the Desk | Gone. `edgefx_try.archive` stays in the game's `archive/pc/mod`, holding only that copy: delete it when you like |
@@ -406,6 +406,8 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 ## The page's buttons
 
+**Names:** since 0.0.29, at the owner's word, **Play in the Game** is **Play Live** and **Play Only This** is **Play This**. The steps on this page have the new names, the results the ones of their day.
+
 **Build:** EDGEfx 0.0.15. The pattern is in `media/buttons.css`, a file of its own so other EDGE tools can take it once the owner agrees it.
 
 **By script, 2026-12-19:** `npm run smoke` points at a button, holds it down and reads its colours; clicks one by script and times how long it shows; presses one five times quickly and sees one request; and sees what plays stay lit until Stop.
@@ -414,9 +416,9 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 | | Do | Should see |
 |---|---|---|
-| 1 | On an effect's page, point at a plain button, then at **Play in the Game** | **Look:** do they light up in yellow? |
+| 1 | On an effect's page, point at a plain button, then at **Play Live** | **Look:** do they light up in yellow? |
 | 2 | Press and hold one, then let go beside it | **Look:** does its fill change while you hold it? |
-| 3 | With the game running, press **Play Only This** on an emitter | **Look:** does it flash at once, and then stay lit while it plays? |
+| 3 | With the game running, press **Play This** on an emitter | **Look:** does it flash at once, and then stay lit while it plays? |
 | 4 | Press **Copy the Path** | **Look:** is it clear that the press took effect? |
 
 ## Assistants (MCP)
@@ -435,7 +437,7 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 **By script, 2026-12-18:** `npm run smoke:mcp` runs the server over stdio as an assistant does, with the real REDbridge and game files: 14 of 14 checks, every tool called, with a Desk, Library and project of its own. `fx_play` was called with no game, and said so. `npm run smoke` sees the extension put the server in its place: 35 of 35. **Not tried:** Claude Code itself, VS Code's own agents, and `fx_play` in the game.
 
-**Before:** EDGEfx 0.0.10 installed. Claude Code. For step 5, the game with REDnode and EDGEfx's app, as for Play in the Game.
+**Before:** EDGEfx 0.0.10 installed. Claude Code. For step 5, the game with REDnode and EDGEfx's app, as for Play Live.
 
 | | Do | Should see |
 |---|---|---|

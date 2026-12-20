@@ -14,7 +14,7 @@ title: Change an effect
 | **Faster or slower** | The speed particles start with | How many times as fast |
 | **Colour**, also **Colour...** on the page | The colour of a material that has one of its own (`Color`, `Tint`, `EmissiveColor`). Fire, smoke, sparks and lightning take their colour from heat, so theirs is turned as near to the one you pick as it goes (`HueShift`), and cannot be made white or grey. A colour the emitter takes from its material is found there and changed for this emitter. Where a material has two colours, both turn together. With every part, the effect's light takes the colour too | A colour on a wheel, by name, or as `#3080ff`, and which emitters. **Save and Play** tries it in the game at once |
 
-It asks which emitters: every one, or one of them. Then it saves the file in place, raises a Desk or Library item's version, and opens the page again. **Play in the Game** on the page then tries it in the game.
+It asks which emitters: every one, or one of them. Then it saves the file in place, raises a Desk or Library item's version, and opens the page again. **Play Live** on the page then tries it in the game.
 
 ## Another picture
 

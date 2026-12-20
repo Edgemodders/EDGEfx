@@ -287,7 +287,7 @@ try {
     await inner(`(() => { const b = ${doc}.querySelectorAll('[data-do="solo"]')[2]; for (let i = 0; i < 5; i++) b.click(); return true; })()`);
     for (let i = 0; i < 60 && !asked.some((a) => a.call === 'play'); i++) await wait(250);
     const swapped = asked.find((a) => a.call === 'swap')?.args[0] ?? '';
-    check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Play Only This packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
+    check(/edgefx_try\.archive$/.test(swapped) && fs.existsSync(swapped), `Play This packs EDGEfx's archive and swaps it in: ${path.basename(swapped)}`);
     check(asked.find((a) => a.call === 'play')?.args[0].path === 'edgefx\\try\\playing.effect', `and plays it under edgefx\\try: ${asked.map((a) => a.call).join(', ')}`);
     await wait(400);
     check(asked.filter((a) => a.call === 'swap').length === 1, 'five quick presses send it once');
