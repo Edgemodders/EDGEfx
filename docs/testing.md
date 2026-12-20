@@ -10,6 +10,9 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
+| [The game's own, replaced: muzzle flashes](#the-games-own-replaced-muzzle-flashes) | In the game | Not run. The first release waits on it |
+| [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Not run. The first release waits on it |
+| [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
 | [Another picture](#another-picture) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.25, the owner's run: a sheet of the game's and an image of their own both show. On 0.0.24 the effect's page could not show one's own image |
@@ -115,6 +118,49 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 4 | Press **Play This** on that emitter | **Look:** is it puffs alone? |
 | 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
+
+## Adding parts
+
+**The question:** does the game play parts EDGEfx adds to an effect, and does an effect still play with parts taken away? EDGEfx has only changed parts so far. Agreed by the owner on 2026-12-19, a test before any buttons. It is not part of the first release.
+
+**What the game does:** of 244 of its effects, 56 have more than one particle system on the timeline, 38 of them each with a file of its own, and in 29 they start at different times.
+
+**Build:** five effects in the owner's Desk folder **Added parts**, by `tools/build-parts.mjs` in the probe's folder. By script, 2026-12-19: each reads back as made, and every packed copy agrees.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | On the Desk, open **Added parts**, then **1 Burst alone**, and press **Play Live** | The purple burst by itself, to compare with |
+| 2 | **2 Sparks in the same system** | **Look:** are there sparks with the burst? |
+| 3 | **3 Sparks on the timeline** | **Look:** are there sparks with the burst? |
+| 4 | **4 The whole spell** | **Look:** a burst with sparks and a purple light, then a puff of white smoke a second later? |
+| 5 | **5 Fire with five parts removed** | **Look:** does a thinner fire than the game's medium one burn? |
+
+## The game's own, replaced: muzzle flashes
+
+**The question:** does the game play an effect that EDGEfx put in place of its own? The Blackwall test asked it and needs a gun or a save the owner does not have. Pistols' muzzle flashes ask the same, in any save.
+
+**By script, 2026-12-19:** of the 52 effects found by `w pistol muzzle`, 44 take green, the Unity's and the Lexington's among them. The other 8 have no colour to change.
+
+**Before:** the F5 window, a REDcode project for a test mod, and V with any pistol.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In Effects, find `w pistol muzzle` and press the palette on top of the view | A page with 52 effects |
+| 2 | Pick green, press **Recolour**, and choose the project, **in place of the game's own** | Each row says what was changed. The Project view has 44 |
+| 3 | Pack and install the project with REDcode, and load a save | The mod is on |
+| 4 | Draw a pistol and fire it, somewhere dark if you can | **Look:** is the flash green? |
+| 5 | Take the mod out again | |
+
+## Before the first release: three small ones
+
+Found on 2026-12-19, going through what no hand has tried: **Faster or slower** was never played in the game, `fx_picture` was never asked for by a person, and nobody has read a check's report through.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Clone `lib_sparks_impact_small_02` to the Desk as **Fast Sparks**, and press **Play Live** | The sparks, as the game's own |
+| 2 | **Change...**, **Faster or slower**, `3`, **Every emitter**, then **Play Live** | **Look:** do the sparks fly out faster and further? |
+| 3 | Ask Claude Code: "Give Fast Sparks' first emitter the flame picture I made before, and play it." | It finds the picture, asks you first, and draws no new one. **Look:** has the effect changed? |
+| 4 | In Effects, find `q113 fake shoots`, right-click `q113_fake_shoots`, **Check the Packed Copy**, and read the report | "1 of 2 emitters disagree". **Look:** would a modder understand what disagrees and why it matters? |
 
 ## Create, and From Words
 

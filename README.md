@@ -15,19 +15,22 @@ An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the res
 **[Docs](https://edgemodders.github.io/EDGEfx/)** &middot; [Design](docs/design.md) &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
 
 > [!NOTE]
-> **Status: in development. There is nothing to install yet.** Built so far, its hand tests partly run ([Tests](docs/testing.md)): the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, with its timeline and its picture sheets, **Play Live**, and copies of your own on a [Desk](docs/desk-library.md), to add to a REDcode project. What comes next, changing a copy, stands on what is [tested in the game](docs/testing.md): effects written by EDGEfx play as the game's own do, and a change shows without a restart.
+> **Status: in development, its first release near. There is nothing to install yet.** Built and [tested in the game](docs/testing.md): the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, new effects and copies of your own, changed in plain terms, with other colours and pictures, and **Play Live**, with no restart.
 
 ## The idea
 
-The game's effects are small timelines that play particle systems, lights, decals and sounds. Changing one today means editing raw files by hand. EDGEfx is planned to make that a few steps:
+The game's effects are small timelines that play particle systems, lights, decals and sounds. Changing one by hand means editing raw files. EDGEfx makes that a few steps:
 
 | | What it is |
 |---|---|
-| Find (built) | The game's effects, by name or by words, with what each one plays |
-| Clone (built) | A copy of your own, so the game's files are not replaced |
-| Change | Colour, size, how many, how long, how fast, in plain terms |
-| Pictures | Another picture sheet for the particles, picked or made from words |
-| Play Live (built for the game's own effects) | The effect played in front of V, in the running game |
+| Find | The game's effects, by name or by words, with what each one plays |
+| [Create](docs/create.md) or clone | A new effect, or a copy of your own, so the game's files are not replaced |
+| [Change](docs/change.md) | Colour, size, how many, how long, how fast, in plain terms |
+| [Pictures](docs/picture.md) | Another picture sheet for the particles: the game's, an image of your own, or one drawn from words |
+| [Play Live](docs/play.md) | The effect played in front of V, in the running game, with no restart |
+| [Use it](docs/desk-library.md) | In a REDcode project, as an effect of your own or in place of the game's, and in the EDGE Library |
+
+Adding and removing an effect's parts comes next.
 
 Particle effects in the world come first. Screen effects come later.
 

@@ -1,7 +1,7 @@
 {
   "name": "edgefx",
   "displayName": "EDGEfx",
-  "description": "An effects editor for Cyberpunk 2077: find the game's effects, read what each one plays in plain words, play it in the running game, and take a copy of your own into a mod. Changing a copy comes next.",
+  "description": "An effects editor for Cyberpunk 2077: find the game's sparks, fire, smoke and the rest, make a copy or a new one, change its size, colour and pictures in plain terms, and play it in the running game.",
   "version": "0.0.29",
   "publisher": "edgemodders",
   "preview": true,

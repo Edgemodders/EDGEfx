@@ -1,24 +1,24 @@
 # EDGEfx
 
-An effects editor for Cyberpunk 2077, in VS Code. **In early development:** it finds and reads the game's effects, plays them in the game, and takes a copy of your own into a mod; changing a copy comes next.
+An effects editor for Cyberpunk 2077, in VS Code: sparks, fire, smoke, explosions and the rest, changed in plain terms and played in the running game.
 
-What it does now:
-
-- **Find.** The game's effects in the side bar, by kind: sparks, fire, smoke and steam, explosions and the rest. Find one by its words, such as "looping steam with sound".
-- **Read.** A page for each effect says what it plays in plain words, with its timeline, every emitter and the picture sheets its particles are drawn from.
-- **Play Live.** The effect plays in front of V in the running game, and stops when you press Stop.
-- **Clone.** A copy of your own, so the game's files are not replaced. The Desk keeps what you work on, and Add to Project takes it into your REDcode project.
-
-What it is heading for:
-
-- **Change.** Colour, size, how many, how long and how fast, in plain terms.
-- **Pictures.** Another picture sheet for the particles: one of the game's, an image of your own, or one drawn from your description, which needs an OpenAI key of your own.
+- **Find.** The game's 4,382 effects in the side bar, by kind. Find one by its words, such as "looping steam with sound".
+- **Read.** A page for each effect says what it plays in plain words, with its timeline, every emitter and the pictures its particles are drawn from.
+- **Create.** A new effect from a plain start, from one of the game's, or from a description of it.
+- **Change.** A copy of your own: bigger, more, longer, faster, or another colour from a wheel. Give many effects one colour at once.
+- **Pictures.** Another picture for any part: one of the game's, an image of your own, or one drawn from your description.
+- **Play Live.** The effect plays in front of V in the running game, with no restart, until you press Stop.
+- **Use it.** Add to Project takes it into your REDcode project, as an effect of your own or in place of the game's. The EDGE Library keeps it for other mods.
+- **Assistants.** An MCP server lets an AI assistant such as Claude Code do all of this with you.
 
 What it needs:
 
 - REDcode for Cyberpunk 2077, which VS Code installs with it, and the game.
 - For Play Live: REDnode with Codeware, and EDGEfx's small app for it ([how to set it up](https://edgemodders.github.io/EDGEfx/play.html)).
+- Only for pictures drawn from a description: an OpenAI key of your own. OpenAI charges you about $0.11 for each ([what it costs](https://edgemodders.github.io/EDGEfx/create.html#what-a-picture-from-words-costs)). Everything else is free.
 
-Docs and the plan: https://edgemodders.github.io/EDGEfx/ · Source and issues: https://github.com/Edgemodders/EDGEfx
+It works with particle effects in the world. It cannot add or remove an effect's parts yet, and screen effects come later.
+
+Docs: https://edgemodders.github.io/EDGEfx/ · Source and issues: https://github.com/Edgemodders/EDGEfx
 
 Part of the EDGE tools by [EDGEmodders](https://edgemodders.ai/). Not affiliated with CD PROJEKT RED. MIT licence.
