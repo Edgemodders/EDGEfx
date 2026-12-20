@@ -47,14 +47,14 @@ export const DISTANCES = [2, 4, 8, 12, 20];
 export type Where = 'ahead' | 'look';
 
 /** The page's body for an effect. One of the modder's own (`own`) plays through Try in Game. */
-export function render(entry: Entry, info: EffectInfo, ahead: number, own = false, where: Where = 'ahead'): string {
+export function render(entry: Entry, info: EffectInfo, ahead: number, own = false, where: Where = 'ahead', gameTab = false): string {
   const solo = info.systems.reduce((n, s) => n + s.emitters.length, 0) > 1;
   let at = 0; // its place among the effect's own emitters, as a change counts them
   const emitters = info.systems.map((s, n) => `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside, s.inside ? (own ? at++ : undefined) : undefined)).join('')}`).join('');
   const colours = own ? colourBox(info) : '';
   return `<main>
 <header><div><p class="kind">${esc(entry.kind)} · ${esc(entry.place)}</p><h1>${esc(entry.name)}</h1><p class="path"><code>${esc(entry.path)}</code></p></div>
-<div class="play"><button data-do="play" class="main" title="Plays the effect in the running game, until you press Stop">Play Live</button><button data-do="stop">Stop</button><label>Where <select data-where><option value="ahead"${where === 'ahead' ? ' selected' : ''}>In front of V</option><option value="look"${where === 'look' ? ' selected' : ''}>Where V looks</option></select></label><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>${own ? '<p class="none">A copy of your own: Play puts it in the game first, in EDGEfx\'s own archive.</p>' : ''}<p class="said" role="status"></p></div></header>
+<div class="play"><button data-do="play" class="main" title="Plays the effect in the running game, until you press Stop">Play Live</button><button data-do="stop">Stop</button>${gameTab ? '<button data-do="gameTab" title="Runs the game in a tab beside this page, so you see the effect without leaving VS Code">Game Tab</button>' : ''}<label>Where <select data-where><option value="ahead"${where === 'ahead' ? ' selected' : ''}>In front of V</option><option value="look"${where === 'look' ? ' selected' : ''}>Where V looks</option></select></label><label>Metres ahead of V <select data-ahead>${[...new Set([...DISTANCES, ahead])].sort((a, b) => a - b).map((d) => `<option${d === ahead ? ' selected' : ''}>${d}</option>`).join('')}</select></label>${own ? '<p class="none">A copy of your own: Play puts it in the game first, in EDGEfx\'s own archive.</p>' : ''}<p class="said" role="status"></p></div></header>
 <p class="summary">${esc(info.summary)}</p>
 <nav>${own ? '<button data-do="change" class="main">Change...</button>' + (colours ? '<button data-do="colour">Colour...</button>' : '') : '<button data-do="clone" title="Puts a copy of the whole effect, every emitter, on your Desk, to change">Clone to the Desk</button>'}<button data-do="check">Check the Packed Copy</button><button data-do="copy">Copy the Path</button><button data-do="open">Open in REDcode</button></nav>
 <h2>Timeline</h2>${timeline(info)}

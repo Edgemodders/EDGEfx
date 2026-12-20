@@ -3,6 +3,7 @@
 import * as vscode from 'vscode';
 import { esc } from './effects/html.ts';
 import { render } from './effects/pageHtml.ts';
+import { gameTab } from './redcode.ts';
 import type { Hub, Shown } from './hub.ts';
 import { requestFor } from './play.ts';
 import { frameOf } from './webview.ts';
@@ -30,6 +31,7 @@ export class EffectPage {
       if (m.do === 'play') run('edgefx.play', this.entry, m.ahead, m.where);
       if (m.do === 'solo') run('edgefx.play', this.entry, m.ahead, m.where, { system: m.system, emitter: m.emitter });
       if (m.do === 'stop') run('edgefx.stop');
+      if (m.do === 'gameTab') run('edgefx.gameTab');
       if (m.do === 'clone') run('edgefx.desk.clone', this.entry);
       if (m.do === 'change') run('edgefx.change', this.entry);
       if (m.do === 'setColour') run('edgefx.change', this.entry, { colour: m.hex, only: m.only, play: m.play });
@@ -92,11 +94,11 @@ export class EffectPage {
     this.panel.title = entry.name;
     this.panel.webview.html = this.shell('<p class="loading">Reading the effect…</p>');
     try {
-      const { entry: full, info } = await this.hub.effect(entry);
+      const [{ entry: full, info }, tab] = await Promise.all([this.hub.effect(entry), gameTab()]);
       if (turn !== this.turn) return; // another effect was picked meanwhile
       this.entry = full;
       this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
-      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where));
+      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where, !!tab));
     } catch (e) {
       if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);
     }

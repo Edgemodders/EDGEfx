@@ -60,6 +60,11 @@ exports.activate = (context) => {
     status: async () => ({ set: !!key, unreadable: false, access: key ? 'allowed' : 'unasked' }),
     onDidChange: changed.event,
   };
-  return { apiVersion: 1, version: '99.0.0', keys, bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {}, project: () => project, onDidChangeProject: opened.event, revealInProject: async () => true };
+  // The game's tab: not there until the test switches it on, as in a REDcode without it.
+  let tab = false;
+  const opened2 = [];
+  context.subscriptions.push(vscode.commands.registerCommand('smoke.gameTab', () => { tab = true; }));
+  const gameTab = { get available() { return tab; }, open: async (o) => { opened2.push(o); void vscode.window.showInformationMessage(`The stand-in's game tab: ${JSON.stringify(opened2)}`); } };
+  return { apiVersion: 1, version: '99.0.0', keys, gameTab, bridge: () => bridge, gamePath: () => process.env.EFX_GAME, openFile: async () => {}, project: () => project, onDidChangeProject: opened.event, revealInProject: async () => true };
 };
 exports.deactivate = () => child?.stdin.end();

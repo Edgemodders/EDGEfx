@@ -3,8 +3,21 @@
   "displayName": "REDcode (stand-in for EDGEfx's smoke test)",
   "version": "99.0.0",
   "publisher": "edgemodders",
-  "engines": { "vscode": "^1.90.0" },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
   "main": "./extension.js",
   "activationEvents": [],
-  "contributes": { "commands": [{ "command": "smoke.openProject", "title": "Smoke: Open the Project" }] }
+  "contributes": {
+    "commands": [
+      {
+        "command": "smoke.openProject",
+        "title": "Smoke: Open the Project"
+      },
+      {
+        "command": "smoke.gameTab",
+        "title": "Smoke: This REDcode Has the Game's Tab"
+      }
+    ]
+  }
 }

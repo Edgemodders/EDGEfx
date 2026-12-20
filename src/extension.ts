@@ -8,7 +8,7 @@ import { CREATE_URL, DOCS_URL, LIBRARY_URL, PLAY_URL, WORK_URL } from './links.t
 import { CreateView } from './createView.ts';
 import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor, whereWords } from './play.ts';
-import { redcode } from './redcode.ts';
+import { gameTab, redcode } from './redcode.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile } from './particles/check.ts';
 import { showReport } from './checkView.ts';
@@ -116,6 +116,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const refreshWork = (folder?: string) => { desk.refresh(); project.refresh(); library.refresh(); if (folder) void desk.showFolder(folder); };
   const create = new CreateView(hub, () => refreshWork());
+  void gameTab();
   /** A page whose tab VS Code brings back after a window reload. */
   const comesBack = (type: string, restore: (panel: vscode.WebviewPanel, state: any) => Promise<void>) => vscode.window.registerWebviewPanelSerializer(type, {
     async deserializeWebviewPanel(panel, state) {
@@ -205,6 +206,12 @@ export function activate(context: vscode.ExtensionContext): void {
         if (err.why === 'noRednode' || err.why === 'noApp') playing(); // the game or its app is gone, and what played with it
         void notPlayed(err);
       }
+    }),
+    // REDcode's own tab (REDcode #58): the page has the button only where this REDcode can do it.
+    command('edgefx.gameTab', async () => {
+      const tab = await gameTab();
+      if (!tab) throw new Error('This REDcode cannot run the game in a tab. Update it in the Extensions view.');
+      await tab.open({ beside: true });
     }),
     command('edgefx.find', async () => {
       const text = await vscode.window.showInputBox({ title: 'Find an Effect', prompt: 'Words it should have, such as: steam, blue sparks, looping fire with sound', value: effects.text });

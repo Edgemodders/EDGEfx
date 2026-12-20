@@ -34,11 +34,20 @@ export interface Keys {
   onDidChange?: vscode.Event<string>;
 }
 
+/** The running game in an editor tab (REDcode #58). A REDcode without it has no gameTab. */
+export interface GameTab {
+  /** Whether this install can do it now. */
+  readonly available: boolean;
+  /** Starts the game in a tab, or docks the one that runs. `beside`: next to the active editor, not over it. */
+  open(options?: { beside?: boolean }): Promise<void>;
+}
+
 interface REDcodeApi {
   readonly apiVersion: 1;
   bridge(): Bridge | undefined;
   gamePath(): string | undefined;
   readonly keys?: Keys;
+  readonly gameTab?: GameTab;
   /** Opens a file in REDcode's CR2W editor, read-only for a game path. */
   openFile?(target: string): Promise<void>;
   /** The open project, and when another one is opened or it is closed. */
@@ -67,4 +76,13 @@ export async function game(): Promise<{ bridge: Bridge; dir: string }> {
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(api.gamePath() ? "REDcode's REDbridge is not running. Open REDcode's side bar, or run REDcode: Restart REDbridge." : "REDcode does not know where Cyberpunk 2077 is. Open REDcode's side bar and pick the game folder.");
+}
+
+/** REDcode's game tab, when this REDcode has one that works here. Read anew each time: it can change while VS Code runs. */
+export async function gameTab(): Promise<GameTab | undefined> {
+  let tab: GameTab | undefined;
+  try { tab = (await redcode()).gameTab; } catch { /* no REDcode, so no tab */ }
+  if (tab?.available !== true) tab = undefined;
+  void vscode.commands.executeCommand('setContext', 'edgefx.gameTab', !!tab); // the side bar's icon follows
+  return tab;
 }

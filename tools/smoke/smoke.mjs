@@ -518,6 +518,21 @@ try {
     for (let i = 0; i < 20 && !agrees; i++) { await wait(300); agrees = await frame(ofShoots("const s = d?.querySelector('.summary')?.innerText; return /^The game plays what the editor shows, for all 2/.test(s ?? '') && !d.querySelector('[data-do=\"fix\"]') ? s : undefined;")); }
     check(agrees, `and Fix makes them agree: ${agrees}`);
 
+    // The game's tab: no button with a REDcode that has none, and one that opens it beside the page with one that has.
+    const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b ? 'there' : 'none'; })()";
+    check(await frame(tabButton) === 'none', 'no Game Tab button while REDcode has no such tab');
+    await key('F1');
+    await type(">Smoke: This REDcode Has the Game's Tab");
+    await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire')`);
+    await wait(1500);
+    await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'Shoots')`);
+    let button;
+    for (let i = 0; i < 20 && button !== 'there'; i++) { await wait(300); button = await frame(tabButton); }
+    check(button === 'there', 'with one that has it, the page has Game Tab');
+    await shoot('gametab.png');
+    await frame("(() => { const b = document.getElementById('active-frame')?.contentDocument?.querySelector('[data-do=\"gameTab\"]'); if (!b) return; b.click(); return true; })()");
+    check(await until("[...document.querySelectorAll('.notification-toast')].some((e) => /game tab: \\[\\{\"beside\":true\\}\\]/.test(e.innerText)) || null"), 'which opens it once, beside the page');
+
     // Without its app in the game, Play Live offers to install it: here into a REDnode folder of the test's own.
     fs.mkdirSync(path.join(T, 'REDnode'));
     fs.writeFileSync(path.join(T, 'REDnode', 'REDnode.dll'), '');

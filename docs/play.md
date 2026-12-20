@@ -18,6 +18,11 @@ When a new EDGEfx needs a newer app, it says so and offers **Update App**. If ED
 
 **For REDnode developers:** the app is also in `%LOCALAPPDATA%\EDGEfx\rednode`, kept up to date, and can be added as a development folder. That copy runs in place of the installed one.
 
+## See it without leaving VS Code
+
+- **Game Tab**, beside **Play Live**, runs the game in a tab next to the effect's page. It is REDcode's **Run Game in Tab**, and shows only when your REDcode has it. Not yet in a released REDcode (0.10.19): update REDcode when it offers one.
+- **With any REDcode:** set the game's own **Video** settings to **Windowed** and put its window beside VS Code. **Play Live** works the same.
+
 ## Stop it
 
 While something plays, **Stop** is in the status bar at the bottom of VS Code, with the effect's name. It is also beside each effect when you point at it, at the top of each view, and on the effect's page.

@@ -14,6 +14,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [With the real REDcode, in a clean VS Code](#with-the-real-redcode-in-a-clean-vs-code) | In a VS Code of its own, by script | Pass, 2026-12-19, on 0.0.30: 13 of 13 |
 | [Install App](#install-app) | In VS Code and in the game | Pass, 2026-12-20, on 0.0.30, the owner's run: "Sitting 14 worked". The log shows the installed app starting by itself and playing |
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
+| [Game Tab](#game-tab) | In VS Code and in the game | Waits on REDcode #58. By script with a stand-in: pass, 2026-12-20, on 0.0.32 |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Not run. The first release waits on it |
 | [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
@@ -172,6 +173,20 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 2 | Press **Install App**, then **Install App** in the question | "EDGEfx's app is in the game" |
 | 3 | Press **Play Live** again, and **Allow** in the game if it asks | **Look:** does the effect play, with nothing to switch on first? |
 | 4 | Play a copy from the Desk | It plays, or says that EDGEfx may not swap archives yet: allow it in the Mod Manager, and it plays |
+
+## Game Tab
+
+**Asked for by the owner on 2026-12-20:** seeing an effect without alt+tab. The tab is REDcode's, which passed the owner's tests in November and is in no released REDcode yet: asked for in [REDcode #58](https://github.com/Edgemodders/REDcode/issues/58). EDGEfx 0.0.32 has the button, shown only when REDcode says it can.
+
+**By script, 2026-12-20:** `npm run smoke`, 96 of 96, with a stand-in: no button with a REDcode that has no tab; with one that has, the button opens it once, beside the page.
+
+**Before:** a REDcode build with `gameTab`, the F5 window with EDGEfx 0.0.32, and the game closed. Waits on REDcode.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open an effect's page and press **Game Tab** | The game starts in a tab beside the page |
+| 2 | Load a save, go back to VS Code with the release key the tab names, and press **Play Live** | **Look:** does the effect play in the tab, with its page still in view? |
+| 3 | Change the effect's colour, then **Save and Play** | **Look:** does the new colour show, without leaving VS Code? |
 
 ## The report, and Fix
 
