@@ -11,6 +11,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
 | [The game's own, replaced: muzzle flashes](#the-games-own-replaced-muzzle-flashes) | In the game | Not run. The first release waits on it |
+| [With the real REDcode, in a clean VS Code](#with-the-real-redcode-in-a-clean-vs-code) | In a VS Code of its own, by script | Pass, 2026-12-19, on 0.0.30: 13 of 13 |
 | [Install App](#install-app) | In VS Code and in the game | Not run. The first release waits on it |
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Not run. The first release waits on it |
 | [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
@@ -151,6 +152,10 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 3 | Pack and install the project with REDcode, and load a save | The mod is on |
 | 4 | Draw a pistol and fire it, somewhere dark if you can | **Look:** is the flash green? |
 | 5 | Take the mod out again | |
+
+## With the real REDcode, in a clean VS Code
+
+**By script, 2026-12-19:** `edgefx-0.0.30.vsix` beside REDcode 0.10.19, the store's build, in a VS Code 1.151.0 with a new profile, on game 2.51: 13 of 13. Both start; the game's effects are read; Create knows REDcode's keys, makes a blue fire, and its page opens; Change makes it twice as big; Find, a page, Clone; REDcode opens a project and Add to Project puts the effect in it; after a reload the tabs are back. Not pressed: Generate, which costs money, and Install App, which writes to the game. REDcode and REDbridge (0.23.0) were copies of those on the PC, so fetching them the first time is not covered.
 
 ## Install App
 

@@ -17,6 +17,8 @@ An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the res
 > [!NOTE]
 > **Status: in development, its first release near. There is nothing to install yet.** Built and [tested in the game](docs/testing.md): the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, new effects and copies of your own, changed in plain terms, with other colours and pictures, and **Play Live**, with no restart.
 
+![EDGEfx in VS Code: a new effect on the Desk, its page, and the picture its particles are drawn from](docs/assets/shots/editor.png)
+
 ## The idea
 
 The game's effects are small timelines that play particle systems, lights, decals and sounds. Changing one by hand means editing raw files. EDGEfx makes that a few steps:

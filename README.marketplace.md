@@ -2,6 +2,8 @@
 
 An effects editor for Cyberpunk 2077, in VS Code: sparks, fire, smoke, explosions and the rest, changed in plain terms and played in the running game.
 
+![EDGEfx in VS Code: a new effect on the Desk, its page, and the picture its particles are drawn from](https://raw.githubusercontent.com/Edgemodders/EDGEfx/main/docs/assets/shots/editor.png)
+
 - **Find.** The game's 4,382 effects in the side bar, by kind. Find one by its words, such as "looping steam with sound".
 - **Read.** A page for each effect says what it plays in plain words, with its timeline, every emitter and the pictures its particles are drawn from.
 - **Create.** A new effect from a plain start, from one of the game's, or from a description of it.
