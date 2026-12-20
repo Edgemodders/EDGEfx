@@ -180,7 +180,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 **By script, 2026-12-20, on 0.0.33:** `npm run smoke`, 97 of 97, with a stand-in: no button with a REDcode that has no tab; it comes by itself once REDcode says it can, and opens the tab once, beside the page. With REDcode's main (d46665d) and REDbridge 0.24.0 in a clean VS Code, the button and its icon show. The tab itself was not opened: the game was running, and it would have docked it.
 
-**Before:** REDcode's main at d46665d or later, the F5 window with EDGEfx 0.0.33, and the game closed. After REDcode's own test of the tab (its RC50), in the same sitting.
+**Before:** the folder `E:\Modding\Cyberpunk 2077\REDcode` open in VS Code, **Run REDcode and EDGEfx** picked in Run and Debug, and F5. The game closed. After REDcode's own test of the tab (its RC50), in the same window; if RC50 closed it (GT-9), press F5 again.
 
 | | Do | Should see |
 |---|---|---|
