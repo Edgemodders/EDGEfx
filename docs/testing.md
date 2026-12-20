@@ -28,7 +28,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create`, added in 0.0.27, passed the same day on 0.0.29; `fx_picture` passes by script and is not tried with Claude Code |
-| [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). Its report came up blank for the owner on 0.0.17; a page of EDGEfx's own since 0.0.18, which shows (2026-12-19). Steps 2 to 4: not run by hand |
+| [Check the packed copy](#check-the-packed-copy) | In VS Code | Steps 1 to 3 pass by script, in EDGEweb's nightly run of 2026-12-19 on 0.0.30. Step 4, a look at the report, is the owner's. Its report came up blank on 0.0.17; a page of EDGEfx's own since 0.0.18 |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
@@ -522,6 +522,8 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 **Build:** EDGEfx 0.0.13 (`edgefx-0.0.13.vsix`, from `npm run package`).
 
 **By script, 2026-12-18:** unit tests for its verdicts and words (7 tests); `npm run smoke` presses it on `lib_fire_medium`'s page and sees its report open, 34 of 34 checks; `tools/probes/check-all.mjs` over all 10,011 effect and particle files of game 2.51: 27,332 emitters agree byte for byte, 15,317 but for rounding, 1,759 may agree, 372 disagree, 24 not checked.
+
+**By script, EDGEweb's nightly run of 2026-12-19, on `edgefx-0.0.30.vsix` with the real REDcode and REDbridge 0.24.0:** steps 1 to 3 as expected. 7 of 7 emitters agree on `lib_fire_medium`, five byte for byte and two but for the last bits; on `q113_fake_shoots` 1 of 2 disagrees, with the life times as written below; and a Desk copy picked from disk gets its report, named after the file. Step 4 is open.
 
 **Before:** EDGEfx 0.0.9 installed, with REDcode. The game is not needed.
 
