@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/EDGEfx/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: in development">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: v0.1.0">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code + REDnode">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -15,7 +15,7 @@ An effects editor for Cyberpunk 2077 in VS Code: sparks, smoke, fire and the res
 **[Getting started](https://edgemodders.github.io/EDGEfx/start.html)** &middot; **[Things to try](https://edgemodders.github.io/EDGEfx/examples.html)** &middot; [Docs](https://edgemodders.github.io/EDGEfx/) &middot; [Design](docs/design.md) &middot; [Tests](docs/testing.md) &middot; [Changelog](CHANGELOG.md)
 
 > [!NOTE]
-> **Status: in development, its first release near. There is nothing to install yet.** Built and [tested in the game](docs/testing.md): the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, new effects and copies of your own, changed in plain terms, with other colours and pictures, and **Play Live**, with no restart.
+> **Status: 0.1.0 released on 2026-12-20, tested on game 2.51**, the first release ([tests](docs/testing.md)). EDGEfx is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgefx) and [Open VSX](https://open-vsx.org/extension/edgemodders/edgefx). It has the game's 4,382 effects in VS Code's side bar, a page that says what each one plays in plain words, new effects and copies of your own, changed in plain terms, with other colours and pictures, and **Play Live**, with no restart.
 
 ![EDGEfx in VS Code: a new effect on the Desk, its page, and the picture its particles are drawn from](docs/assets/shots/editor.png)
 

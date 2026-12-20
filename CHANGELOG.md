@@ -10,6 +10,8 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.0 (2026-12-20)
+
 <!-- nexus
 New: The game's 4,382 effects in VS Code's side bar, found by words, each with a page that says what it plays
 New: Create starts a new effect, plain or from one of the game's

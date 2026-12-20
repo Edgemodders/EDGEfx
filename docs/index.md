@@ -4,7 +4,7 @@ title: Docs
 
 # EDGE<span class="y">fx</span> docs
 
-EDGEfx is an effects editor for Cyberpunk 2077 in VS Code: find one of the game's effects, make a copy of your own, change it in plain terms, and see it in the running game. It is in early development. There is nothing to install yet.
+EDGEfx is an effects editor for Cyberpunk 2077 in VS Code: find one of the game's effects, make a copy of your own, change it in plain terms, and see it in the running game. 0.1.0, the first release, is out since 2026-12-20: EDGEfx is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.edgefx) and [Open VSX](https://open-vsx.org/extension/edgemodders/edgefx). It needs REDcode, which VS Code installs with it.
 
 ![An effect's page in EDGEfx: the game's medium fire, with Play Live and Stop on top, what it plays in plain words (7 emitters and 1 light), its timeline, and its emitters, each with Play This](assets/shots/effect-page.webp)
 
