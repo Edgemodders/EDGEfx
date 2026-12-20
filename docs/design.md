@@ -173,6 +173,32 @@ Frames that read as one motion are the hard part of a sheet from words. A trial 
 
 **Built on 2026-12-19, in 0.0.26, and passed in the game the same day:** **From Words...** on the Picture page, and the **Create** view ([Create a new effect](create.md)), at the owner's word: a description, or a template to start from, then the effect's own page. EDGEmat's core is on npm with the picture making in it (`generateImage`), so EDGEfx calls that, and nothing was needed of EDGEmat.
 
+## After the first release: parts, detail, materials
+
+Agreed with the owner on 2026-12-20, in this order.
+
+| | What | First |
+|---|---|---|
+| 1 | **Parts:** add one to an effect (from Create's starts, from words, or copied from any of the game's effects), and take one away. An effect made by Create has one part; the game's fire has seven | The test in the game ([Adding parts](testing.md#adding-parts)), built, not run |
+| 2 | **Detail...** on each part: the other textures its material reads beside the picture. A mask that moves and breaks the picture up, distortion, and the direction of its surface, so light shows its shape | Which settings each material has, and one of each changed and seen in the game |
+| 3 | **EDGEmat materials** on the parts that throw solid pieces, such as shards and debris | A test in the game: a layered material on a piece a particle throws. Then a request to EDGEmat |
+
+**What the game's files say** (2026-12-20, every other effect: 2,191 effects, 11,777 emitters). Each emitter is drawn by a material and its shader, and the picture is one of its inputs.
+
+| | Emitters |
+|---|---|
+| Fire and smoke (`blackbodyradiation.mt` alone) | 6,426 |
+| The generic particle material | 971 |
+| A surface material (`metal_base`), as on props | 900 |
+| A layered material (`multilayered.mt`) set on the emitter itself | 2 |
+| Throw solid pieces (a mesh each) in place of flat pictures | 2,024 |
+| Set a moving mask (`MaskTexture`) | 1,845 |
+| Set a surface direction map (`Normal`) | 1,010 |
+| Set a distortion map (`Distortion`, `DistortTexture`, `Distort`) | 830 |
+
+- The 40 meshes thrown most carry 31 `metal_base` materials and 7 layered ones, the kind EDGEmat edits.
+- **Not tried:** an EDGEmat material on a particle, and what each of the three maps looks like in the game. What they do is read from their names.
+
 ## Screen effects, later
 
 The owner wants them too, after particles in the world. At least some of them are in the same `.effect` files, as other kinds of entry on the timeline: chromatic aberration (86 effects), exposure (74), motion blur (59), colour grading (70 entries, in two kinds), bloom (13), vignette (11) and film grain (10). Some emitters (797) also draw on the screen rather than in the world. So the same reader and timeline may serve both. Whether quickhacks and cyberware use these was **not read yet**. They get their own section and their own probe when the first slice works.

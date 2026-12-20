@@ -27,7 +27,7 @@ As of 2026-12-19.
 | X1 Read | Done, tested in the game on 2026-12-19: the game's effects by kind, found by words, read in plain words, and played in the game |
 | X2 Change | The plain-terms changes, colours, Try in Game, and the Desk, Project and Library views, tested in the game on 2026-12-19. Planned: each setting by hand |
 | X3 Pictures | Another picture sheet, from the game or an image of one's own, or one made from words: tested in the game on 2026-12-19 |
-| X4 New | Begun: Create makes a new effect with one emitter, tested in the game on 2026-12-19. Planned: emitters added and removed |
+| X4 New | Begun: Create makes a new effect with one emitter, tested in the game on 2026-12-19. Next: parts added and removed, then **Detail...**, the other textures a part's material reads, then EDGEmat materials on solid pieces |
 | X5 Use | Planned: an effect handed to EDGEbuilder, EDGEdirector and EDGEhack |
 | X6 Screen effects | Planned: to be designed |
 

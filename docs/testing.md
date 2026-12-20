@@ -15,7 +15,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Install App](#install-app) | In VS Code and in the game | Pass, 2026-12-20, on 0.0.30, the owner's run: "Sitting 14 worked". The log shows the installed app starting by itself and playing |
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
 | [Game Tab](#game-tab) | In VS Code and in the game | Waits on REDcode #58. By script with a stand-in: pass, 2026-12-20, on 0.0.32 |
-| [The report, and Fix](#the-report-and-fix) | In VS Code | Not run. The first release waits on it |
+| [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -30,7 +30,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create`, added in 0.0.27, passed the same day on 0.0.29; `fx_picture` passes by script and is not tried with Claude Code |
-| [Check the packed copy](#check-the-packed-copy) | In VS Code | Steps 1 to 3 pass by script, in EDGEweb's nightly run of 2026-12-19 on 0.0.30. Step 4, a look at the report, is the owner's. Its report came up blank on 0.0.17; a page of EDGEfx's own since 0.0.18 |
+| [Check the packed copy](#check-the-packed-copy) | In VS Code | Pass. Steps 1 to 3 by script, in EDGEweb's nightly run of 2026-12-19 on 0.0.30. Step 4, the report's words, was a no on that build; written anew, and a yes from the owner on 2026-12-20 |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
