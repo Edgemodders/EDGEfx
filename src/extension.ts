@@ -15,7 +15,7 @@ import { showReport } from './checkView.ts';
 import { GroupPage, type GroupState } from './groupView.ts';
 import { PicturePage, type PictureState } from './pictureView.ts';
 import { connectAssistant, installServer, registerWithEditor } from './mcp.ts';
-import { installApp } from './gameApp.ts';
+import { gameAppFolder, installApp, putInGame } from './gameApp.ts';
 import { type Which, prepare } from './work/tryIt.ts';
 import { applyChanges, colour, said } from './work/changeIt.ts';
 import type { Change } from './particles/change.ts';
@@ -87,21 +87,31 @@ export function activate(context: vscode.ExtensionContext): void {
   const notPlayed = async (e: NotPlayed): Promise<void> => {
     EffectPage.say(e.message);
     const how = 'How to Play Live';
-    const copy = "Copy the App's Folder";
-    const folder = appIn;
     const text = {
       noRednode: 'Start Cyberpunk 2077 with REDnode and load a save, then press Play again.',
       oldRednode: `${e.message} Update REDnode.`,
       noGame: 'The game is still starting. Load a save, then press Play again.',
-      noApp: "EDGEfx's app is not running in the game. Add its folder to REDnode's Development folders, and switch EDGEfx on in the Mod Manager.",
-      olderApp: `${e.message} Add this EDGEfx's app folder to REDnode's Development folders.`,
+      noApp: "EDGEfx's small app for REDnode is not running in the game. Install it, or switch EDGEfx on in REDnode's Mod Manager if it is there.",
+      olderApp: e.message,
       denied: "The game said no. EDGEfx's request was denied in REDnode's Editor request window; REDnode asks again after the game is restarted.",
       failed: `The game could not play it: ${e.message}`,
     }[e.why];
-    const buttons = e.why === 'noApp' || e.why === 'olderApp' ? [copy, how] : e.why === 'failed' ? [] : [how];
+    const put = e.why === 'olderApp' ? 'Update App' : 'Install App';
+    const buttons = e.why === 'noApp' || e.why === 'olderApp' ? [put, how] : e.why === 'failed' ? [] : [how];
     const pressed = await vscode.window.showWarningMessage(text, ...buttons);
     if (pressed === how) void vscode.env.openExternal(vscode.Uri.parse(PLAY_URL));
-    if (pressed === copy) { await vscode.env.clipboard.writeText(folder); void vscode.window.showInformationMessage(`Copied: ${folder}`); }
+    if (pressed === put) await vscode.commands.executeCommand('edgefx.installApp', e.why === 'olderApp');
+  };
+
+  /** Puts EDGEfx's app in REDnode's apps folder in the game, after the player's yes. */
+  const installInGame = async (update = false): Promise<void> => {
+    const { dir } = await game();
+    const word = update ? 'Update App' : 'Install App';
+    const yes = await vscode.window.showWarningMessage(update ? "Update EDGEfx's app in the game?" : "Put EDGEfx's app in the game?", { modal: true, detail: `Two small files go in ${gameAppFolder(dir)}. They play effects when you press Play Live, and do nothing else. To remove the app, delete that folder.` }, word);
+    if (yes !== word) return;
+    const to = putInGame(appIn, dir);
+    out.appendLine(`The app for REDnode: put in the game, ${to}`);
+    void vscode.window.showInformationMessage("EDGEfx's app is in the game. With the game running, press Play Live again, and Allow in the game. To play copies of your own, also allow EDGEfx to swap archives, in REDnode's Mod Manager.");
   };
 
   const refreshWork = (folder?: string) => { desk.refresh(); project.refresh(); library.refresh(); if (folder) void desk.showFolder(folder); };
@@ -255,6 +265,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       await make({ what: kind.what, times: Number(typed) }, only);
     }),
+    command('edgefx.installApp', (update?: unknown) => installInGame(update === true)),
     command('edgefx.connectAssistant', () => connectAssistant(context, out)),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
     command('edgefx.docs.create', () => vscode.env.openExternal(vscode.Uri.parse(CREATE_URL))),

@@ -49,11 +49,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Started from a VS Code terminal, these would attach it to that VS Code, or run it as Node.
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(VSCODE_|ELECTRON_)/.test(k)));
 const asked = [];
+let noApp = false; // REDnode answers as it does when EDGEfx's app is not there
 const rednode = http.createServer((req, res) => {
   let body = '';
   req.on('data', (d) => { body += d; });
   req.on('end', () => {
     const b = body ? JSON.parse(body) : {};
+    if (b.call && noApp) { res.writeHead(404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: false, reason: 'No package edgefx is running' })); return; }
     if (b.call) asked.push(b);
     const app = JSON.parse(fs.readFileSync(path.join(repo, 'rednode', 'rednode-app.json'), 'utf8'));
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -86,7 +88,7 @@ fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
 fs.mkdirSync(library);
 fs.mkdirSync(path.join(T, 'edge'));
 fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: library }));
-Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
+Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, EDGEFX_REDNODE: path.join(T, 'REDnode'), EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
 const dirs = ['--user-data-dir', path.join(T, 'ud'), '--extensions-dir', path.join(T, 'ex')];
 
 // A VS Code started from another folder registers itself as the vscode:// link handler of this
@@ -496,6 +498,19 @@ try {
     for (let i = 0; i < 40 && !fs.existsSync(flame); i++) await wait(250);
     check(fs.existsSync(flame), 'and Save puts it in the effect');
     check(!fs.readdirSync(path.join(T, 'local', 'EDGEfx', 'made')).some((f) => fs.readFileSync(path.join(T, 'local', 'EDGEfx', 'made', f)).includes('sk-smoke')), 'the key is in none of the files kept');
+
+    // Without its app in the game, Play Live offers to install it: here into a REDnode folder of the test's own.
+    fs.mkdirSync(path.join(T, 'REDnode'));
+    fs.writeFileSync(path.join(T, 'REDnode', 'REDnode.dll'), '');
+    noApp = true;
+    await frame("(() => { const b = document.getElementById('active-frame')?.contentDocument?.querySelector('[data-do=\"play\"]'); if (!b) return; b.click(); return true; })()");
+    const toastButton = (text) => `[...document.querySelectorAll('.notification-toast .monaco-button')].find((b) => b.innerText.trim() === '${text}')`;
+    check(await click(toastButton('Install App')), "with no app in the game, Play Live offers Install App");
+    check(await dialog('Install App'), 'which asks first');
+    const put = path.join(T, 'REDnode', 'apps', 'edgefx');
+    for (let i = 0; i < 20 && !fs.existsSync(path.join(put, 'rednode-app.json')); i++) await wait(250);
+    check(fs.existsSync(path.join(put, 'rednode-app.json')) && fs.readFileSync(path.join(put, 'service.mjs')).equals(fs.readFileSync(path.join(repo, 'rednode', 'service.mjs'))), "and puts it in REDnode's apps folder");
+    noApp = false;
 
     // The tabs come back after a window reload.
     const titles = "[...document.querySelectorAll('.tabs-container .tab .label-name')].map((e) => e.innerText)";

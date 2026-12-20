@@ -8,14 +8,15 @@ title: Play in the game
 
 ## Set it up, once
 
-EDGEfx comes with a small app for [REDnode](https://edgemodders.github.io/REDnode/), which it puts in `%LOCALAPPDATA%\EDGEfx\rednode`. It has no window. It needs REDnode 0.78.1 or later and Codeware.
+EDGEfx comes with a small app for [REDnode](https://edgemodders.github.io/REDnode/), which plays the effects there. It has no window. It needs REDnode 0.78.1 or later and Codeware.
 
-1. Press **Play Live**. While the app is not there, EDGEfx says so: press **Copy the App's Folder**.
-2. In the game, open REDnode's Settings panel (**F10**, the **REDNODE** tab, the gear) and switch **Developer mode** on. Paste the folder under **Development folders** and press **Enter**.
-3. In the Mod Manager, switch **EDGEfx** on, and allow it to swap archives (it asks for that permission: copies of your own and **Play This** use it).
-4. Press **Play Live** again. The first time, REDnode asks in the game, in its **Editor request** window: press **Allow**. It asks again after the game is restarted.
+1. Start the game and load a save. Press **Play Live**. While the app is not there, EDGEfx says so: press **Install App**, and again in the question that follows. Two small files go in the game's `red4ext\plugins\REDnode\apps\edgefx`. The game can stay open.
+2. Press **Play Live** again. The first time, REDnode asks in the game, in its **Editor request** window: press **Allow**. It asks again after the game is restarted.
+3. To play copies of your own, and for **Play This**: in REDnode's Mod Manager (**F10**), allow **EDGEfx** to swap archives.
 
-The folder is the same for every version of EDGEfx, which keeps the app in it up to date. EDGEfx tells you when the app in the game is too old.
+When a new EDGEfx needs a newer app, it says so and offers **Update App**. If EDGEdeck or another mod manager put the app in the game, update it there. To remove the app, delete its folder.
+
+**For REDnode developers:** the app is also in `%LOCALAPPDATA%\EDGEfx\rednode`, kept up to date, and can be added as a development folder. That copy runs in place of the installed one.
 
 ## Stop it
 

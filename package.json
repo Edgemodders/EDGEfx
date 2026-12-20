@@ -2,7 +2,7 @@
   "name": "edgefx",
   "displayName": "EDGEfx",
   "description": "An effects editor for Cyberpunk 2077: find the game's sparks, fire, smoke and the rest, make a copy or a new one, change its size, colour and pictures in plain terms, and play it in the running game.",
-  "version": "0.0.29",
+  "version": "0.0.30",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -293,6 +293,12 @@
         "title": "Open Create in the Docs",
         "category": "EDGEfx",
         "icon": "$(book)"
+      },
+      {
+        "command": "edgefx.installApp",
+        "title": "Install App in the Game...",
+        "category": "EDGEfx",
+        "icon": "$(cloud-download)"
       }
     ],
     "menus": {
@@ -391,6 +397,11 @@
           "command": "edgefx.recolourFound",
           "when": "view == edgefx.effects && edgefx.finding",
           "group": "navigation@4"
+        },
+        {
+          "command": "edgefx.installApp",
+          "when": "view == edgefx.effects",
+          "group": "z_assistant@2"
         }
       ],
       "view/item/context": [

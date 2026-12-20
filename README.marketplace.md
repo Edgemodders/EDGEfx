@@ -14,7 +14,7 @@ An effects editor for Cyberpunk 2077, in VS Code: sparks, fire, smoke, explosion
 What it needs:
 
 - REDcode for Cyberpunk 2077, which VS Code installs with it, and the game.
-- For Play Live: REDnode with Codeware, and EDGEfx's small app for it ([how to set it up](https://edgemodders.github.io/EDGEfx/play.html)).
+- For Play Live: REDnode with Codeware. EDGEfx offers to install its small app for it ([how to set it up](https://edgemodders.github.io/EDGEfx/play.html)).
 - Only for pictures drawn from a description: an OpenAI key of your own. OpenAI charges you about $0.11 for each ([what it costs](https://edgemodders.github.io/EDGEfx/create.html#what-a-picture-from-words-costs)). Everything else is free.
 
 It works with particle effects in the world. It cannot add or remove an effect's parts yet, and screen effects come later.

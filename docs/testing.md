@@ -11,6 +11,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
 | [The game's own, replaced: muzzle flashes](#the-games-own-replaced-muzzle-flashes) | In the game | Not run. The first release waits on it |
+| [Install App](#install-app) | In VS Code and in the game | Not run. The first release waits on it |
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Not run. The first release waits on it |
 | [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
@@ -58,7 +59,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 5 | Press **Show All Effects** (the icon beside the glass). Find `lib fire medium` and click `lib_fire_medium` | Its page: a light and particles on the timeline, 7 emitters, sheets of 8 by 8 pictures |
 | 6 | Read the first three emitters | **Look:** would somebody who does not mod understand these sentences? |
 | 7 | Click two or three other effects | The same page shows each in turn |
-| 8 | On any page press **Play Live** | A message that EDGEfx's app is not running in the game, with **Copy the App's Folder**. Press that |
+| 8 | On any page press **Play Live** | A message that EDGEfx's app is not running in the game, with **Install App** (since 0.0.30; **Copy the App's Folder** before) |
 | 9 | In the game, add the copied folder to REDnode's Development folders, and switch **EDGEfx** on in the Mod Manager | **EDGEfx** in the Mod Manager, marked **DEV** |
 | 10 | Open `lib_fire_medium` and press **Play Live** | In the game, REDnode's **Editor request** window asks. Press **Allow**. **Look:** does a fire burn about 4 m in front of V? |
 | 11 | Press **Stop** | **Look:** is the fire gone? |
@@ -150,6 +151,21 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 3 | Pack and install the project with REDcode, and load a save | The mod is on |
 | 4 | Draw a pistol and fire it, somewhere dark if you can | **Look:** is the flash green? |
 | 5 | Take the mod out again | |
+
+## Install App
+
+**The question:** can a new user go from nothing to an effect in the game with no Developer mode and no pasted path? Agreed by the owner on 2026-12-19, for the first release. The app is 0.2.2: it starts by itself once it is installed.
+
+**By script, 2026-12-19:** a unit test (it stops without REDnode, updates its own, and leaves a mod manager's files and another package's alone), and `npm run smoke`, 90 of 90, with a REDnode folder of its own. On the dev PC with the game running, REDnode saw the installed app within a second and kept the development copy running; it was taken out again, so the test starts from nothing.
+
+**Before:** the game running with a save loaded. REDnode's Settings panel (**F10**, the **REDNODE** tab, the gear): take EDGEfx's folder out of **Development folders** with its **Remove** button, since that copy would run in place of the installed one.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In the F5 window, open one of the game's effects and press **Play Live** | "EDGEfx's small app for REDnode is not running in the game", with **Install App** |
+| 2 | Press **Install App**, then **Install App** in the question | "EDGEfx's app is in the game" |
+| 3 | Press **Play Live** again, and **Allow** in the game if it asks | **Look:** does the effect play, with nothing to switch on first? |
+| 4 | Play a copy from the Desk | It plays, or says that EDGEfx may not swap archives yet: allow it in the Mod Manager, and it plays |
 
 ## Before the first release: three small ones
 
