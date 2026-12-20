@@ -4,7 +4,7 @@ The source of EDGEfx's Nexus Mods page lives here, so updates are edits in the r
 
 | File | What it is |
 |---|---|
-| `description.bbcode` | The page's description, in Nexus's BBCode. The placeholder in parentheses, SCREENSHOT, is filled in before the first release |
+| `description.bbcode` | The page's description, in Nexus's BBCode |
 | `nexus.json` | The main file's upload settings (`upload`); after the page exists, its number as `"page"`, and after a pull the ids found and the hash of the description last pulled |
 | `README.md` | This page: the other fields of the Nexus form, the download file, and how to update |
 
@@ -58,6 +58,6 @@ The Nexus tool is shared, in [EDGErepo](https://github.com/Edgemodders/EDGErepo)
 
 Nexus's BBCode has no tables or Markdown, so the page uses only: `[b]`, `[i]`, `[size=2..5]`, `[color=#hex]`, `[center]`, `[quote]`, `[line]`, `[list]` with `[*]`, `[url=...]` and `[img]`. Square brackets that are not tags confuse the checker, so placeholders use parentheses. The banner is linked from this repo's `main` branch on GitHub, so it must stay at its path. The colours are the house palette: yellow `#fcee0a` for headings, cyan `#19f3ff` for highlights.
 
-**The picture (SCREENSHOT):** not `docs/assets/shots/editor.png`, which shows making an effect from a description. Take one without Create and From Words.
+**The picture** is `docs/assets/shots/colour.png`: the colour wheel on an effect of our own. Not `editor.png`, which shows making an effect from a description.
 
 **Left off Nexus, whole:** pictures from words (**Generate** in Create, **From Words...**), since they need a paid service (the owner's rule, 2026-12-17, in EDGEweb's CLAUDE.md). The changelog text that goes there is the short block at the top of a version's section in `CHANGELOG.md` (`<!-- nexus`). Before a release that updates Nexus, run REDcode's `tools/nexus-words.mjs` on that text and on the description.
