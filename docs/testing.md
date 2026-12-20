@@ -11,7 +11,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
-| [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Built 2026-12-19 (0.0.26). By script: pass, with a stand-in for the image service. By hand: not run |
+| [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
 | [Another picture](#another-picture) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.25, the owner's run: a sheet of the game's and an image of their own both show. On 0.0.24 the effect's page could not show one's own image |
 | [Picture sheets in the game](#picture-sheets-in-the-game) | In the game | Pass, 2026-12-19, on 0.2.0, the owner's run: both questions answered, in 72 pictures. The first run, on 0.1.0, drew nothing, the test's own fault |
 | [Change an effect](#change-an-effect) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.17, the owner's run: size, how many, hue and life all show in the game |
@@ -22,7 +22,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
-| [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create` and `fx_picture`, added in 0.0.27, pass by script and are not tried with Claude Code |
+| [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create`, added in 0.0.27, passed the same day on 0.0.29; `fx_picture` passes by script and is not tried with Claude Code |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). Its report came up blank for the owner on 0.0.17; a page of EDGEfx's own since 0.0.18, which shows (2026-12-19). Steps 2 to 4: not run by hand |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
@@ -120,13 +120,15 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 **Build:** EDGEfx 0.0.26. [Create a new effect](create.md) says what it does. Asked for by the owner on 2026-12-19: a Create view as EDGEanim has it, with a template to start from beside the description.
 
-**How a plain effect is made:** from one small effect of the game's, the one the picture sheets test and the trial played, with its settings replaced. New since those: the loop (a loop entry, a marker on the timeline, and an emitter that runs on, as 68 of the game's looping effects were seen to have it), many at once, and rising. **Those three are not seen in the game.**
+**How a plain effect is made:** from one small effect of the game's, the one the picture sheets test and the trial played, with its settings replaced. New since those: the loop (a loop entry, a marker on the timeline, and an emitter that runs on, as 68 of the game's looping effects were seen to have it), many at once, and rising. All three were seen in the game on 2026-12-19.
 
 **By script, 2026-12-19:**
 
 - 108 unit tests.
 - `tools/probes/create-check.mjs`: the four plain effects read back the same, their packed copies agree, and their pages say what was asked. The ten of the game's are there and take a colour.
-- `npm run smoke`: 87 of 87. A description fills in the form, Generate puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: **no picture was paid for, and the real service is not tried through these buttons.**
+- `npm run smoke`: 87 of 87. A description fills in the form, Generate puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: no picture was paid for.
+
+**The owner's run, 2026-12-19, on 0.0.29:** "Sitting 9 and 10 both worked". The files and logs agree: the real service drew three sheets, two from these buttons and one for the assistant, and the purple burst, the rising smoke, the many, and the fire with its new flames were each played.
 
 **Before:** the F5 window with EDGEfx 0.0.26, and the game with EDGEfx's app. Steps 2 and 6 each cost you about $0.11 at OpenAI.
 
@@ -425,7 +427,7 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 **Added in 0.0.27, 2026-12-19, at the owner's word:** `fx_create` and `fx_picture`. By script (`tools/smoke/mcp.mjs`, 30 of 30, with a stand-in for the image service): an effect without words costs nothing; one from words draws once and says what it cost; a taken name, a copy of the game's with words, and an emitter that is not there are refused before anything is drawn; the key is in no answer. Found while building it: `fx_play` with a file did not know the file's game path, so an effect with a picture of its own would have played without it. Fixed.
 
-**By hand, the two new tools, not run.** Step 2 costs about $0.11 at OpenAI.
+**By hand, `fx_create`: pass, 2026-12-19, on 0.0.29, the owner's run.** Claude Code made an orange burst of magic and played it. `fx_picture` is not tried by hand. Step B costs about $0.11 at OpenAI.
 
 | | Do | Should see |
 |---|---|---|

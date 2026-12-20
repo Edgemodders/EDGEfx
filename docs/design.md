@@ -171,7 +171,7 @@ A modder building a spell effect (Firebolt) in WolvenKit asked how the authored 
 
 Frames that read as one motion are the hard part of a sheet from words. A trial on 2026-12-19 made sheets of 64 frames as one picture of a grid, and by measure they are as steady as the game's own smoke ([testing.md](testing.md#a-sheet-from-words-the-trial)). They passed in the game the same day.
 
-**Built on 2026-12-19, in 0.0.26, its hand test not run:** **From Words...** on the Picture page, and the **Create** view ([Create a new effect](create.md)), at the owner's word: a description, or a template to start from, then the effect's own page. EDGEmat's core is on npm with the picture making in it (`generateImage`), so EDGEfx calls that, and nothing was needed of EDGEmat.
+**Built on 2026-12-19, in 0.0.26, and passed in the game the same day:** **From Words...** on the Picture page, and the **Create** view ([Create a new effect](create.md)), at the owner's word: a description, or a template to start from, then the effect's own page. EDGEmat's core is on npm with the picture making in it (`generateImage`), so EDGEfx calls that, and nothing was needed of EDGEmat.
 
 ## Screen effects, later
 

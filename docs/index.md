@@ -26,8 +26,8 @@ As of 2026-12-19.
 | X0 Probes and skeleton | Effects written by EDGEfx play in the game as its own do, and a change shows without a restart. The extension's skeleton installs and opens |
 | X1 Read | Done, tested in the game on 2026-12-19: the game's effects by kind, found by words, read in plain words, and played in the game |
 | X2 Change | The plain-terms changes, colours, Try in Game, and the Desk, Project and Library views, tested in the game on 2026-12-19. Planned: each setting by hand |
-| X3 Pictures | Another picture sheet, from the game or an image of one's own, is tested in the game. One made from words is built, its hand test not run |
-| X4 New | Begun: Create makes a new effect with one emitter, its hand test not run. Planned: emitters added and removed |
+| X3 Pictures | Another picture sheet, from the game or an image of one's own, or one made from words: tested in the game on 2026-12-19 |
+| X4 New | Begun: Create makes a new effect with one emitter, tested in the game on 2026-12-19. Planned: emitters added and removed |
 | X5 Use | Planned: an effect handed to EDGEbuilder, EDGEdirector and EDGEhack |
 | X6 Screen effects | Planned: to be designed |
 
