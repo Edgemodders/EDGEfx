@@ -101,7 +101,7 @@ export async function check(host: Host, a: { path?: string; file?: string }) {
   const c = checkFile(at, json);
   const count: Record<string, number> = {};
   for (const e of c.emitters) count[e.verdict] = (count[e.verdict] ?? 0) + 1;
-  return { verdicts: count, emitters: c.emitters, notChecked: c.elsewhere, report: report(file ?? at, c, `EDGEfx's MCP server ${host.version}`) };
+  return { verdicts: count, emitters: c.emitters, notChecked: c.elsewhere, report: report(file ?? at, c, `EDGEfx's MCP server ${host.version}`, !!file) };
 }
 
 const shownItem = (i: Item) => ({ name: i.asset.name, id: i.asset.id, gamePath: i.asset.main, from: i.asset.from, version: i.asset.version, folder: i.folder, file: i.file, ...(i.place ? { libraryFolder: i.place } : {}) });
@@ -177,9 +177,10 @@ export async function playIt(host: Host, a: { path?: string; file?: string; ahea
   return { playing: file ?? at, where: whereWords(request, played), ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
 }
 
-export async function change(host: Host, a: { file: string; changes: { what: 'size' | 'count' | 'life' | 'speed' | 'colour' | 'hue'; times?: number; colour?: string; shift?: number }[]; emitter?: number }) {
+export async function change(host: Host, a: { file: string; changes: { what: 'size' | 'count' | 'life' | 'speed' | 'colour' | 'hue' | 'fix'; times?: number; colour?: string; shift?: number }[]; emitter?: number }) {
   if (!a.changes?.length) throw new Error('Name at least one change.');
   const changes: Change[] = a.changes.map((c) => {
+    if (c.what === 'fix') return { what: 'fix' };
     if (c.what === 'colour') { if (!c.colour) throw new Error('A colour change needs colour, such as blue or #3080ff.'); return { what: 'colour', rgb: colour(c.colour) }; }
     if (c.what === 'hue') { if (typeof c.shift !== 'number') throw new Error('A hue change needs shift, from 0 to 1.'); return { what: 'hue', shift: c.shift }; }
     if (!(typeof c.times === 'number' && c.times > 0)) throw new Error(`A ${c.what} change needs times, a number above 0, such as 2 or 0.5.`);

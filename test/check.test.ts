@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { checkPage } from '../src/effects/checkHtml.ts';
 import { test } from 'node:test';
+import { changeFile } from '../src/particles/change.ts';
 import { checkEmitter, checkFile, moduleName, report } from '../src/particles/check.ts';
 import { packModules } from '../src/particles/packed.ts';
 
@@ -34,16 +35,16 @@ test('a value changed in the modules alone is named, with both values', () => {
   e.modules[0].lifeTime = range(0.3, 0.4);
   const c = checkEmitter(e);
   assert.equal(c.verdict, 'differs');
-  assert.deepEqual(c.notes, ['Life time: the packed copy holds another kind of it (one value, a range, or another way of applying it): the readable side says 0.3 to 0.4']);
+  assert.deepEqual(c.notes, ['Life time: the game has another kind of it (one value, a range, or another way of applying it). The editor shows 0.3 to 0.4 s']);
   e.modules[0].lifeTime = fixed(0.4);
-  assert.deepEqual(checkEmitter(e).notes, ['Life time: the readable side says 0.4; the packed copy says 0.348']);
+  assert.deepEqual(checkEmitter(e).notes, ['Life time: the editor shows 0.4 s; the game plays 0.348 s']);
 });
 
 test('a curve changed in the modules alone says how much and where', () => {
   const e = flash();
   e.modules[1].alpha = curve([[0, 1], [0.5, 1], [1, 0]]);
   const [note] = checkEmitter(e).notes;
-  assert.match(note, /^Alpha over life: the curve differs at \d+ of 16 samples, most at \d+% of its time/);
+  assert.match(note, /^Alpha over life: the editor shows another curve than the game plays\. They differ most \d+% of the way along it: [\d.]+ in the editor/);
 });
 
 test('a module on one side only, and a setting beside the modules, are named', () => {
@@ -52,9 +53,9 @@ test('a module on one side only, and a setting beside the modules, are named', (
   e.maxParticles = 9;
   e.lods[0].lodSwitchDistance = 20;
   assert.deepEqual(checkEmitter(e).notes, [
-    'The most particles at once: the readable side says 9; the packed copy says 5',
-    'Level of detail 1, distance it switches at: the readable side says 20; the packed copy says 100',
-    'Alpha over life: in the packed copy, not on in the readable side',
+    'The most particles at once: the editor shows 9; the game plays 5',
+    'Level of detail 1, distance it switches at: the editor shows 20; the game plays 100',
+    'Alpha over life: off in the editor, but the game still plays it',
   ]);
 });
 
@@ -77,10 +78,10 @@ test('a particle system is checked, and the report says what disagrees and why i
   const c = checkFile('mine\\firebolt.particle', file);
   assert.deepEqual(c.emitters.map((x) => x.verdict), ['same', 'differs']);
   const text = report('mine\\firebolt.particle', c, 'EDGEfx 0.0.9');
-  assert.match(text, /^# Packed copy check: firebolt\.particle$/m);
-  assert.match(text, /\*\*1 of 2 emitters disagree\*\*/);
-  assert.match(text, /The game plays the packed copy/);
-  assert.match(text, /^- Life time: the readable side says 0\.118; the packed copy says 0\.348$/m);
+  assert.match(text, /^# Does the game play what the editor shows\? firebolt\.particle$/m);
+  assert.match(text, /\*\*The game does not play what the editor shows, for 1 of 2 emitters\.\*\*/);
+  assert.match(text, /the only one the game plays/);
+  assert.match(text, /^\| Life time \| 0\.118 s \| 0\.348 s \|$/m);
   assert.throws(() => checkFile('x.mesh', { Data: { RootChunk: { $type: 'CMesh' } } }), /not an effect or a particle system/);
 });
 
@@ -91,10 +92,43 @@ test('module types read as words', () => {
 
 test('the report as a page says what the Markdown says, with a name that is no HTML', () => {
   const html = checkPage('mods\\<b>.effect', { emitters: [{ system: 's', name: '<i>core</i>', version: 12, verdict: 'differs', notes: ['Life time: `1` and 2'] }, { system: 's', name: 'ok', version: 12, verdict: 'same', notes: [] }], elsewhere: ['a\\b.particle'] }, 'EDGEfx');
-  assert.match(html, /1 of 2 emitters disagree/);
+  assert.match(html, /for 1 of 2 emitters\./);
   assert.match(html, /&lt;i&gt;core/);
-  assert.match(html, /<b>disagrees<\/b>/);
+  assert.match(html, /<b>plays other values<\/b>/);
   assert.match(html, /Life time: <code>1<\/code> and 2/);
   assert.match(html, /<code>a\\b\.particle<\/code>/);
   assert.doesNotMatch(html, /<i>|\*\*|style=/);
+});
+
+test('Fix writes what the editor shows into the copy the game plays, and only where they differ', () => {
+  const e = flash();
+  e.modules[0].lifeTime = range(0.1, 0.2); // another kind of it, and another layout
+  e.maxParticles = 9;
+  const old = flash(5);
+  old.modules[0].lifeTime = fixed(3);
+  const file = { Data: { RootChunk: { $type: 'CParticleSystem', emitters: [flash(), e, old] } } };
+  const done = changeFile(file, [{ what: 'fix' }]);
+  assert.deepEqual(done.map((x) => x.did), [[], ['the game now plays what the editor shows'], []]);
+  assert.match(done[2].skipped ?? '', /cannot write exactly/);
+  assert.deepEqual(checkFile('x.particle', file).emitters.map((x) => x.verdict), ['same', 'same', 'unsure']);
+  assert.equal(e.renderResourceBlob.header.emitterInfo.maxParticles, 9);
+});
+
+test('what to do about it depends on whose file it is, and Fix is only for one of the modder\'s own', () => {
+  const e = flash();
+  e.modules[0].lifeTime = fixed(0.118);
+  const c = checkFile('a.particle', { Data: { RootChunk: { $type: 'CParticleSystem', emitters: [e] } } });
+  const [games, own] = [checkPage('a.particle', c, 'EDGEfx'), checkPage('a.particle', c, 'EDGEfx', true)];
+  assert.match(games, /Nothing is broken/);
+  assert.doesNotMatch(games, /data-do="fix"/);
+  assert.match(own, /data-do="fix"[^>]*>Fix</);
+  assert.match(own, /<td>Life time<\/td><td>0\.118 s<\/td><td><b>0\.348 s<\/b><\/td>/);
+  const off = flash();
+  off.modules[1].isEnabled = 0;
+  const stuck = checkPage('a.particle', { emitters: [checkEmitter(off)], elsewhere: [] }, 'EDGEfx', true);
+  assert.doesNotMatch(stuck, /data-do="fix"/);
+  assert.match(stuck, /Fix cannot do flash yet/);
+  const fine = checkPage('a.particle', { emitters: [checkEmitter(flash())], elsewhere: [] }, 'EDGEfx', true);
+  assert.match(fine, /The game plays what the editor shows, for its one emitter/);
+  assert.doesNotMatch(fine, /data-do="fix"|What to do/);
 });

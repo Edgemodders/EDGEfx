@@ -224,6 +224,14 @@ export function activate(context: vscode.ExtensionContext): void {
       const e = await chosen(from);
       if (e) await showCheck(context.extensionUri, e.path, e.file);
     }),
+    // From the report's button: what the editor shows goes into the copy the game plays.
+    command('edgefx.fix', async (of: { path: string; file?: string }) => {
+      if (!of?.file) throw new Error("This is the game's own effect. Clone it to the Desk, and fix the copy.");
+      const { bridge, dir } = await game();
+      const r = await applyChanges(bridge, of.file, [{ what: 'fix' }], undefined, dir);
+      void vscode.window.showInformationMessage(`${of.path.split(/[\\/]/).pop()}: ${said(r.changed)}`);
+      await showCheck(context.extensionUri, of.path, of.file);
+    }),
     command('edgefx.checkFile', async () => {
       const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: 'Check', title: 'Check an effect or particle file', filters: { 'Effects and particle systems': ['effect', 'particle'] } });
       if (picked?.[0]) await showCheck(context.extensionUri, picked[0].fsPath.split(/[\\/]/).pop()!, picked[0].fsPath);

@@ -115,9 +115,9 @@ server.registerTool('fx_describe', {
 }, run((a) => describe(host, a)));
 
 server.registerTool('fx_check', {
-  title: "Check an effect's packed copy",
+  title: 'Check whether the game plays what an editor shows',
   description: "Each emitter keeps its settings twice: the readable modules editors such as WolvenKit show, and a packed copy in its render data, which the game plays. A change made to the modules alone does not show in the game. " +
-    'This packs each emitter\'s modules again and compares them with the packed copy, and names every value that differs, with both values (such as "Life time: the readable side says 0.3 to 0.4; the packed copy says 0.348"). ' +
+    'This packs each emitter\'s modules again and compares them with the packed copy, and names every value that differs, with both values (such as "Life time: the editor shows 0.3 to 0.4 s; the game plays 0.348 s"). ' +
     'Answers each emitter\'s verdict (same, rounding, differs, unsure, cannot) and a Markdown report to show or pass on. Give path for a game effect, or file for an .effect or .particle on disk.',
   inputSchema: { path: gamePath.optional(), file: onDisk.optional() },
   annotations: READ,
@@ -158,11 +158,12 @@ server.registerTool('fx_change', {
   title: 'Change an effect in plain terms',
   description: "Changes a copy of the modder's own (a file on the Desk, in a project or in the Library: never the game's, which fx_clone copies first) and saves it in place. " +
     "size, count, life and speed by so many times (2 is twice, 0.5 half): how big the particles are, how many there are, how long each lives, how fast they start. colour sets the colour of materials that have one, and turns fire, sparks and lightning, whose colour comes from heat, as near to it as their hue goes (Color, Tint, EmissiveColor); hue turns fire, smoke and lightning, whose colour comes from a temperature, round the colour wheel (shift from 0 to 1). " +
+    "fix writes what an editor shows into the packed copy the game plays, for a file fx_check says differs, such as one changed in WolvenKit. Use it only where the user wants the editor's values: a copy of a game effect may have come that way. " +
     "Each change goes into the emitter's readable side and its packed copy, which the game plays. An emitter whose packed copy EDGEfx cannot first reproduce is left as it is, and the answer says why. Then fx_play with file tries it in the game.",
   inputSchema: {
     file: onDisk,
     changes: z.array(z.object({
-      what: z.enum(['size', 'count', 'life', 'speed', 'colour', 'hue']),
+      what: z.enum(['size', 'count', 'life', 'speed', 'colour', 'hue', 'fix']),
       times: z.number().positive().optional().describe('For size, count, life and speed'),
       colour: z.string().optional().describe('For colour: red, orange, yellow, green, cyan, blue, purple, pink, white, or #rrggbb'),
       shift: z.number().min(0).max(1).optional().describe('For hue: how far round the colour wheel'),

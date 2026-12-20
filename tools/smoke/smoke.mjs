@@ -303,7 +303,7 @@ try {
     const checked = await until("[...document.querySelectorAll('.tabs-container .tab')].map((t) => t.getAttribute('aria-label') ?? '').find((l) => /^Check: /.test(l)) ?? null");
     check(checked, `Check the Packed Copy opens its report: ${checked}`);
     const said = await frame("document.getElementById('active-frame')?.contentDocument?.querySelector('table.check')?.closest('main')?.querySelector('.summary')?.innerText");
-    check(/7 of 7 emitters agree/.test(said ?? ''), `and the report is there to read: ${said}`);
+    check(/The game plays what the editor shows, for all 7 emitters/.test(said ?? ''), `and the report is there to read: ${said}`);
     await shoot('check.png');
 
     // The Desk, the project and the Library.
@@ -499,6 +499,24 @@ try {
     for (let i = 0; i < 40 && !fs.existsSync(flame); i++) await wait(250);
     check(fs.existsSync(flame), 'and Save puts it in the effect');
     check(!fs.readdirSync(path.join(T, 'local', 'EDGEfx', 'made')).some((f) => fs.readFileSync(path.join(T, 'local', 'EDGEfx', 'made', f)).includes('sk-smoke')), 'the key is in none of the files kept');
+
+    // A copy of one the game ships with two sides that differ: its report says so in plain words, and Fix makes them agree.
+    await key('F1');
+    await type('>EDGEfx: Find an Effect');
+    await type('q113 fake shoots');
+    check(await click(`${rowsOf('Effects')}.find((e) => e.querySelector('.label-name')?.innerText === 'q113_fake_shoots')`), 'one whose two sides differ is found');
+    await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'q113_fake_shoots') return; d.querySelector('[data-do=\"clone\"]').click(); return true; })()");
+    await type('Shoots');
+    const ofShoots = (what) => `(() => { const d = document.getElementById('active-frame')?.contentDocument; ${what} })()`;
+    await frame(ofShoots("if (d?.querySelector('h1')?.innerText !== 'Shoots') return; d.querySelector('[data-do=\"check\"]').click(); return true;"));
+    const differs = await frame(ofShoots("const k = d?.querySelector('.kind')?.innerText, s = d?.querySelector('.summary')?.innerText; return /^Does the game/.test(k ?? '') && /does not play/.test(s ?? '') ? s + ' ' + d.querySelector('table.check tbody').innerText.replace(/\\s+/g, ' ') : undefined;"));
+    check(/for 1 of 2 emitters\. Life time 0\.4 to 0\.7 s 0\.5 to 1 s/.test(differs ?? ''), `its report says what differs: ${differs}`);
+    await wait(500);
+    await shoot('differs.png');
+    await frame(ofShoots("const b = d?.querySelector('[data-do=\"fix\"]'); if (!b) return; b.click(); return true;"));
+    let agrees;
+    for (let i = 0; i < 20 && !agrees; i++) { await wait(300); agrees = await frame(ofShoots("const s = d?.querySelector('.summary')?.innerText; return /^The game plays what the editor shows, for all 2/.test(s ?? '') && !d.querySelector('[data-do=\"fix\"]') ? s : undefined;")); }
+    check(agrees, `and Fix makes them agree: ${agrees}`);
 
     // Without its app in the game, Play Live offers to install it: here into a REDnode folder of the test's own.
     fs.mkdirSync(path.join(T, 'REDnode'));

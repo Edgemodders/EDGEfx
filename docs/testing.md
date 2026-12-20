@@ -10,10 +10,11 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 |---|---|---|
 | [X1: find, read and play](#x1-find-read-and-play) | In VS Code and in the game | Pass. Steps 1 to 7 by script on 0.0.3 (2026-12-15), their two looks a yes from the owner (2026-12-16). Steps 8 to 13, in the game, by the owner on 0.0.13 (2026-12-19) |
 | [The Desk, Project and Library views](#the-desk-project-and-library-views) | In VS Code | Pass. Steps 1 to 12 by script on 0.0.3 and 0.0.5 (2026-12-15 and 16); the looks, and the removing to the Recycle Bin, by the owner (2026-12-16 and 19, on 0.0.22). **Use the game path** made an `edgefx` folder for a copy: by the effect it came from since 0.0.23 |
-| [The game's own, replaced: muzzle flashes](#the-games-own-replaced-muzzle-flashes) | In the game | Not run. The first release waits on it |
+| [The game's own, replaced: muzzle flashes](#the-games-own-replaced-muzzle-flashes) | In the game | Pass, 2026-12-20, on 0.0.30, the owner's run: "Sitting 12 worked". The game plays an effect put in place of its own |
 | [With the real REDcode, in a clean VS Code](#with-the-real-redcode-in-a-clean-vs-code) | In a VS Code of its own, by script | Pass, 2026-12-19, on 0.0.30: 13 of 13 |
-| [Install App](#install-app) | In VS Code and in the game | Not run. The first release waits on it |
-| [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Not run. The first release waits on it |
+| [Install App](#install-app) | In VS Code and in the game | Pass, 2026-12-20, on 0.0.30, the owner's run: "Sitting 14 worked". The log shows the installed app starting by itself and playing |
+| [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
+| [The report, and Fix](#the-report-and-fix) | In VS Code | Not run. The first release waits on it |
 | [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -171,6 +172,21 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 2 | Press **Install App**, then **Install App** in the question | "EDGEfx's app is in the game" |
 | 3 | Press **Play Live** again, and **Allow** in the game if it asks | **Look:** does the effect play, with nothing to switch on first? |
 | 4 | Play a copy from the Desk | It plays, or says that EDGEfx may not swap archives yet: allow it in the Mod Manager, and it plays |
+
+## The report, and Fix
+
+**From the owner's run of 2026-12-20:** "I don't think a modder would fully understand the current language for what disagrees, why and how to fix it (if it can be)." The report spoke of a readable side and a packed copy, did not say why they differ, and offered nothing. Since 0.0.31 it says what the editor shows and what the game plays, side by side, why, and what to do, and **Fix** writes the one into the other.
+
+**By script, 2026-12-20:** 111 unit tests; `tools/probes/fix-check.mjs` over all 10,011 files: of 372 emitters that differ 283 are fixed, 89 left with the reason, none wrong; both smoke tests find, read and fix a copy of `q113_fake_shoots`.
+
+**Before:** the F5 window with EDGEfx 0.0.31. The game is not needed.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In Effects, find `q113 fake shoots`, right-click `q113_fake_shoots`, **Check the Packed Copy** | "The game does not play what the editor shows, for 1 of 2 emitters", and Life time with both values |
+| 2 | Read it through | **Look:** would a modder now understand what differs, why, and what to do? |
+| 3 | Clone it to the Desk as **Shoots**, and check the copy | The same, with a **Fix** button |
+| 4 | Press **Fix** | "The game plays what the editor shows, for all 2 emitters" |
 
 ## Before the first release: three small ones
 
@@ -523,14 +539,14 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 
 **By script, 2026-12-18:** unit tests for its verdicts and words (7 tests); `npm run smoke` presses it on `lib_fire_medium`'s page and sees its report open, 34 of 34 checks; `tools/probes/check-all.mjs` over all 10,011 effect and particle files of game 2.51: 27,332 emitters agree byte for byte, 15,317 but for rounding, 1,759 may agree, 372 disagree, 24 not checked.
 
-**By script, EDGEweb's nightly run of 2026-12-19, on `edgefx-0.0.30.vsix` with the real REDcode and REDbridge 0.24.0:** steps 1 to 3 as expected. 7 of 7 emitters agree on `lib_fire_medium`, five byte for byte and two but for the last bits; on `q113_fake_shoots` 1 of 2 disagrees, with the life times as written below; and a Desk copy picked from disk gets its report, named after the file. Step 4 is open.
+**By script, EDGEweb's nightly run of 2026-12-19, on `edgefx-0.0.30.vsix` with the real REDcode and REDbridge 0.24.0:** steps 1 to 3 as expected. 7 of 7 emitters agree on `lib_fire_medium`, five byte for byte and two but for the last bits (the report's words before 0.0.31); on `q113_fake_shoots` 1 of 2 disagrees, with the life times as written below; and a Desk copy picked from disk gets its report, named after the file. Step 4 is open.
 
 **Before:** EDGEfx 0.0.9 installed, with REDcode. The game is not needed.
 
 | | Do | Should see |
 |---|---|---|
-| 1 | Open `lib_fire_medium`'s page and press **Check the Packed Copy** | A report beside it: "7 of 7 emitters agree with their packed copy", and a table of the seven |
-| 2 | Find `q113 fake shoots` and right-click `q113_fake_shoots`, **Check the Packed Copy** | "1 of 2 emitters disagree", and under **trails_fake**: "Life time: the readable side says 0.4 to 0.7; the packed copy says 0.5 to 1" |
+| 1 | Open `lib_fire_medium`'s page and press **Check the Packed Copy** | A report beside it: "The game plays what the editor shows, for all 7 emitters", and a table of the seven |
+| 2 | Find `q113 fake shoots` and right-click `q113_fake_shoots`, **Check the Packed Copy** | "The game does not play what the editor shows, for 1 of 2 emitters", and under **trails_fake**: Life time, 0.4 to 0.7 s in the editor, 0.5 to 1 s in the game |
 | 3 | In the Effects view's `...` menu, **Check an Effect File...**, and pick any `.effect` on disk, such as one in a REDcode project | Its report, named after the file |
 | 4 | Read one report through | **Look:** would a modder who knows WolvenKit understand what disagrees and why it matters? |
 

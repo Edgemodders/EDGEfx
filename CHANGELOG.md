@@ -35,7 +35,7 @@ The first release.
 - **Picture...** gives an emitter another picture sheet: one of the game's, from a gallery that plays them, or an image of your own: https://edgemodders.github.io/EDGEfx/picture.html
 - **From Words...**, in **Picture...**, and **Generate**, in **Create**, draw a picture sheet from your description. OpenAI draws it, with a key of your own, for about $0.11 a sheet. The button's tooltip says the price.
 - **Replace the Game's Own in the Project...** puts your copy where the game's effect is, so the game plays yours everywhere it played that one.
-- **Check the Packed Copy** says whether the settings the game plays agree with those an editor shows, and names each value that differs, for an effect or for any `.effect` or `.particle` file: https://edgemodders.github.io/EDGEfx/check.html
+- **Check the Packed Copy** says whether the game plays what an editor shows, names each value that differs and why, and **Fix** makes the game play what the editor shows. For an effect, or any `.effect` or `.particle` file: https://edgemodders.github.io/EDGEfx/check.html
 - **An MCP server for AI assistants**, such as Claude Code: find, describe, check, create and change effects, give them other pictures, play them in the game, and copy them to the Desk, a project or the Library. **Connect an Assistant (MCP)...** registers it: https://edgemodders.github.io/EDGEfx/assistants.html
 
 Needs REDcode, which reads the game's files and which VS Code installs with it.

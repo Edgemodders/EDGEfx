@@ -6,7 +6,8 @@ import { particleSystems, print } from './effect.ts';
 import { heatHue, hueOf, turnTo } from './heat.ts';
 import { type Materials, paints, relight, repaint } from './paint.ts';
 import { type Play, type Sheet, setSheet } from './sheet.ts';
-import { type Resolve, handles, howMany, sync } from './renderData.ts';
+import { type Resolve, handles, howMany, repack, sync } from './renderData.ts';
+import { checkEmitter } from './check.ts';
 
 type Json = Record<string, any>;
 
@@ -14,6 +15,7 @@ export type Change =
   | { what: 'size' | 'count' | 'life' | 'speed'; times: number }
   | { what: 'colour'; rgb: [number, number, number] }
   | { what: 'hue'; shift: number }
+  | { what: 'fix' }
   | { what: 'picture'; sheet: Omit<Sheet, 'role'>; play?: Play };
 
 export interface Changed {
@@ -46,7 +48,15 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change, materials: Material
   const did: string[] = [];
   const times = 'times' in c ? c.times : 1;
   if ('times' in c && !(c.times > 0)) throw new Error('A change by so many times needs a number above 0.');
-  if (c.what === 'picture') {
+  if (c.what === 'fix') {
+    // Its packed copy made anew from its readable side, where the two disagree (Check the Packed Copy).
+    const { verdict } = checkEmitter(e, resolve);
+    if (verdict === 'unsure' || verdict === 'cannot') throw new Error('it is in a format EDGEfx cannot write exactly, or has a module it cannot pack yet.');
+    if (verdict !== 'differs') return did;
+    repack(e, resolve);
+    if (!['same', 'rounding'].includes(checkEmitter(e, resolve).verdict)) throw new Error('EDGEfx could not make the two agree.');
+    did.push('the game now plays what the editor shows');
+  } else if (c.what === 'picture') {
     if (!asked) throw new Error('A picture is for one emitter: each material reads its own way.');
     did.push(...setSheet(e, resolve, c.sheet, c.play));
   } else if (c.what === 'size') {

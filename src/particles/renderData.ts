@@ -88,6 +88,35 @@ export function reproduces(emitter: Json, resolve: Resolve = open): Packed | nul
   return same ? p : null;
 }
 
+/** What writes one setting beside the modules into render data. Throws now when it could not be written. */
+function besideWriter(blob: Json, field: string, value: any): () => void {
+  if (field !== 'info.lods') {
+    const [side, key] = field.split('.');
+    return () => { (side === 'info' ? blob.header.emitterInfo : blob.updaterData)[key] = value; };
+  }
+  const lods = blob.header.emitterInfo.lods as Json[];
+  if (lods.length !== value.length) throw new Error('EDGEfx cannot add or remove a level of detail yet.');
+  return () => value.forEach((lod: Json, i: number) => {
+    for (const [k, v] of Object.entries<any>(lod)) {
+      if (k === 'burstList') lods[i][k] = v.map((x: Json) => ({ ...x, $type: 'rendParticleBurst' }));
+      else if (v && typeof v === 'object' && !Array.isArray(v)) lods[i][k] = { ...v, $type: lods[i][k].$type };
+      else lods[i][k] = v;
+    }
+  });
+}
+
+/**
+ * Writes the whole of an emitter's readable side into its packed copy, whatever that said before: for a file whose
+ * modules were changed by a tool that does not write it. Nothing is written unless all of it can be.
+ */
+export function repack(emitter: Json, resolve: Resolve = open): void {
+  const blob = resolve(emitter.renderResourceBlob);
+  const writes = Object.entries(besideData(emitter, resolve)).filter(([field, v]) => !alike(v, shipped(blob, field))).map(([field, v]) => besideWriter(blob, field, v));
+  const packed = packModules({ vertexDrawerType: blob.header.emitterInfo.vertexDrawerType, modules: emitter.modules });
+  writePacked(blob, packed); // first: it can still refuse, and has then written nothing
+  for (const write of writes) write();
+}
+
 /**
  * Writes into `after`'s render data what differs between `before` and `after`, the same emitter before
  * and after a change on its readable side. Each may come from a copy of the file of its own, with its
@@ -103,20 +132,7 @@ export function sync(before: Json, after: Json, resolve: Resolve = open, resolve
   for (const field of Object.keys(now)) {
     if (alike(was[field], now[field])) continue;
     if (!alike(was[field], shipped(blob, field))) throw new Disagrees(`The game's own file does not agree with itself about ${field.split('.')[1]} in ${name}, so EDGEfx leaves it alone.`);
-    if (field === 'info.lods') {
-      const lods = blob.header.emitterInfo.lods as Json[];
-      if (lods.length !== now[field].length) throw new Error('EDGEfx cannot add or remove a level of detail yet.');
-      pending.push(() => now[field].forEach((lod: Json, i: number) => {
-        for (const [k, v] of Object.entries<any>(lod)) {
-          if (k === 'burstList') lods[i][k] = v.map((x: Json) => ({ ...x, $type: 'rendParticleBurst' }));
-          else if (v && typeof v === 'object' && !Array.isArray(v)) lods[i][k] = { ...v, $type: lods[i][k].$type };
-          else lods[i][k] = v;
-        }
-      }));
-    } else {
-      const [side, key] = field.split('.');
-      pending.push(() => { (side === 'info' ? blob.header.emitterInfo : blob.updaterData)[key] = now[field]; });
-    }
+    pending.push(besideWriter(blob, field, now[field]));
     written.push(field);
   }
   const type = blob.header.emitterInfo.vertexDrawerType;

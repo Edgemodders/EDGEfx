@@ -66,7 +66,13 @@ try {
   const d = await call('fx_describe', { path: fire });
   check(d.particleSystems?.[0]?.emitters?.length === 7 && /a second/.test(d.particleSystems[0].emitters[0].inWords), `fx_describe: ${d.summary}`);
   const c = await call('fx_check', { path: 'base\\fx\\quest\\q113\\q113_atrium\\q113_fake_shoots.effect' });
-  check(c.verdicts?.differs === 1 && /Life time: the readable side says 0\.4 to 0\.7/.test(c.report), `fx_check names the life time that differs: ${JSON.stringify(c.verdicts)}`);
+  check(c.verdicts?.differs === 1 && /\| Life time \| 0\.4 to 0\.7 s \| 0\.5 to 1 s \|/.test(c.report) && /Nothing is broken/.test(c.report), `fx_check names the life time that differs: ${JSON.stringify(c.verdicts)}`);
+
+  const shoots = await call('fx_clone', { path: 'base\\fx\\quest\\q113\\q113_atrium\\q113_fake_shoots.effect', name: 'Shoots' });
+  const fixed = await call('fx_change', { file: shoots.onDesk?.file, changes: [{ what: 'fix' }] });
+  const agreed = await call('fx_check', { file: shoots.onDesk?.file });
+  check(fixed.saved && /now plays what the editor shows/.test(fixed.inWords) && !agreed.verdicts?.differs, `fx_change fixes one that differs: ${fixed.inWords ?? fixed.error}`);
+  fs.rmSync(shoots.onDesk.folder, { recursive: true });
 
   const cloned = await call('fx_clone', { path: fire, name: 'Smoke Fire' });
   check(cloned.onDesk?.gamePath === 'edgefx\\smoke_fire.effect' && fs.existsSync(cloned.onDesk.file), `fx_clone: ${cloned.onDesk?.gamePath ?? cloned.error}`);

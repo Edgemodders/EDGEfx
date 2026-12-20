@@ -10,7 +10,7 @@ EDGEfx is an effects editor for Cyberpunk 2077 in VS Code: find one of the game'
 | [Create a new effect](create.html) | From a description, from a plain start, or from one of the game's |
 | [Change an effect](change.html) | Bigger, more, longer, faster, another colour or hue, on a copy of your own |
 | [Another picture](picture.html) | Another picture sheet for an emitter, from the game, an image of your own, or your words |
-| [Check the packed copy](check.html) | Whether the settings the game plays are the ones an editor shows |
+| [Check what the game plays](check.html) | Whether the game plays what your editor shows, why not, and how to fix it |
 | [Assistants (MCP)](assistants.html) | EDGEfx's tools for AI assistants such as Claude Code |
 | [The packed format](packed-format.html) | How the game keeps the settings it plays particles from, worked out from its files |
 | [Tests](testing.html) | Every test, with its steps and results |
