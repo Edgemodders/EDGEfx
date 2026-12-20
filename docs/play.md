@@ -6,7 +6,7 @@ title: Play in the game
 
 **Play Live** plays an effect in the running game, with no restart. It can be one of the game's effects, or a copy of your own (**Try in Game**). **Play This**, on each emitter of a page, plays that one part of the effect alone, so you can see what it adds. Neither button changes the effect.
 
-![A copy of your own, My Blue Fire, playing in the game: Play Live is lit on its page, "Stop My Blue Fire" is in the status bar at the bottom, and Stop shows beside lib_fire_medium and at the top of the Effects view](assets/shots/play-controls.webp)
+![A copy of your own, My Blue Fire, playing in the game: "Stop My Blue Fire" is in the status bar at the bottom, and Stop shows beside lib_fire_medium in the Effects view](assets/shots/play-controls.webp)
 
 ## What you need
 
@@ -45,7 +45,7 @@ On an effect's page, at the top:
 
 | Button | What it does |
 |---|---|
-| **Play Live** | Plays the effect in the game. It stays lit while it plays |
+| **Play Live** | Plays the effect in the game. While it plays, the status bar says **Stop** and its name |
 | **Stop** | Stops what plays |
 | **Game Tab** | Runs the game in a tab beside the page. Shown only when your REDcode can: see [Game Tab](#game-tab) |
 | **Where** | **In front of V** (the default) or **Where V looks** |

@@ -48,7 +48,7 @@ const SHOTS = process.env.EFX_SHOTS;
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
   const s = path.join(T, 'ud', 'User', 'settings.json');
-  fs.writeFileSync(s, JSON.stringify({ ...JSON.parse(fs.readFileSync(s, 'utf8')), 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'git.enabled': false, 'workbench.tips.enabled': false, 'window.commandCenter': false, 'workbench.layoutControl.enabled': false }));
+  fs.writeFileSync(s, JSON.stringify({ ...JSON.parse(fs.readFileSync(s, 'utf8')), 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'git.enabled': false, 'workbench.tips.enabled': false, 'window.commandCenter': false, 'workbench.layoutControl.enabled': false, 'workbench.colorTheme': 'REDnode HUD' }));
 }
 /** The docs' name for each of the run's pictures, and what it shows. */
 const DOCS = {
@@ -123,6 +123,11 @@ log('VS Code', CODE);
 const cli = fs.globSync(path.join(path.dirname(CODE), '**', 'out', 'cli.js').replaceAll('\\', '/'))[0];
 execFileSync(CODE, [cli, ...dirs, '--install-extension', vsix, '--do-not-include-pack-dependencies'], { env: { ...env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore' });
 check(fs.readdirSync(path.join(T, 'ex')).some((d) => d.startsWith(`edgemodders.edgefx-${pkg.version}`)), `the .vsix installs (${path.basename(vsix)})`);
+// The docs' pictures wear the EDGE tools' own theme, REDnode HUD, as EDGEkit installs it.
+if (SHOTS) {
+  try { execFileSync(CODE, [cli, ...dirs, '--install-extension', 'edgemodders.rednode-hud-theme'], { env: { ...env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore' }); } catch { /* checked below */ }
+  check(fs.readdirSync(path.join(T, 'ex')).some((d) => d.startsWith('edgemodders.rednode-hud-theme-')), 'the REDnode HUD theme installs, for the pictures');
+}
 
 const PORT = 9337;
 const code = spawn(CODE, ['--new-window', ...dirs, `--remote-debugging-port=${PORT}`, '--skip-welcome', '--skip-release-notes', '--disable-workspace-trust',
@@ -167,6 +172,8 @@ try {
         s.close();
       }
       if (!keepToasts) await run("document.querySelectorAll('.notifications-toasts').forEach((e) => { e.style.visibility = 'hidden'; })");
+      // A hover tip left by the last click covers what is under it.
+      await run("document.querySelectorAll('.workbench-hover-container, .monaco-hover').forEach((e) => { e.style.visibility = 'hidden'; })");
       await wait(300);
     }
     const shot = (await send('Page.captureScreenshot', { format: 'png' })).result?.data;
@@ -176,6 +183,7 @@ try {
       const out = (await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y, width: await run('innerWidth'), height: h - y, scale: 1 } })).result?.data;
       if (out) fs.writeFileSync(path.join(SHOTS, `${DOCS[name]}.png`), Buffer.from(out, 'base64'));
       if (!keepToasts) await run("document.querySelectorAll('.notifications-toasts').forEach((e) => { e.style.visibility = ''; })");
+      await run("document.querySelectorAll('.workbench-hover-container, .monaco-hover').forEach((e) => { e.style.visibility = ''; })");
     }
   };
   if (SHOTS) await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1.25, mobile: false });
@@ -489,8 +497,24 @@ try {
     const folder = path.join(T, 'local', 'EDGEfx', 'desk', 'Recoloured green');
     check(fs.existsSync(folder) && fs.readdirSync(folder).length === 4 && await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium_stronger') || null`), 'in a folder on the Desk, which is opened and shows them');
     await shoot('group.png');
-    await wait(300);
-    await shoot('folder.png');
+    if (SHOTS) {
+      // The folder's picture is of the Desk: its lower edge is dragged down so all of the folder shows, as a person
+      // would, then put back, and the mouse leaves the rows.
+      const drag = async (x, from, to) => {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: from });
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y: from, button: 'left', clickCount: 1 });
+        for (let k = 1; k <= 8; k++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: from + ((to - from) * k) / 8, button: 'left' });
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y: to, button: 'left', clickCount: 1 });
+        await wait(600);
+      };
+      const edge = await run(`(() => { const r = ${header('Project')}?.getBoundingClientRect(); return r && { x: r.x + 120, y: Math.round(r.top) - 1 }; })()`);
+      if (edge) await drag(edge.x, edge.y, edge.y + 160);
+      const moved = await run(`Math.round(${header('Project')}?.getBoundingClientRect().top ?? 0) - 1`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1000, y: 600 });
+      await wait(600);
+      await shoot('folder.png');
+      if (edge && moved > edge.y) await drag(edge.x, moved, edge.y);
+    } else await shoot('folder.png');
     check(await menuItem('Desk', 'Recoloured green', "Replace the Game's Own"), "Replace the Game's Own, on the folder");
     check(await dialog("Replace the Game's Own"), 'asks once for all');
     for (let i = 0; i < 40 && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length < 4; i++) await wait(250);

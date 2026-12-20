@@ -40,7 +40,7 @@ Each change multiplies what the copy has now. **Bigger or smaller** with `2`, do
 
 ## Colour
 
-![The colour wheel on My Blue Fire's page: the wheel, Brightness, the number, nine colours by name, which parts it is for, and Save and Play, Save, Cancel](assets/shots/colour-wheel.webp)
+![The colour wheel on My Blue Fire's page: the wheel, Brightness, the number, nine colour squares, which parts it is for, and Save and Play, Save, Cancel](assets/shots/colour-wheel.webp)
 
 **Colour...** on a copy's page opens a colour wheel. It shows only when the copy has a part whose colour EDGEfx can change, or a light.
 

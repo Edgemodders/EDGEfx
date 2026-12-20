@@ -115,7 +115,7 @@ The other changes are in **Change...**: bigger or smaller, more or fewer, live l
 6. Your own copies need one more permission, once. In the game, open REDnode's Mod Manager (**F10**, the **REDNODE** tab, then **Mod Manager**) and allow **EDGEfx** to swap archives. **Play This** needs it too.
 7. Open **My Blue Fire** from the Desk and press **Play Live**. Your blue fire burns in front of V.
 
-![My Blue Fire playing: Play Live lit on its page, and "Stop My Blue Fire" in the status bar](assets/shots/play-controls.webp)
+![My Blue Fire playing: "Stop My Blue Fire" in the status bar](assets/shots/play-controls.webp)
 
 While it plays, **Stop** is on the page, in the status bar at the bottom of VS Code ("Stop My Blue Fire"), beside the effect on its row, and at the top of each view. An effect that loops plays until you press **Stop**, play another effect, or load a save. One that ends by itself starts again a second after its end, at most 40 times, until you press **Stop**.
 

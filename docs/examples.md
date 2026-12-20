@@ -68,7 +68,7 @@ Make a copy of one of the game's fires and turn it blue.
 
 **You should see:** blue flames, and blue light on the ground around them.
 
-![My Blue Fire playing: Play Live lit, and Stop My Blue Fire in the status bar](assets/shots/play-controls.webp)
+![My Blue Fire playing: Stop My Blue Fire in the status bar](assets/shots/play-controls.webp)
 
 **Good to know:**
 
