@@ -35,16 +35,31 @@ export async function applyChanges(bridge: Writer, file: string, changes: Change
   if (!json) throw new Error(`${file} could not be read.`);
   const changed = changeFile(json, changes, only, changes.some((c) => c.what === 'colour') ? await readMaterials(bridge, json) : undefined);
   if (!changed.some((c) => c.did.length)) return { changed, saved: false };
+  await save(bridge, file, json);
+  return { changed, saved: true };
+}
+
+/** Writes a changed file in its place, whole or not at all, and raises its item's version. */
+async function save(bridge: Writer, file: string, json: unknown): Promise<void> {
   const temp = `${file}.edgefx-${process.pid}.tmp`;
   try {
-    await bridge.fromJson(temp, { json: print(json) });
+    await bridge.fromJson(temp, { json: print(json as Record<string, any>) });
     if (!fs.existsSync(temp)) throw new Error('REDbridge did not write the changed file.');
     fs.renameSync(temp, file);
   } finally {
     fs.rmSync(temp, { force: true });
   }
   changedItem(file);
-  return { changed, saved: true };
+}
+
+/** Reads an effect of the modder's own, changes it and saves it. Nothing is saved when `change` throws. */
+export async function rewrite(bridge: Writer, file: string, change: (json: Record<string, any>) => void, gameDir?: string): Promise<void> {
+  if (!/\.effect$/i.test(file)) throw new Error('Only an .effect has parts.');
+  if (gameDir && isInside(path.resolve(file), path.resolve(gameDir))) throw new Error("EDGEfx does not change files in the game's folder. Clone the effect to the Desk, and change the copy.");
+  const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
+  if (!json) throw new Error(`${file} could not be read.`);
+  change(json);
+  await save(bridge, file, json);
 }
 
 /** What was done, in a sentence or two. */

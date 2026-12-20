@@ -611,6 +611,37 @@ try {
     await wait(300);
     await shoot('fixed.png');
 
+    // Parts: one of another effect's added, and a light, moved, and taken away again.
+    const partsPage = (what) => frame(`(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('.emitter')) return; ${what} })()`);
+    const parts = "return { names: [...d.querySelectorAll('.emitter h3')].map((x) => x.childNodes[1].textContent), lights: [...d.querySelectorAll('table.timeline th')].filter((x) => /^Light/.test(x.innerText)).length, starts: [...d.querySelectorAll('[data-begins]')].map((x) => x.value) };";
+    const partsAre = async (ok) => { let p; for (let i = 0; i < 30; i++) { p = await partsPage(parts); if (p && ok(p)) return p; await wait(300); } return p; };
+    const atFirst = await partsPage(parts);
+    check(atFirst?.names.length === 2 && await partsPage("return ['addPart', 'addLight', 'removePart'].every((x) => d.querySelector('[data-do=\"' + x + '\"]')) || 'no'") === true, `a copy's page can add and remove its parts: ${JSON.stringify(atFirst)}`);
+    await partsPage("d.querySelector('[data-do=\"addPart\"]').click(); return true;");
+    await type("From One of the Game's");
+    await type('lib_sparks_impact_small_02');
+    await type('sparks_main_cone');
+    await type('0.5');
+    const more = await partsAre((p) => p.names.length === 3);
+    check(more?.names.length === 3 && /^sparks_main_cone/.test(more.names[2]) && more.starts.includes('0.5'), `Add Part... takes one of another effect's: ${JSON.stringify(more)}`);
+    await partsPage("d.querySelector('[data-do=\"addLight\"]').click(); return true;");
+    await type('Purple');
+    await type('0');
+    const withLight = await partsAre((p) => p.lights === atFirst.lights + 1);
+    check(withLight?.lights === atFirst.lights + 1, 'Add Light... adds one');
+    await wait(400);
+    await shoot('parts.png');
+    await partsPage("d.querySelector('nav.parts').scrollIntoView(); return true;");
+    await wait(400);
+    await shoot('parts-list.png');
+    await partsPage("const x = [...d.querySelectorAll('.emitter [data-begins]')].at(-1); x.value = '0.75'; x.dispatchEvent(new Event('change', { bubbles: true })); return true;");
+    const movedTo = await partsAre((p) => p.starts.includes('0.75'));
+    check(movedTo?.starts.includes('0.75') && !movedTo.starts.includes('0.5'), `a new start is kept: ${movedTo?.starts}`);
+    await partsPage("[...d.querySelectorAll('[data-do=\"removePart\"]')].at(-1).click(); return true;");
+    check(await dialog('Remove'), 'Remove asks first');
+    const less = await partsAre((p) => p.names.length === 2);
+    check(less?.names.join() === atFirst.names.join(), 'and takes the part away');
+
     // The game's tab: no button with a REDcode that has none, and one that opens it beside the page with one that has.
     const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b && getComputedStyle(b).display !== 'none' ? 'there' : 'none'; })()";
     check(await frame(tabButton) === 'none', 'no Game Tab button while REDcode has no such tab');

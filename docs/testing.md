@@ -16,6 +16,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
 | [Game Tab](#game-tab) | In VS Code and in the game | Pass, 2026-12-20, the owner's run, on their laptop: "Sitting 16 all worked" |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
+| [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -122,6 +123,28 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 4 | Press **Play This** on that emitter | **Look:** is it puffs alone? |
 | 5 | On the sixth emitter, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**: any picture with a clear shape on black or on nothing. Set **Plays** to **one picture, at random**, **Save**, then press **Play This** on **fire_lick**. (Not fire_area_sucked, as first written: it draws its picture as streaks, at 5% strength) | **Look:** can you make out your picture, in the fire's colours? |
 | 6 | **Add to Project**, then open the mod's `fx` folder | `picture_fire.effect` and `picture_fire_picture.xbm` |
+
+## Parts, on the page
+
+**Build:** EDGEfx 0.1.1, not in the first release. [Parts of an effect](parts.md) says what it does. Agreed by the owner on 2026-12-20.
+
+**By script, 2026-12-20:**
+
+- 115 unit tests.
+- `tools/probes/parts-check.mjs` over 626 of the game's effects: a part and a light added, moved and taken away, then every other part taken away one at a time. 6,100 steps right, none wrong; 60 written and read back the same.
+- `npm run smoke`, 103 of 103, and the MCP server's, with `fx_parts`: one emitter of another effect added, one that starts later with a picture of its own, a light, a new start, and one taken away.
+
+**Before:** the F5 window with EDGEfx 0.1.1, and the game with EDGEfx's app. Step 4 costs about $0.11 at OpenAI.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open your purple burst on the Desk. Under **Parts** press **Add Part...**, **From One of the Game's Effects...**, `lib_sparks_impact_small_02`, its **sparks_main_cone**, and start at `0`. Then **Play Live** | **Look:** do sparks fly out of the burst? |
+| 2 | **Add Part...**, **Rising, again and again**, White, start at `1`. **Play Live** | **Look:** does smoke rise a second after the burst? |
+| 3 | **Add Light...**, Purple, `0`. **Play Live** | **Look:** does the burst light what is around it, in purple? |
+| 4 | **Add Part...**, **From Words...**, `a ring of lightning closing on itself`, One burst, Cyan, `0.5`. **Play Live** | **Look:** is the ring there, half a second in? |
+| 5 | Set **Starts at** of the ring to `1.5`, and **Play Live** | **Look:** does it come later? |
+| 6 | **Remove** on the smoke, and **Play Live** | It asks first. **Look:** is the smoke gone, and the rest as it was? |
+| 7 | Ask Claude Code: "Add the sparks of a small explosion to my purple burst, starting at 0.3 seconds, and play it." | It asks you first. **Look:** are they there? |
 
 ## Adding parts
 

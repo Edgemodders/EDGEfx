@@ -1,0 +1,100 @@
+// An effect's parts (src/particles/parts.ts): added, taken away and moved. Every value is made up; the game's own effects
+// are gone through by tools/probes/parts-check.mjs.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { describeEffect } from '../src/effects/describe.ts';
+import { addLight, addPart, removeEmitter, removeItem, setStart } from '../src/particles/parts.ts';
+import { handles } from '../src/particles/renderData.ts';
+
+const path = (p: string) => ({ DepotPath: { $type: 'ResourcePath', $storage: 'string', $value: p }, Flags: 'Embedded' });
+const emitter = (id: number, name: string, rate: object, loops = 1) => ({ HandleId: String(id), Data: { $type: 'CParticleEmitter', editorName: name, emitterLoops: loops, maxParticles: 5, initialParticleCount: 0, modules: [], lods: [{ birthRate: rate, burstList: [], emitterDelaySettings: { emitterDelay: 0 }, emitterDurationSettings: { emitterDuration: 1 } }], renderResourceBlob: { HandleId: String(id + 1), Data: { bytes: { BufferId: String(id), Flags: 0, Bytes: '' } } } } });
+
+/** Two emitters in one system, the second's rate the first's own; a light; a loop when asked. */
+function effect(name: string, loop?: number): any {
+  return { Data: {
+    RootChunk: {
+      $type: 'worldEffect', length: loop ?? 2, effectLoops: loop ? [{ $type: 'effectLoopData', startTime: 0, endTime: loop }] : [],
+      events: [
+        { HandleId: '0', Data: { $type: 'effectTrackItemParticles', timeBegin: 0, timeDuration: loop ?? 2, ruid: '1', particleSystem: path(`game\\${name}.particle`) } },
+        { HandleId: '1', Data: { $type: 'effectTrackItemPointLight', timeBegin: 0, timeDuration: loop ?? 1, ruid: '2', color: { Red: 1, Green: 2, Blue: 3, Alpha: 255 } } },
+        ...(loop ? [{ HandleId: '2', Data: { $type: 'effectTrackItemLoopMarker', timeBegin: 0, timeDuration: loop } }] : []),
+      ],
+      trackRoot: { HandleId: '3', Data: { $type: 'effectTrackGroup', tracks: ['0', '1', ...(loop ? ['2'] : [])].map((x, i) => ({ HandleId: String(4 + i), Data: { $type: 'effectTrack', items: [{ HandleRefId: x }] } })) } },
+    },
+    EmbeddedFiles: [{ FileName: { $type: 'ResourcePath', $storage: 'string', $value: `game\\${name}.particle` }, Content: { $type: 'CParticleSystem', autoHideDistance: 10, emitters: [
+      emitter(10, `${name}_a`, { HandleId: '30', Data: { $type: 'CEvaluatorFloatConst', value: 7 } }, loop ? 0 : 1),
+      emitter(20, `${name}_b`, { HandleRefId: '30' }),
+      emitter(40, `${name}_c`, { HandleRefId: '-1' }),
+    ] } }],
+  } };
+}
+
+/** Every handle once, and none that points at nothing. */
+function sound(file: any): void {
+  const [ids, refs, buffers]: string[][] = [[], [], []];
+  const walk = (v: any): void => { if (!v || typeof v !== 'object') return; if (v.HandleId !== undefined) ids.push(v.HandleId); if (v.HandleRefId !== undefined && v.HandleRefId !== '-1') refs.push(v.HandleRefId); if (v.BufferId !== undefined) buffers.push(v.BufferId); for (const x of Object.values(v)) walk(x); };
+  walk(file);
+  assert.equal(new Set(ids).size, ids.length, 'a handle twice');
+  assert.equal(new Set(buffers).size, buffers.length, 'a buffer twice');
+  for (const r of refs) assert.ok(ids.includes(r), `nothing at ${r}`);
+}
+const names = (file: any) => describeEffect('x', file).systems.flatMap((s) => s.emitters.map((e) => e.name));
+const item = (file: any, i: number) => handles(file)(file.Data.RootChunk.events[i]);
+
+test('one emitter of another effect comes as a part of its own, with what it shared, and the other effect is as it was', () => {
+  const [file, from] = [effect('fire'), effect('sparks')];
+  const before = JSON.stringify(from);
+  addPart(file, 'edgefx\\mine.effect', from, { system: 0, emitter: 1 }, { at: 1 });
+  sound(file);
+  assert.equal(JSON.stringify(from), before);
+  assert.deepEqual(names(file), ['fire_a', 'fire_b', 'fire_c', 'sparks_b']);
+  const added = handles(file)(file.Data.EmbeddedFiles[1].Content.emitters[0]);
+  assert.equal(handles(file)(added.lods[0].birthRate).value, 7); // the rate was the first emitter's, which did not come
+  assert.equal(file.Data.EmbeddedFiles[1].FileName.$value, 'edgefx\\mine_part2.particle');
+  assert.deepEqual([item(file, 2).timeBegin, item(file, 2).particleSystem.DepotPath.$value, file.Data.RootChunk.length], [1, 'edgefx\\mine_part2.particle', 3]);
+  assert.notEqual(item(file, 2).ruid, '1');
+  addPart(file, 'edgefx\\mine.effect', from, { system: 0 }, { name: 'not for three' });
+  sound(file);
+  assert.deepEqual(names(file).slice(4), ['sparks_a', 'sparks_b', 'sparks_c']);
+  assert.throws(() => addPart(file, 'edgefx\\mine.effect', from, { system: 0, emitter: 9 }), /no emitter 10/);
+  assert.throws(() => addPart(file, 'edgefx\\mine.effect', from, { system: 0 }, { at: -1 }), /0 to 120 seconds/);
+});
+
+test('in an effect that loops a part ends with the loop, and one that runs on fills it', () => {
+  const file = effect('fire', 4);
+  addPart(file, 'edgefx\\mine.effect', effect('sparks'), { system: 0, emitter: 0 }, { at: 3 });
+  addPart(file, 'edgefx\\mine.effect', effect('smoke', 1), { system: 0, emitter: 0 }, { at: 1 });
+  assert.deepEqual([item(file, 3).timeDuration, item(file, 4).timeDuration, file.Data.RootChunk.length], [1, 3, 4]);
+  assert.throws(() => addPart(file, 'edgefx\\mine.effect', effect('sparks'), { system: 0 }, { at: 4 }), /starts over every 4 s/);
+  setStart(file, 4, 2);
+  assert.deepEqual([item(file, 4).timeBegin, item(file, 4).timeDuration], [2, 2]); // still to the end
+  assert.throws(() => setStart(file, 2, 1), /makes the effect loop/);
+  assert.throws(() => removeItem(file, 2), /makes the effect loop/);
+});
+
+test('an emitter taken away leaves what others shared with it, and a system goes with its last', () => {
+  const file = effect('fire');
+  assert.equal(removeEmitter(file, 0), 'fire_a');
+  sound(file);
+  const b = handles(file)(file.Data.EmbeddedFiles[0].Content.emitters[0]);
+  assert.equal(handles(file)(b.lods[0].birthRate).value, 7);
+  addPart(file, 'edgefx\\mine.effect', effect('sparks'), { system: 0, emitter: 2 });
+  removeEmitter(file, 2);
+  sound(file);
+  assert.deepEqual([file.Data.EmbeddedFiles.length, file.Data.RootChunk.events.length, handles(file)(file.Data.RootChunk.trackRoot).tracks.length], [1, 2, 2]);
+  removeEmitter(file, 0);
+  removeItem(file, 1); // the light
+  sound(file);
+  assert.throws(() => removeEmitter(file, 0), /only part/);
+});
+
+test('a light is added in its colour and moved, and the timeline grows to hold it', () => {
+  const file = effect('fire');
+  addLight(file, effect('sparks'), [9, 8, 7], { at: 1.5 });
+  sound(file);
+  assert.deepEqual([item(file, 2).color.Red, item(file, 2).timeBegin, file.Data.RootChunk.length], [9, 1.5, 2.5]);
+  setStart(file, 2, 5);
+  assert.equal(file.Data.RootChunk.length, 6);
+  const t = describeEffect('x', file).timeline;
+  assert.deepEqual(t.map((x) => [x.kind, x.at]), [['light', 1], ['particles', 0], ['light', 2]]);
+});

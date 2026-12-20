@@ -19,7 +19,7 @@ import { STARTS } from '../../../src/work/create.ts';
 import { SERVICE, price } from '../../../src/work/words.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
-import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, playIt, stopIt } from '../../../src/mcp/tools.ts';
+import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, parts, playIt, stopIt } from '../../../src/mcp/tools.ts';
 
 declare const __VERSION__: string;
 
@@ -214,6 +214,30 @@ server.registerTool('fx_picture', {
   annotations: { ...WRITE, openWorldHint: true },
   _meta: ASK_FIRST,
 }, run((a) => givePictureTo(host, a)));
+
+server.registerTool('fx_parts', {
+  title: "Add, move or take away an effect's parts",
+  description: "Layers an effect of the modder's own, and saves it. add: another part, from start (a plain one or one of the game's, as fx_create has them) or from (one emitter of any effect of the game's, such as just the sparks of an explosion: fx_describe lists them). light: a light in a colour. at: when it starts, in seconds, so smoke can follow a burst. " +
+    'remove: an emitter, or an item on the timeline such as a light. move: an item to another start. fx_describe gives the emitters and the items, and the answer here says what the effect is now: their numbers change when something is added or taken away. ' + PAID,
+  inputSchema: {
+    file: onDisk,
+    do: z.enum(['add', 'light', 'remove', 'move']),
+    start: z.enum(STARTS.map((s) => s.id) as [string, ...string[]]).optional().describe('add: what the part is, once by default'),
+    from: z.string().optional().describe("add: an effect of the game's to take one emitter of, by its game path"),
+    fromEmitter: z.number().int().min(1).optional().describe('add, with from: which emitter, counted over that whole effect, 1 by default'),
+    name: z.string().optional().describe('add, with start: its name'),
+    colour: z.string().optional().describe('add with a plain start, and light: red, orange, yellow, green, cyan, blue, purple, pink, white, or #rrggbb'),
+    metres: z.number().min(0.01).max(50).optional(),
+    seconds: z.number().min(0.1).max(60).optional(),
+    image: image.describe('add, with a plain start: a picture on disk'),
+    drawFrom: z.string().optional().describe('add, with a plain start: COSTS MONEY. What to draw, one thing'),
+    at: z.number().min(0).max(120).optional().describe('When it starts, in seconds; 0 by default'),
+    emitter: z.number().int().min(1).optional().describe('remove: the emitter, counted over the whole file'),
+    item: z.number().int().min(1).optional().describe('remove or move: the item, from fx_describe'),
+  },
+  annotations: { ...WRITE, openWorldHint: true },
+  _meta: ASK_FIRST,
+}, run((a) => parts(host, a)));
 
 server.registerTool('fx_play', {
   title: 'Play an effect in the game',

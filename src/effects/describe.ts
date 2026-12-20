@@ -21,6 +21,8 @@ export interface TimelineItem {
   from: number;
   /** How long, in seconds. */
   length: number;
+  /** Its place in the file's own list, to move it or take it away by. */
+  at: number;
 }
 
 export interface Fact { label: string; value: string }
@@ -59,7 +61,8 @@ export interface EffectInfo {
   summary: string;
   timeline: TimelineItem[];
   /** `inside`: the effect carries it in its own file, so Solo can silence its emitters. */
-  systems: { name: string; hideDistance: number; inside: boolean; emitters: EmitterInfo[] }[];
+  /** `at`, `start`: its place in the file's timeline list, and when it starts. */
+  systems: { name: string; hideDistance: number; inside: boolean; at?: number; start?: number; emitters: EmitterInfo[] }[];
   /** Particle systems it plays that are in files of their own, not read here. */
   elsewhere: string[];
   /** It draws beams, which need a place to point at. */
@@ -303,7 +306,7 @@ const SCREEN: Record<string, string> = {
   Bloom: 'Bloom', Vignette: 'Vignette', FilmGrain: 'Film grain', DataMosh: 'Data mosh glitch', FOV: 'Field of view', HudParameter: 'HUD glitch',
 };
 
-function timelineItem(x: Json, resolve: Resolve): TimelineItem | null {
+function timelineItem(x: Json, resolve: Resolve): Omit<TimelineItem, 'at'> | null {
   const type = String(x.$type).replace('effectTrackItem', '');
   const at = { from: x.timeBegin ?? 0, length: x.timeDuration ?? 0 };
   const inner = (v: any) => resolve(v)?.evaluator && resolve(resolve(v).evaluator);
@@ -334,11 +337,13 @@ export function describeEffect(path: string, file: Json, others: Map<string, Jso
   const resolve = handles(file);
   const root = file.Data.RootChunk;
   const events: Json[] = (root.events ?? []).map(resolve).filter(Boolean);
-  const timeline = events.map((x) => timelineItem(x, resolve)).filter((x): x is TimelineItem => !!x).sort((a, b) => a.from - b.from || a.kind.localeCompare(b.kind));
+  const timeline: TimelineItem[] = (root.events ?? []).map((h: Json, at: number): TimelineItem | null => { const x = resolve(h); const item = x && timelineItem(x, resolve); return item ? { ...item, at } : null; }).filter((x: TimelineItem | null): x is TimelineItem => !!x).sort((a: TimelineItem, b: TimelineItem) => a.from - b.from || a.kind.localeCompare(b.kind));
   const inside: { name: string; system: Json; resolve: Resolve }[] = particleSystems(file, resolve).map((s) => ({ ...s, resolve }));
   for (const [name, json] of others) inside.push({ name, system: json.Data.RootChunk, resolve: handles(json) });
   const own = inside.length - others.size;
-  const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r, materials)) }));
+  // Where it is on the timeline, and when it starts: what its parts share.
+  const startOf = (name: string) => { const at = (root.events ?? []).findIndex((h: Json) => { const x = resolve(h); return x?.$type === 'effectTrackItemParticles' && pathOf(x.particleSystem) === name; }); return at < 0 ? {} : { at, start: resolve(root.events[at]).timeBegin ?? 0 }; };
+  const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, ...startOf(name), emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r, materials)) }));
   const elsewhere = [...new Set(events.map((x) => pathOf(x.particleSystem)).filter((p): p is string => !!p && !inside.some((s) => s.name === p)))];
   const light = events.find((x) => /Light$/.test(x.$type) && x.color?.Red !== undefined)?.color;
   const loops = events.some((x) => x.$type === 'effectTrackItemLoopMarker') || (root.effectLoops ?? []).length > 0;

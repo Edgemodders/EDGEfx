@@ -55,9 +55,9 @@ const call = async (name, args = {}) => {
 };
 try {
   const tools = (await client.listTools()).tools;
-  check(tools.length === 11, `11 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(tools.length === 12, `12 tools: ${tools.map((t) => t.name).join(', ')}`);
   check(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort().join() === 'fx_check,fx_describe,fx_desk,fx_find', 'the four that read are marked read only');
-  check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_picture', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, picture and play ask the player first');
+  check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_parts', 'fx_picture', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, picture and play ask the player first');
 
   const t0 = Date.now();
   const found = await call('fx_find', { query: 'lib fire medium' });
@@ -112,6 +112,23 @@ try {
   const flame = await call('fx_picture', { file: cloned.onDesk?.file, emitter: 3, drawFrom: 'a flame', plays: { how: 'life' } });
   check(flame.saved && flame.was?.role === 'FireScatterAlpha' && drawn.length === 2, `fx_picture draws one for a fire's emitter: ${flame.inWords ?? flame.error}`);
   check(/no emitter 20/.test((await call('fx_picture', { file: cloned.onDesk?.file, emitter: 20, drawFrom: 'a flame' })).error ?? '') && drawn.length === 2, 'an emitter that is not there is refused before anything is drawn');
+  const spell = burst.onDesk?.file;
+  const added = await call('fx_parts', { file: spell, do: 'add', from: 'base\\fx\\_library\\sparks\\lib_sparks_impact_small_02.effect', fromEmitter: 2 });
+  check(added.saved && added.now?.emitters?.join() === 'main,sparks_main_cone', `fx_parts adds one emitter of a game effect: ${added.did ?? added.error}`);
+  const later = await call('fx_parts', { file: spell, do: 'add', start: 'once', name: 'wisps', at: 1, image: before.picturesMadeFromWords?.[0] });
+  check(later.now?.emitters?.at(-1) === 'wisps' && later.now.timeline.some((t) => t.from === 1) && fs.existsSync(path.join(path.dirname(spell), 'burst_magic_curling_sparks_picture2.xbm')) && drawn.length === 2, `one that starts later, with a picture of its own, for free: ${later.did ?? later.error}`);
+  const lit = await call('fx_parts', { file: spell, do: 'light', colour: 'purple' });
+  const light = lit.now?.timeline?.find((t) => t.what === 'Light');
+  check(light && /with 3 emitters and 1 light/.test(lit.now.summary), `a light: ${lit.now?.summary ?? lit.error}`);
+  const moved = await call('fx_parts', { file: spell, do: 'move', item: light?.item, at: 0.5 });
+  check(moved.now?.timeline?.find((t) => t.what === 'Light')?.from === 0.5, `moved: ${moved.did ?? moved.error}`);
+  const less = await call('fx_parts', { file: spell, do: 'remove', emitter: 2 });
+  check(less.now?.emitters?.join() === 'main,wisps', `and one taken away: ${less.now?.emitters ?? less.error}`);
+  const whole = await call('fx_check', { file: spell });
+  check(whole.verdicts?.same === 2, `every part agrees with itself: ${JSON.stringify(whole.verdicts)}`);
+  const inMod = await call('fx_add', { effect: 'Burst Magic Curling Sparks', to: 'project' });
+  check(inMod.inProject && fs.existsSync(inMod.inProject.file.replace(/\.effect$/, '_picture2.xbm')), 'and it goes into a project with both its pictures');
+  check(/does not change files in the game/.test((await call('fx_parts', { file: path.join(GAME, 'mods', 'source', 'archive', 'x.effect'), do: 'light' })).error ?? ''), "a file in the game's folder is refused");
   const played = await call('fx_play', { path: fire });
   check(/REDnode/.test(played.error ?? ''), `fx_play without the game says so: ${played.error}`);
 } catch (err) {

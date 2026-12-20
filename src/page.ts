@@ -24,7 +24,7 @@ export class EffectPage {
     // The storage as a file: URI, or no picture in it would load.
     this.frame = frameOf(panel, hub.extensionUri, [vscode.Uri.file(hub.pictures)]);
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; at?: number; hex?: string; only?: number | 'light'; play?: boolean }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; at?: number; hex?: string; item?: number; name?: string; start?: number; only?: number | 'light'; play?: boolean }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
       const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
       if (!this.entry) return;
@@ -37,6 +37,11 @@ export class EffectPage {
       if (m.do === 'setColour') run('edgefx.change', this.entry, { colour: m.hex, only: m.only, play: m.play });
       if (m.do === 'picture') run('edgefx.picture', this.entry, m.at);
       if (m.do === 'check') run('edgefx.check', this.entry);
+      if (m.do === 'addPart') run('edgefx.part.add', this.entry);
+      if (m.do === 'addLight') run('edgefx.part.light', this.entry);
+      if (m.do === 'removePart') run('edgefx.part.remove', this.entry, { emitter: m.at }, m.name);
+      if (m.do === 'removeItem') run('edgefx.part.remove', this.entry, { item: m.item }, m.name);
+      if (m.do === 'start') run('edgefx.part.start', this.entry, m.item, m.start);
       if (m.do === 'copy') run('edgefx.copyPath', this.entry);
       if (m.do === 'open') run('edgefx.openInREDcode', this.entry);
     });

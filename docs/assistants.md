@@ -8,7 +8,7 @@ EDGEfx comes with an MCP server, so an AI assistant such as Claude Code can work
 
 - find the game's effects by words, and read one in plain words;
 - check whether the game plays what an editor shows;
-- clone an effect to the Desk, create a new one, change it, and give it another picture;
+- clone an effect to the Desk, create a new one, add or take away its parts, change it, and give it another picture;
 - play it in the running game, and stop it;
 - copy it into your project or the EDGE Library.
 
@@ -21,7 +21,7 @@ The server can also run without VS Code. It reads the game's files from your own
 1. In EDGEfx's side bar, open the **...** menu of the **Effects** view or the **Desk** view, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too, as **EDGEfx: Connect an Assistant (MCP)...**.
 2. Pick **Connect Claude Code**. EDGEfx registers itself for every Claude Code session, in place of an older registration. It says "EDGEfx is connected to Claude Code."
 3. Start a new Claude Code session. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
-4. Type `/mcp`. It lists `edgefx` with eleven tools.
+4. Type `/mcp`. It lists `edgefx` with twelve tools.
 
 The menu has three other choices:
 
@@ -35,7 +35,7 @@ If Claude Code's `claude` command is not on the PATH, EDGEfx says so and offers 
 
 VS Code's own agents (VS Code 1.101 and later) are given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified.
 
-## The eleven tools
+## The twelve tools
 
 | Tool | What it does | Asks first |
 |---|---|---|
@@ -47,6 +47,7 @@ VS Code's own agents (VS Code 1.101 and later) are given the server by EDGEfx wi
 | `fx_add` | Copies an effect from the Desk or the Library into your project, or from the Desk into the Library. It will not write over a file or a Library item unless told to. The Library has to be set up first, with **Add to Library** in any EDGE tool in VS Code | Yes |
 | `fx_change` | [Changes a copy of yours](change.html): size, how many, how long they live, how fast they start, colour, or hue. On every emitter, or one. It also has **fix**, which makes the game play what an editor shows | Yes |
 | `fx_create` | [Creates a new effect](create.html) on the Desk, as the **Create** view does: a plain start, or one of the game's ten. Its picture can be an image on disk, or drawn from a description | Yes |
+| `fx_parts` | [Parts](parts.html) of an effect of yours: adds one (plain, one of the game's, or drawn from a description), adds a light, moves one to another start, or takes one away | Yes |
 | `fx_picture` | [Gives one emitter another picture](picture.html): a sheet of the game's, an image on disk, or one drawn from a description | Yes |
 | `fx_play` | [Plays an effect in the running game](play.html), in front of V or where V looks, until `fx_stop`: one of the game's, a file of your own, or one emitter alone | Yes |
 | `fx_stop` | Stops what `fx_play` started | No |
@@ -91,7 +92,7 @@ Any start can take a colour. A plain start shows a puff of the game's smoke unti
 
 ## Pictures drawn from words cost money
 
-Only one thing costs money: a picture drawn from words. That is `fx_create` or `fx_picture` called with a description to draw (`drawFrom`). Everything else is free.
+Only one thing costs money: a picture drawn from words. That is `fx_create`, `fx_parts` or `fx_picture` called with a description to draw (`drawFrom`). Everything else is free.
 
 | What is drawn | Price | Takes |
 |---|---|---|

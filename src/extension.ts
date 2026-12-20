@@ -9,6 +9,7 @@ import { CreateView } from './createView.ts';
 import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor, whereWords } from './play.ts';
 import { gameTab, redcode } from './redcode.ts';
+import { registerParts } from './partCommands.ts';
 import { registerWork } from './workCommands.ts';
 import { checkFile } from './particles/check.ts';
 import { showReport } from './checkView.ts';
@@ -148,6 +149,7 @@ export function activate(context: vscode.ExtensionContext): void {
     command('edgefx.create', () => create.focus()),
     desk.view, project.view, vscode.window.createTreeView('edgefx.library', { treeDataProvider: library }),
     desk.watch(), project.watch(), library.watch(),
+    ...registerParts(hub, command),
     ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
     command('edgefx.openEffect', async (from) => { const e = await chosen(from); if (e) await EffectPage.show(hub, e); }),
     command('edgefx.play', async (from, ahead?: number, where?: string, keep?: Which) => {

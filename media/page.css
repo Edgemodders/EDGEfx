@@ -9,7 +9,10 @@ h1 { font-size: 1.7em; margin: 0; overflow-wrap: anywhere; }
 h2 { font-size: .9em; color: var(--dim); margin: 26px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
 h3 { font-size: 1.1em; margin: 0 0 4px; overflow-wrap: anywhere; }
 h3 .n { color: var(--yellow); margin-right: 8px; }
-h3 .solo { float: right; font-size: .8em; padding: 2px 10px; margin-left: 8px; }
+.emitter h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.emitter h3 .n { margin-right: 0; }
+.emitter h3 .name { flex: 1 1 110px; }
+h3 .solo { font-size: .8em; padding: 2px 10px; }
 h3.system { margin: 14px 0 6px; color: var(--cyan); }
 code { font-family: var(--vscode-editor-font-family); font-size: .95em; overflow-wrap: anywhere; }
 .kind { margin: 0; color: var(--cyan); }
@@ -117,3 +120,11 @@ section.colour { border: 1px solid var(--line); padding: 16px 18px; margin: 14px
 .words[hidden], .notice[hidden], .words button[hidden], .made[hidden] { display: none; }
 .words textarea { display: block; box-sizing: border-box; width: 100%; margin: 3px 0 8px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); padding: 4px 6px; resize: vertical; }
 .words p { margin: 8px 0; }
+
+/* Parts */
+nav.parts { margin: 0 0 8px; }
+.start { color: var(--dim); }
+.start input { width: 64px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); padding: 2px 4px; }
+.together { color: var(--dim); margin: 8px 0; }
+.item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 4px; }
+.item button { padding: 2px 8px; }

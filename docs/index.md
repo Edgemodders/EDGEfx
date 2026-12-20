@@ -100,6 +100,7 @@ Only pictures drawn from your words: **Generate** in **Create**, and **From Word
 | [Getting started](start.html) | Installing EDGEfx, the first effect, and setting up Play Live |
 | [Things to try](examples.html) | Small examples, step by step, from the tests run in the game |
 | [Create a new effect](create.html) | From a description, from a plain start, or from one of the game's |
+| [Parts of an effect](parts.html) | Building an effect in layers: more parts, lights, and when each starts |
 | [Change an effect](change.html) | Bigger, more, longer, faster, another colour or hue, on a copy of your own, and one colour for a group |
 | [Another picture](picture.html) | Another picture sheet for an emitter, from the game, an image of your own, or your words |
 | [Play in the game](play.html) | Setting up EDGEfx's app for REDnode, what Play Live does, and Game Tab |

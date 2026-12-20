@@ -19,6 +19,8 @@ document.addEventListener('click', (event) => {
     where: document.querySelector('[data-where]')?.value,
     ...(button.dataset.emitter !== undefined ? { system: Number(button.dataset.system), emitter: Number(button.dataset.emitter) } : {}),
     ...(button.dataset.at !== undefined ? { at: Number(button.dataset.at) } : {}),
+    ...(button.dataset.item !== undefined ? { item: Number(button.dataset.item) } : {}),
+    ...(button.dataset.name !== undefined ? { name: button.dataset.name } : {}),
   });
 });
 
@@ -30,7 +32,14 @@ function ticked() {
   host.setState({ ...host.getState(), off: keys });
   host.postMessage({ do: 'groupOff', keys });
 }
-document.addEventListener('change', (event) => { if (event.target.matches('.group tr input')) ticked(); });
+document.addEventListener('change', (event) => {
+  if (event.target.matches('.group tr input')) ticked();
+  if (event.target.matches('[data-begins]') && event.target.value !== '') host.postMessage({ do: 'start', item: Number(event.target.dataset.begins), start: Number(event.target.value) });
+});
+
+// A change draws the page again: it stays where the modder was on it.
+const where = `edgefx:${document.querySelector('.path')?.innerText ?? ''}`;
+try { const y = Number(sessionStorage.getItem(where)); if (y) scrollTo(0, y); addEventListener('scroll', () => sessionStorage.setItem(where, String(Math.round(scrollY))), { passive: true }); } catch { /* it starts at the top */ }
 
 window.addEventListener('message', ({ data }) => {
   if (data.gameTab) document.querySelector('[data-do="gameTab"]')?.removeAttribute('hidden'); // REDcode was still starting when the page was drawn

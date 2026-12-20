@@ -290,7 +290,7 @@ EDGEfx has tools for AI assistants. Claude Code can find, read, make, change and
 **You need:** Claude Code. The game running, with EDGEfx's app allowed to swap archives. **The picture in step 3 costs about $0.11 at OpenAI**, on your key.
 
 1. In the **Effects** view's `...` menu, **Connect an Assistant (MCP)...**, then **Connect Claude Code**.
-2. Start a new Claude Code session, in your project's folder (the one with the `.cpmodproj` file), so its effects go there. Type `/mcp`: it lists `edgefx` with eleven tools.
+2. Start a new Claude Code session, in your project's folder (the one with the `.cpmodproj` file), so its effects go there. Type `/mcp`: it lists `edgefx` with twelve tools.
 3. Ask it: "Create a new effect for my Cyberpunk mod: a burst of orange magic with curling sparks, 2 metres wide. Draw its picture." It names the price and asks you first. After about a minute the effect is on your Desk.
 4. Ask it to play that effect.
 
@@ -302,7 +302,7 @@ EDGEfx has tools for AI assistants. Claude Code can find, read, make, change and
 
 - EDGEfx marks the tools that copy, make, change or play something, so Claude Code asks you before each, and so before every picture that costs money. It did in the owner's runs. That it asks in every permission mode is from the code only: unverified.
 - Leave out "Draw its picture" and it makes a plain effect for free. (Tried by script only.)
-- [Assistants (MCP)](assistants.html) lists the eleven tools.
+- [Assistants (MCP)](assistants.html) lists the twelve tools.
 
 ## What is not in it yet
 

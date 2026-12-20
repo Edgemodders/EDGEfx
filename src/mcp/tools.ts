@@ -15,6 +15,7 @@ import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, l
 import { type Image, createOnDesk, emitterSheet, gamePathOf, givePicture } from '../work/makeIt.ts';
 import { type Kind, type Made, SIDE, draw, madeBefore, price } from '../work/words.ts';
 import type { Play, Sheet } from '../particles/sheet.ts';
+import { addFromGame, addFromStart, addOneLight, moveOne, removeOne } from '../work/partIt.ts';
 import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
 import type { BridgeClient } from './redbridge.ts';
 
@@ -90,8 +91,8 @@ export async function describe(host: Host, a: { path?: string; file?: string }) 
   const entry = entryOf(at, json);
   return {
     path: at, ...(a.file ? { file: a.file } : {}), kind: entry.kind, place: entry.place, summary: info.summary, loops: info.loops, seconds: info.length,
-    timeline: info.timeline.map((t) => ({ what: t.label, detail: t.detail, from: t.from, seconds: t.length })),
-    particleSystems: info.systems.map((s) => ({ name: s.name, emitters: s.emitters.map((e) => ({ name: e.name, inWords: e.sentences.join(' '), facts: Object.fromEntries(e.facts.map((f) => [f.label, f.value])), picture: e.picture })) })),
+    timeline: info.timeline.map((t) => ({ item: t.at + 1, what: t.label, detail: t.detail, from: t.from, seconds: t.length })),
+    particleSystems: info.systems.map((s) => ({ name: s.name, ...(s.at !== undefined ? { item: s.at + 1, startsAt: s.start } : {}), emitters: s.emitters.map((e) => ({ name: e.name, inWords: e.sentences.join(' '), facts: Object.fromEntries(e.facts.map((f) => [f.label, f.value])), picture: e.picture })) })),
     notRead: info.elsewhere,
   };
 }
@@ -231,6 +232,41 @@ export async function givePictureTo(host: Host, a: { file: string; emitter?: num
   const play: Play | undefined = a.plays && (a.plays.how === 'life' ? { how: 'life', pictures: a.plays.number ?? all } : a.plays.how === 'speed' ? { how: 'speed', aSecond: a.plays.number ?? 12 } : { how: 'one' });
   const r = await givePicture(bridge, { file: a.file, gamePath: gamePath ?? '', at, from, play }, path.join(host.storage, 'making'), host.game());
   return { saved: r.saved, inWords: said(r.changed), was: now, now: r.sheet, ...('file' in from ? { picture: from } : {}), ...(a.drawFrom ? { cost: `${price(a.onePicture ? 'one' : 'sheet')}, on the modder's OpenAI key` } : {}) };
+}
+
+export async function parts(host: Host, a: { file: string; do: 'add' | 'light' | 'remove' | 'move'; start?: string; from?: string; fromEmitter?: number; name?: string; colour?: string; metres?: number; seconds?: number; image?: Given; drawFrom?: string; at?: number; emitter?: number; item?: number }) {
+  const gamePath = gamePathOf(a.file);
+  if (!gamePath) throw new Error('Parts need an effect on the Desk, in a project or in the Library. fx_desk lists them.');
+  const to = { file: a.file, gamePath };
+  const bridge = await host.bridge();
+  const dir = host.game();
+  let did: string;
+  let picked: Image | undefined;
+  if (a.do === 'add') {
+    if (a.start && a.from) throw new Error('Give start or from, not both.');
+    if (a.from) {
+      if (a.drawFrom || a.image) throw new Error("A part of the game's comes with its own picture. Add it first, then fx_picture gives it another.");
+      did = `${(await addFromGame(bridge, to, a.from, (a.fromEmitter ?? 1) - 1, a.at ?? 0, dir)).name} of ${a.from} added`;
+    } else {
+      const draw = picture(host, 'sheet', a.drawFrom, a.image);
+      const r = await addFromStart(bridge, to, { start: a.start ?? 'once', name: a.name, metres: a.metres, seconds: a.seconds, ...(a.colour ? { rgb: colour(a.colour) } : {}), ...(draw ? { draw } : {}) }, a.at ?? 0, path.join(host.storage, 'making'), dir);
+      did = `${r.name} added`;
+      picked = r.image;
+    }
+  } else if (a.do === 'light') {
+    await addOneLight(bridge, to, a.colour ? colour(a.colour) : [255, 255, 255], a.at ?? 0, dir);
+    did = 'a light added';
+  } else if (a.do === 'remove') {
+    if ((a.emitter === undefined) === (a.item === undefined)) throw new Error('Name what to take away: emitter for particles, item for a light or anything else on the timeline.');
+    await removeOne(bridge, to, a.emitter !== undefined ? { emitter: a.emitter - 1 } : { item: a.item! - 1 }, dir);
+    did = 'taken away';
+  } else {
+    if (a.item === undefined || a.at === undefined) throw new Error('To move something, give its item, from fx_describe, and at, in seconds.');
+    await moveOne(bridge, to, a.item - 1, a.at, dir);
+    did = `it starts at ${a.at} s`;
+  }
+  const now = await describe(host, { file: a.file });
+  return { saved: true, did, ...(picked ? { picture: picked } : {}), ...(a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), now: { summary: now.summary, timeline: now.timeline, emitters: now.particleSystems.flatMap((s) => s.emitters.map((e) => e.name)) } };
 }
 
 export async function stopIt(host: Host) {
