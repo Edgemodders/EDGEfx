@@ -16,7 +16,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
 | [Game Tab](#game-tab) | In VS Code and in the game | Waits on REDcode #58. By script with a stand-in: pass, 2026-12-20, on 0.0.32 |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
-| [Adding parts](#adding-parts) | In the game | Built 2026-12-19, not run. Not part of the first release |
+| [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
 | [Another picture](#another-picture) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.25, the owner's run: a sheet of the game's and an image of their own both show. On 0.0.24 the effect's page could not show one's own image |
@@ -130,6 +130,15 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 **What the game does:** of 244 of its effects, 56 have more than one particle system on the timeline, 38 of them each with a file of its own, and in 29 they start at different times.
 
 **Build:** five effects in the owner's Desk folder **Added parts**, by `tools/build-parts.mjs` in the probe's folder. By script, 2026-12-19: each reads back as made, and every packed copy agrees.
+
+**The owner's run, 2026-12-20:** "Sitting 11 all worked".
+
+| It shows | |
+|---|---|
+| A part can be added inside an effect's particle system, or as a system of its own on the timeline | Both play. The second has its own start, and is how the game's own layered effects are most often made |
+| A part on the timeline can start later than the rest | The smoke, 1 s after the burst |
+| A light can be added | In the colour given to it |
+| Parts can be taken away | The fire with two of its seven left |
 
 | | Do | Should see |
 |---|---|---|

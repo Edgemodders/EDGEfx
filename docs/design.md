@@ -179,7 +179,7 @@ Agreed with the owner on 2026-12-20, in this order.
 
 | | What | First |
 |---|---|---|
-| 1 | **Parts:** add one to an effect (from Create's starts, from words, or copied from any of the game's effects), and take one away. An effect made by Create has one part; the game's fire has seven | The test in the game ([Adding parts](testing.md#adding-parts)), built, not run |
+| 1 | **Parts:** add one to an effect (from Create's starts, from words, or copied from any of the game's effects), and take one away. An effect made by Create has one part; the game's fire has seven | The test in the game ([Adding parts](testing.md#adding-parts)): passed on 2026-12-20 |
 | 2 | **Detail...** on each part: the other textures its material reads beside the picture. A mask that moves and breaks the picture up, distortion, and the direction of its surface, so light shows its shape | Which settings each material has, and one of each changed and seen in the game |
 | 3 | **EDGEmat materials** on the parts that throw solid pieces, such as shards and debris | A test in the game: a layered material on a piece a particle throws. Then a request to EDGEmat |
 
