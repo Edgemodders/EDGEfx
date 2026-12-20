@@ -1,6 +1,6 @@
 // A picture from words, asked for by a page: the modder's key from REDcode's shared keys, the progress in a notification,
-// and one at a time, so a second press cannot spend twice. The price is on the button that calls this, and nothing else
-// does. The key goes to the image service and nowhere else: never to a page, a log or a message.
+// and one at a time, so a second press cannot spend twice. Only a button calls this, and its tooltip says the price.
+// The key goes to the image service and nowhere else: never to a page, a log or a message.
 import * as vscode from 'vscode';
 import { redcode } from './redcode.ts';
 import { type Kind, type Made, SERVICE, draw } from './work/words.ts';

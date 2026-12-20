@@ -13,8 +13,8 @@ title: Create a new effect
 | **Colour** | Any of nine. Every other colour is on the wheel, on the effect's page |
 | **Metres across**, **Seconds** | How large it is, and how long each picture plays. For the plain starts |
 | **Name** | Picked from your words when you leave it empty |
-| **Make, about $0.11** | Draws its picture from your words, then makes the effect |
-| **Start Without Words** | Makes it at once, for free, with a puff of the game's smoke as its picture. You can change the picture later |
+| **Generate** | Draws its picture from your words, then makes the effect. Each press costs about $0.11: point at the button to see it |
+| **Create** | Makes it at once, for free, with a puff of the game's smoke as its picture. You can change the picture later |
 
 ## Start from
 
@@ -31,7 +31,7 @@ title: Create a new effect
 
 OpenAI draws it, a paid service, with a key of your own. EDGEfx keeps no key: it asks REDcode, whose Keys view holds them for every EDGE tool, and REDcode asks you the first time.
 
-- **Each press of Make draws one picture, and OpenAI charges you for it.** The price on the button is worked out from what EDGEfx's own trial used on 2026-12-19. It is near, not exact.
+- **Each press of Generate draws one picture, and OpenAI charges you for it.** The price in its tooltip is worked out from what EDGEfx's own trial used on 2026-12-19. It is near, not exact.
 - A second press while one is being drawn does nothing.
 - Your description is sent to OpenAI. Nothing else of yours is.
 - **Every picture is kept** in `%LOCALAPPDATA%\EDGEfx\made`, as it came and made ready. **Picture...** offers them all again, for any effect, for free.

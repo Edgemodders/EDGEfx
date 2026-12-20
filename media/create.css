@@ -14,7 +14,7 @@ button.main { color: var(--vscode-button-foreground); background: var(--vscode-b
 /* In sight while the form scrolls, where the view is tall enough to have both. */
 @media (min-height: 260px) { nav { position: sticky; bottom: 0; } }
 nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--vscode-sideBar-background); }
-nav button { flex: 1 1 130px; width: auto; }
+nav button { flex: 1 1 80px; width: auto; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .notice { padding: 8px 10px; margin: 0 0 8px; border: 1px solid var(--line); border-left: 3px solid var(--vscode-focusBorder); }
 .notice button { margin: 0; }

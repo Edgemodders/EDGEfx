@@ -126,18 +126,18 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 - 108 unit tests.
 - `tools/probes/create-check.mjs`: the four plain effects read back the same, their packed copies agree, and their pages say what was asked. The ten of the game's are there and take a colour.
-- `npm run smoke`: 87 of 87. A description fills in the form, Make puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: **no picture was paid for, and the real service is not tried through these buttons.**
+- `npm run smoke`: 87 of 87. A description fills in the form, Generate puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: **no picture was paid for, and the real service is not tried through these buttons.**
 
 **Before:** the F5 window with EDGEfx 0.0.26, and the game with EDGEfx's app. Steps 2 and 6 each cost you about $0.11 at OpenAI.
 
 | | Do | Should see |
 |---|---|---|
 | 1 | Open EDGEfx's side bar | **Create** on top. If it is short, drag its lower edge down |
-| 2 | Type `a burst of purple magic with curling sparks`. Press **Make, about $0.11**. The first time, REDcode asks whether EDGEfx may use your key: **Allow** | **Start from** turns to One burst and **Colour** to Purple as you type. After about a minute the effect's page opens, with its picture |
+| 2 | Type `a burst of purple magic with curling sparks`. Press **Generate**: its tooltip says about $0.11. The first time, REDcode asks whether EDGEfx may use your key: **Allow** | **Start from** turns to One burst and **Colour** to Purple as you type. After about a minute the effect's page opens, with its picture |
 | 3 | **Play in the Game** | **Look:** does it look like what you described, in purple? |
-| 4 | In Create, empty the description. Pick **Rising, again and again** and **Green**, press **Start Without Words**, then **Play in the Game** | **Look:** does green smoke keep rising, one puff after another, with no gaps? |
+| 4 | In Create, empty the description. Pick **Rising, again and again** and **Green**, press **Create**, then **Play in the Game** | **Look:** does green smoke keep rising, one puff after another, with no gaps? |
 | 5 | The same with **Many at once, scattered** | **Look:** are there many small puffs around one spot? |
-| 6 | Pick **Fire, small**, press **Start Without Words**. On its first part press **Picture...**, then **From Words...**, describe a flame, and press **Make** | After about a minute your picture plays on top, and is under **Made from your words** |
+| 6 | Pick **Fire, small**, press **Create**. On its first part press **Picture...**, then **From Words...**, describe a flame, and press **Generate** | After about a minute your picture plays on top, and is under **Made from your words** |
 | 7 | **Save and Play** | **Look:** does the fire still look like a fire, with your flames in it? |
 
 ## A sheet from words, the trial

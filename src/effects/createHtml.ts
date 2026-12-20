@@ -16,7 +16,7 @@ export function createForm(): string {
 <label>Name<input type="text" name="name" spellcheck="false" placeholder="picked for you"></label>
 <p class="note" data-note="game" hidden>It comes with the game's pictures. Once it is on your Desk, <b>Picture...</b> and then <b>From Words...</b> draws a new one for any part of it.</p>
 <div class="notice" hidden><p></p><button data-create="key"></button></div>
-<nav><button class="main" data-create="words" title="Draws its picture from your words, with your own OpenAI key, and opens the effect. You pay OpenAI for each press">Make, ${price('sheet')}</button>
-<button data-create="new" title="Opens it with a puff of the game's smoke as its picture, or as the game has it. Free">Start Without Words</button></nav>
+<nav><button class="main" data-create="words" title="Costs ${price('sheet')} each press, on your own OpenAI key. Draws the picture from your words, then opens the effect">Generate</button>
+<button data-create="new" title="Free. Makes the effect without drawing a picture: a plain one gets a puff of the game's smoke, a copy of the game's keeps its own">Create</button></nav>
 </main>`;
 }

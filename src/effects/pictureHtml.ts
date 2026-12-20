@@ -21,6 +21,7 @@ export function picturePage(effect: string, e: EmitterInfo, sheets: SheetUse[], 
   const how = (v: string, text: string) => `<option value="${v}"${play?.how === v ? ' selected' : ''}>${text}</option>`;
   const fire = now.role === 'FireScatterAlpha';
   const kinds = (play ? ['sheet', 'one'] : ['one']) as Made['kind'][];
+  const cost = (k: Made['kind']) => `Costs ${price(k)} each press, on your own OpenAI key. Nothing in the effect changes until you save`;
   return `<main class="picture">
 <header><div><p class="kind">${esc(effect)}</p><h1>The picture of ${esc(e.name)}</h1></div></header>
 <div class="top"><section class="picked" data-path="${esc(now.path)}" data-columns="${now.columns}" data-rows="${now.rows}">
@@ -31,10 +32,10 @@ ${play ? `<label>Plays <select name="how">${how('life', 'over its life')}${how('
 </div></section>
 <nav><button data-picture="play" class="main">Save and Play</button><button data-picture="save">Save</button><button data-picture="own">Use an Image of Your Own...</button><button data-picture="words">From Words...</button></nav>
 <section class="words" hidden><label>Describe the picture<textarea name="words" rows="2" spellcheck="true" placeholder="a puff of thick smoke with soft billowing edges"></textarea></label>
-<label class="kind">Make <select name="kind">${kinds.map((k) => `<option value="${k}" data-price="Make, ${price(k)}">${k === 'sheet' ? 'a sheet of 64 pictures, one motion' : 'one picture'}</option>`).join('')}</select></label>
+<label class="kind">Make <select name="kind">${kinds.map((k) => `<option value="${k}" data-cost="${cost(k)}">${k === 'sheet' ? 'a sheet of 64 pictures, one motion' : 'one picture'}</option>`).join('')}</select></label>
 <p class="none">It is drawn in white and grey, as the game's own sheets are: the colour is the emitter's.</p>
 <div class="notice" hidden><p></p><button data-picture="key"></button></div>
-<button class="main" data-picture="make" title="Draws it with your own OpenAI key. You pay OpenAI for each press. Nothing in the effect changes until you save">Make, ${price(kinds[0])}</button></section>
+<button class="main" data-picture="make" title="${cost(kinds[0])}">Generate</button></section>
 <p class="said" role="status"></p></div>
 ${fire ? "<p class=\"none\">This material takes its colour from heat, so it reads a sheet's brightness and shape, not its colours. An image of your own is turned into that. Its colour is changed with Colour... on the effect's page.</p>" : ''}
 <section class="made"${made.length ? '' : ' hidden'}><h2>Made from your words</h2><div class="gallery">${made.map(madeCard).join('')}</div></section>

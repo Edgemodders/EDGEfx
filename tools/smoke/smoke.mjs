@@ -457,14 +457,14 @@ try {
     const fill = (name, value) => `(() => { const m = ${create}; if (!m) return; const x = m.querySelector('[name="${name}"]'); x.value = ${JSON.stringify(value)}; x.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
     await frame(fill('words', 'green smoke rising from a vent'));
     let form;
-    for (let i = 0; i < 20 && form?.start !== 'rising'; i++) { await wait(200); form = await frame(`(() => { const m = ${create}; return m && { start: m.querySelector('[name="start"]').value, colour: m.querySelector('[name="colour"]').value, make: m.querySelector('[data-create="words"]').hidden ? '' : m.querySelector('[data-create="words"]').innerText }; })()`); }
-    check(form?.start === 'rising' && form.colour === 'green' && form.make === 'Make, about $0.11', `the words fill in the form, and the button has the price: ${JSON.stringify(form)}`);
+    for (let i = 0; i < 20 && form?.start !== 'rising'; i++) { await wait(200); form = await frame(`(() => { const m = ${create}; return m && { start: m.querySelector('[name="start"]').value, colour: m.querySelector('[name="colour"]').value, make: m.querySelector('[data-create="words"]').hidden ? '' : m.querySelector('[data-create="words"]').innerText + ': ' + m.querySelector('[data-create="words"]').title }; })()`); }
+    check(form?.start === 'rising' && form.colour === 'green' && form.make.startsWith('Generate: Costs about $0.11'), `the words fill in the form, and the tooltip has the price: ${JSON.stringify(form)}`);
     await shoot('create.png');
     await frame(`(() => { const b = ${create}?.querySelector('[data-create="words"]'); if (!b) return; b.click(); b.click(); return true; })()`);
     const words = path.join(T, 'local', 'EDGEfx', 'desk', 'green_smoke_rising_vent.effect.asset');
     for (let i = 0; i < 60 && !fs.existsSync(path.join(words, 'asset.json')); i++) await wait(250);
     const ofWords = (f) => path.join(words, 'source', 'archive', 'edgefx', f);
-    check(fs.existsSync(ofWords('green_smoke_rising_vent.effect')) && fs.existsSync(ofWords('green_smoke_rising_vent_picture.xbm')), 'Make puts the effect on the Desk with its picture');
+    check(fs.existsSync(ofWords('green_smoke_rising_vent.effect')) && fs.existsSync(ofWords('green_smoke_rising_vent_picture.xbm')), 'Generate puts the effect on the Desk with its picture');
     check(drawn.length === 1 && drawn[0].auth === 'Bearer sk-smoke' && /Each cell shows green smoke rising from a vent/.test(drawn[0].prompt), `two quick presses draw, and pay, once (${drawn.length})`);
     let its;
     for (let i = 0; i < 30 && !its; i++) { await wait(300); its = await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; const h = d?.querySelector('h1')?.innerText; const x = d?.querySelector('img[data-picture$=\"green_smoke_rising_vent_picture.xbm\"]'); return h === 'Green Smoke Rising Vent' && x?.naturalWidth ? d.querySelector('.summary').innerText + ' ' + d.querySelector('.emitter p').innerText : null; })()"); }
@@ -476,15 +476,15 @@ try {
     await frame(`(() => { const m = ${create}; if (!m || !m.querySelector('[data-create="words"]').hidden) return; m.querySelector('[data-create="new"]').click(); return true; })()`);
     const second = path.join(T, 'local', 'EDGEfx', 'desk', 'green_smoke_rising_vent_2.effect.asset');
     for (let i = 0; i < 60 && !(fs.existsSync(path.join(second, 'asset.json')) && JSON.parse(fs.readFileSync(path.join(second, 'asset.json'), 'utf8')).version === 2); i++) await wait(250);
-    check(fs.existsSync(path.join(second, 'asset.json')) && JSON.parse(fs.readFileSync(path.join(second, 'asset.json'), 'utf8')).version === 2 && drawn.length === 1, 'Start Without Words copies a fire of the game, in the colour picked, and draws nothing');
+    check(fs.existsSync(path.join(second, 'asset.json')) && JSON.parse(fs.readFileSync(path.join(second, 'asset.json'), 'utf8')).version === 2 && drawn.length === 1, 'Create copies a fire of the game, in the colour picked, and draws nothing');
 
     // From Words..., on the Picture page of that fire.
     let fire;
     for (let i = 0; i < 30 && !fire; i++) { await wait(300); fire = await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Green Smoke Rising Vent 2') return; d.querySelector('[data-do=\"picture\"]').click(); return true; })()"); }
     const of = `(document.getElementById('active-frame')?.contentDocument?.querySelector('main.picture .kind')?.innerText === 'Green Smoke Rising Vent 2' ? ${P} : undefined)`;
     let offered;
-    for (let i = 0; i < 30 && !offered; i++) { await wait(300); offered = await frame(`(() => { const m = ${of}; if (!m) return; const s = m.querySelector('.words'); if (s.hidden) m.querySelector('[data-picture="words"]').click(); return { made: m.querySelectorAll('.made .card').length, price: m.querySelector('[data-picture="make"]').innerText }; })()`); }
-    check(offered?.made === 1 && offered.price === 'Make, about $0.11', `From Words... has the price, and the picture made before is offered: ${JSON.stringify(offered)}`);
+    for (let i = 0; i < 30 && !offered; i++) { await wait(300); offered = await frame(`(() => { const m = ${of}; if (!m) return; const s = m.querySelector('.words'); if (s.hidden) m.querySelector('[data-picture="words"]').click(); return { made: m.querySelectorAll('.made .card').length, price: m.querySelector('[data-picture="make"]').title }; })()`); }
+    check(offered?.made === 1 && offered.price.startsWith('Costs about $0.11'), `From Words... has the price, and the picture made before is offered: ${JSON.stringify(offered)}`);
     await frame(`(() => { const m = ${of}; if (!m) return; const x = m.querySelector('[name="words"]'); x.value = 'a licking flame'; x.dispatchEvent(new Event('input')); m.querySelector('[data-picture="make"]').click(); return true; })()`);
     let taken3;
     for (let i = 0; i < 40 && !taken3; i++) { await wait(300); taken3 = await frame(`(() => { const m = ${of}; return m && /a licking flame, 64 pictures/.test(m.querySelector('.which').innerText) && m.querySelector('.made .card.on img')?.naturalWidth ? m.querySelector('.which').innerText : null; })()`); }

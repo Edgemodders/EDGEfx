@@ -60,7 +60,7 @@
   }
 
   const words = get('.words');
-  const price = () => { get('[data-picture="make"]').textContent = get('[name="kind"]').selectedOptions[0].dataset.price; };
+  const price = () => { get('[data-picture="make"]').title = get('[name="kind"]').selectedOptions[0].dataset.cost; };
   const notes = {
     none: ['Pictures from words are drawn by OpenAI, a paid service. You need a key of your own, from platform.openai.com.', 'Add Key...'],
     denied: ['You told REDcode that EDGEfx may not use your OpenAI key. Its Keys view can change that.', 'Show Keys'],

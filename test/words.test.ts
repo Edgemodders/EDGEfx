@@ -78,6 +78,6 @@ test('what is drawn is kept as it came and made ready, and the key goes only in 
 test('the Create form offers every start, and says what a press costs', () => {
   const html = createForm();
   for (const s of STARTS) assert.ok(html.includes(`value="${s.id}"`), s.id);
-  assert.match(html, /Make, about \$0\.11/);
+  assert.match(html, /title="Costs about \$0\.11 each press[^>]*>Generate</);
   assert.equal(new Set(STARTS.map((s) => s.id)).size, STARTS.length);
 });
