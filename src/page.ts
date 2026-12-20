@@ -99,8 +99,18 @@ export class EffectPage {
       this.entry = full;
       this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
       this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where, !!tab));
+      if (!tab) void this.waitForTab(turn);
     } catch (e) {
       if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);
+    }
+  }
+
+  /** REDcode says no for some seconds after it starts, until its REDbridge has answered: the button comes when it says yes. */
+  private async waitForTab(turn: number): Promise<void> {
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      if (turn !== this.turn || EffectPage.open !== this) return;
+      if (await gameTab()) { void this.panel.webview.postMessage({ gameTab: true }); return; }
     }
   }
 

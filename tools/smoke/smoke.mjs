@@ -519,16 +519,18 @@ try {
     check(agrees, `and Fix makes them agree: ${agrees}`);
 
     // The game's tab: no button with a REDcode that has none, and one that opens it beside the page with one that has.
-    const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b ? 'there' : 'none'; })()";
+    const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b && getComputedStyle(b).display !== 'none' ? 'there' : 'none'; })()";
     check(await frame(tabButton) === 'none', 'no Game Tab button while REDcode has no such tab');
-    await key('F1');
-    await type(">Smoke: This REDcode Has the Game's Tab");
     await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire')`);
     await wait(1500);
     await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'Shoots')`);
+    await wait(1500);
+    check(await frame(tabButton) === 'none', 'none either on a page drawn before REDcode is ready');
+    await key('F1');
+    await type(">Smoke: This REDcode Has the Game's Tab");
     let button;
     for (let i = 0; i < 20 && button !== 'there'; i++) { await wait(300); button = await frame(tabButton); }
-    check(button === 'there', 'with one that has it, the page has Game Tab');
+    check(button === 'there', 'once REDcode can, Game Tab comes by itself');
     await shoot('gametab.png');
     await frame("(() => { const b = document.getElementById('active-frame')?.contentDocument?.querySelector('[data-do=\"gameTab\"]'); if (!b) return; b.click(); return true; })()");
     check(await until("[...document.querySelectorAll('.notification-toast')].some((e) => /game tab: \\[\\{\"beside\":true\\}\\]/.test(e.innerText)) || null"), 'which opens it once, beside the page');

@@ -123,8 +123,8 @@ test('the page: every value escaped, no style in the HTML, the sheet and its gri
   const info = describeEffect('a\\<b>.effect', file([emitter({ editorName: '<i>"x"</i>' })], [LOOP, SOUND]));
   const entry: Entry = { path: 'a\\<b>.effect', name: '<b>', kind: 'Fire', place: 'Weapons', loops: true, length: 2, emitters: 1, also: [], beams: false, words: '' };
   const html = render(entry, info, 5);
-  assert.doesNotMatch(html, /gameTab/); // a REDcode without the game's tab
-  assert.match(render(entry, info, 5, false, 'ahead', true), /data-do="gameTab"[^>]*>Game Tab</);
+  assert.match(html, /data-do="gameTab" hidden /); // a REDcode without the game's tab
+  assert.match(render(entry, info, 5, false, 'ahead', true), /data-do="gameTab" title[^>]*>Game Tab</);
   assert.ok(!/<b>|<i>/.test(html) && html.includes('&lt;i&gt;&quot;x&quot;&lt;/i&gt;'));
   assert.ok(!/ style=/.test(html));
   assert.ok(html.includes('data-picture="made\\sheet.xbm"') && html.includes('4 by 2 pictures'));

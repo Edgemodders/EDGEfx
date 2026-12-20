@@ -33,6 +33,7 @@ function ticked() {
 document.addEventListener('change', (event) => { if (event.target.matches('.group tr input')) ticked(); });
 
 window.addEventListener('message', ({ data }) => {
+  if (data.gameTab) document.querySelector('[data-do="gameTab"]')?.removeAttribute('hidden'); // REDcode was still starting when the page was drawn
   if (data.said !== undefined) document.querySelector('.said').textContent = data.said;
   if (data.playing !== undefined) {
     // The button of what plays stays lit, until it is stopped or another plays.
