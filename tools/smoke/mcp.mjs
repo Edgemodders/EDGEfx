@@ -9,7 +9,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { writePng } from '../../src/work/png.ts';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const storage = path.join(process.env.APPDATA ?? '', 'Code', 'User', 'globalStorage');
@@ -29,7 +31,22 @@ fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: pa
 let failed = 0;
 const check = (ok, what) => { console.log('[mcp]', ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
 const client = new Client({ name: 'edgefx-smoke', version: '1' });
-const env = { ...process.env, LOCALAPPDATA: path.join(T, 'local'), EDGEFX_DESK: path.join(T, 'desk'), EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') };
+// A stand-in for the image service: 64 discs that grow. Nothing is paid for.
+const drawn = [];
+const images = http.createServer((req, res) => {
+  let body = '';
+  req.on('data', (d) => { body += d; });
+  req.on('end', () => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    if (req.url === '/v1/models') { res.end(JSON.stringify({ data: [{ id: 'gpt-image-2.6-sunburst' }] })); return; }
+    drawn.push({ auth: req.headers.authorization, ...JSON.parse(body) });
+    const data = new Uint8Array(512 * 512 * 4).fill(255);
+    for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) { const n = (y >> 6) * 8 + (x >> 6); const v = Math.hypot((x & 63) - 32, (y & 63) - 32) < 4 + n * 0.3 ? 220 : 0; data.set([v, v, v], (y * 512 + x) * 4); }
+    res.end(JSON.stringify({ data: [{ b64_json: writePng({ width: 512, height: 512, data }).toString('base64') }] }));
+  });
+});
+await new Promise((r) => images.listen(0, '127.0.0.1', r));
+const env = { ...process.env, OPENAI_API_KEY: 'sk-smoke', EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, LOCALAPPDATA: path.join(T, 'local'), EDGEFX_DESK: path.join(T, 'desk'), EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') };
 await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(repo, 'dist', 'mcp', 'edgefx-mcp.cjs'), '--bridge', BRIDGE, '--game', GAME, '--project', mod], env, stderr: 'ignore' }));
 const call = async (name, args = {}) => {
   const r = await client.callTool({ name, arguments: args });
@@ -38,9 +55,9 @@ const call = async (name, args = {}) => {
 };
 try {
   const tools = (await client.listTools()).tools;
-  check(tools.length === 9, `9 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(tools.length === 11, `11 tools: ${tools.map((t) => t.name).join(', ')}`);
   check(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort().join() === 'fx_check,fx_describe,fx_desk,fx_find', 'the four that read are marked read only');
-  check(['fx_clone', 'fx_add', 'fx_change', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add and play ask the player first');
+  check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_picture', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, picture and play ask the player first');
 
   const t0 = Date.now();
   const found = await call('fx_find', { query: 'lib fire medium' });
@@ -68,12 +85,35 @@ try {
   check(toLibrary.inLibrary?.libraryFolder === 'Effects/Fire' && toLibrary.inLibrary.version === 1, `fx_add to the Library: ${toLibrary.inLibrary?.folder ?? toLibrary.error}`);
   const listed = await call('fx_desk');
   check(listed.desk?.length === 1 && listed.library?.effects?.length === 1 && listed.project?.effects?.length === 1, `fx_desk: ${listed.desk?.length} on the Desk, ${listed.library?.effects?.length} in the Library, ${listed.project?.effects?.length} in the project`);
+  const plain = await call('fx_create', { start: 'rising', name: 'Plain Smoke', colour: 'green' });
+  check(plain.onDesk?.gamePath === 'edgefx\\plain_smoke.effect' && !plain.cost && drawn.length === 0, `fx_create without words costs nothing: ${plain.onDesk?.gamePath ?? plain.error}`);
+  const about = await call('fx_describe', { file: plain.onDesk?.file });
+  check(about.loops && /starts upwards/.test(about.particleSystems?.[0].emitters[0].inWords), `and it rises: ${about.summary}`);
+  const burst = await call('fx_create', { drawFrom: 'a burst of magic with curling sparks', colour: '#8040ff' });
+  const ofBurst = burst.onDesk && path.join(path.dirname(burst.onDesk.file), 'burst_magic_curling_sparks_picture.xbm');
+  check(burst.onDesk?.name === 'Burst Magic Curling Sparks' && fs.existsSync(ofBurst) && /about \$0\.11/.test(burst.cost) && drawn.length === 1 && drawn[0].auth === 'Bearer sk-smoke', `fx_create from words draws once, and says what it cost: ${burst.cost ?? burst.error}`);
+  check(!JSON.stringify(burst).includes('sk-smoke'), 'the key is not in the answer');
+  const agrees = await call('fx_check', { file: burst.onDesk?.file });
+  check(agrees.verdicts?.same === 1, `the new effect agrees with itself: ${JSON.stringify(agrees.verdicts)}`);
+  check(/own pictures/.test((await call('fx_create', { start: 'fire', drawFrom: 'a flame' })).error ?? '') && drawn.length === 1, "a copy of the game's with words is refused before anything is drawn");
+  check(/already has/.test((await call('fx_create', { name: 'Plain Smoke', drawFrom: 'a flame' })).error ?? '') && drawn.length === 1, 'so is a name that is taken');
+  const before = await call('fx_desk');
+  check(before.picturesMadeFromWords?.length === 1 && before.picturesMadeFromWords[0].columns === 8, 'fx_desk lists the picture, to use again');
+  const again = await call('fx_picture', { file: plain.onDesk?.file, image: before.picturesMadeFromWords?.[0], plays: { how: 'life' } });
+  check(again.saved && again.now?.path === 'edgefx\\plain_smoke_picture.xbm' && fs.existsSync(path.join(path.dirname(plain.onDesk.file), 'plain_smoke_picture.xbm')) && drawn.length === 1, `fx_picture takes it, for free: ${again.inWords ?? again.error}`);
+  const back = await call('fx_picture', { file: plain.onDesk?.file, gameSheet: 'base\\fx\\_textures\\smoke\\fx_smoke_puff_8x8.xbm', columns: 8, rows: 8 });
+  check(back.saved && /fx_smoke_puff_8x8/.test(back.inWords), `and a sheet of the game's: ${back.inWords ?? back.error}`);
+  const flame = await call('fx_picture', { file: cloned.onDesk?.file, emitter: 3, drawFrom: 'a flame', plays: { how: 'life' } });
+  check(flame.saved && flame.was?.role === 'FireScatterAlpha' && drawn.length === 2, `fx_picture draws one for a fire's emitter: ${flame.inWords ?? flame.error}`);
+  check(/no emitter 20/.test((await call('fx_picture', { file: cloned.onDesk?.file, emitter: 20, drawFrom: 'a flame' })).error ?? '') && drawn.length === 2, 'an emitter that is not there is refused before anything is drawn');
   const played = await call('fx_play', { path: fire });
   check(/REDnode/.test(played.error ?? ''), `fx_play without the game says so: ${played.error}`);
 } catch (err) {
   check(false, err.message);
 } finally {
   await client.close();
+  images.close();
+  images.closeAllConnections();
 }
 console.log('[mcp]', failed ? `${failed} failed` : 'all passed');
 process.exitCode = failed ? 1 : 0;

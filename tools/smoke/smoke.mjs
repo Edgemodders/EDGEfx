@@ -107,7 +107,9 @@ execFileSync(CODE, [cli, ...dirs, '--install-extension', vsix, '--do-not-include
 check(fs.readdirSync(path.join(T, 'ex')).some((d) => d.startsWith(`edgemodders.edgefx-${pkg.version}`)), `the .vsix installs (${path.basename(vsix)})`);
 
 const PORT = 9337;
-const code = spawn(CODE, ['--new-window', ...dirs, `--remote-debugging-port=${PORT}`, '--skip-welcome', '--skip-release-notes', '--disable-workspace-trust', '--extensionDevelopmentPath', path.join(repo, 'tools', 'smoke', 'stub'), path.join(T, 'work')], { env, stdio: 'ignore' });
+const code = spawn(CODE, ['--new-window', ...dirs, `--remote-debugging-port=${PORT}`, '--skip-welcome', '--skip-release-notes', '--disable-workspace-trust',
+  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', // or its timers are slow while another window covers it, such as the game
+  '--extensionDevelopmentPath', path.join(repo, 'tools', 'smoke', 'stub'), path.join(T, 'work')], { env, stdio: 'ignore' });
 let socket;
 try {
   let page;

@@ -22,7 +22,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Try in Game, Solo and Where V looks](#try-in-game-solo-and-where-v-looks) | In the game | Pass, 2026-12-19, on 0.0.17, the owner's run: on the wall where V looks, one part alone, and the whole copy after it. On 0.0.13 the first and the last had failed |
 | [One part alone, in pictures](#one-part-alone-in-pictures) | In the game | Run 2026-12-19: **one part alone works**. Whether a swap shows the new version is likely from the pictures, not certain |
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
-| [Assistants (MCP)](#assistants-mcp) | With Claude Code | Built 2026-12-18 (0.0.10). By script: pass. By hand: not run |
+| [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create` and `fx_picture`, added in 0.0.27, pass by script and are not tried with Claude Code |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Built 2026-12-18 (0.0.9). Its report came up blank for the owner on 0.0.17; a page of EDGEfx's own since 0.0.18, which shows (2026-12-19). Steps 2 to 4: not run by hand |
 | [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
@@ -124,7 +124,7 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 
 **By script, 2026-12-19:**
 
-- 106 unit tests.
+- 108 unit tests.
 - `tools/probes/create-check.mjs`: the four plain effects read back the same, their packed copies agree, and their pages say what was asked. The ten of the game's are there and take a colour.
 - `npm run smoke`: 87 of 87. A description fills in the form, Make puts the effect with its picture on the Desk, two quick presses draw once, a fire is started without words, and From Words on its Picture page draws one, takes it and saves it. The image service is a stand-in: **no picture was paid for, and the real service is not tried through these buttons.**
 
@@ -420,6 +420,16 @@ It plays the fire seven times at one spot and takes four pictures of each: the g
 | 4 | Press **Copy the Path** | **Look:** is it clear that the press took effect? |
 
 ## Assistants (MCP)
+
+**Added in 0.0.27, 2026-12-19, at the owner's word:** `fx_create` and `fx_picture`. By script (`tools/smoke/mcp.mjs`, 30 of 30, with a stand-in for the image service): an effect without words costs nothing; one from words draws once and says what it cost; a taken name, a copy of the game's with words, and an emitter that is not there are refused before anything is drawn; the key is in no answer. Found while building it: `fx_play` with a file did not know the file's game path, so an effect with a picture of its own would have played without it. Fixed.
+
+**By hand, the two new tools, not run.** Step 2 costs about $0.11 at OpenAI.
+
+| | Do | Should see |
+|---|---|---|
+| A | Start a new Claude Code session and type `/mcp` | `edgefx` with eleven tools |
+| B | Ask it: "Create a new effect for my Cyberpunk mod: a burst of orange magic with curling sparks, 2 metres wide. Draw its picture." | It names the price and asks you first. After about a minute the effect is on your Desk |
+| C | With the game running, ask it to play that effect | **Look:** does the burst play, with its own picture, in orange? |
 
 **Build:** EDGEfx 0.0.10 or later (`npm run package`).
 

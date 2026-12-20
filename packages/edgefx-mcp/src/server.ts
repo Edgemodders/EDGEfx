@@ -15,9 +15,11 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { z } from 'zod';
 import { findBridge, findDotnet, findGame, vscodeUserSettings } from '../../../src/mcp/locate.ts';
+import { STARTS } from '../../../src/work/create.ts';
+import { SERVICE, price } from '../../../src/work/words.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
-import { type Host, add, change, check, clone, describe, desk, find, playIt, stopIt } from '../../../src/mcp/tools.ts';
+import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, playIt, stopIt } from '../../../src/mcp/tools.ts';
 
 declare const __VERSION__: string;
 
@@ -47,9 +49,28 @@ async function bridge(): Promise<BridgeClient> {
 }
 if (shared) log("using REDnode's REDbridge");
 
+/**
+ * The modder's OpenAI key, read at each call: OPENAI_API_KEY, else REDcode's shared keys, through a REDbridge started
+ * for that alone, as EDGEmat's server reads it. It goes to the image service and nowhere else.
+ */
+async function key(): Promise<string> {
+  const set = env('OPENAI_API_KEY');
+  if (set) return set;
+  const how = "Set one in REDcode's Keys view in VS Code (every EDGE tool shares it), or OPENAI_API_KEY in this server's environment.";
+  const exe = findBridge(arg('--bridge'), { settings });
+  if (!exe) throw new Error(`No OpenAI key: REDbridge.exe, which reads REDcode's Keys, was not found. ${how}`);
+  const keys = new RedBridge({ exe: exe.path, args: ['--keys'], dotnetRoot: findDotnet({ settings }) });
+  try {
+    const r = (await keys.call('keys.get', { service: SERVICE, tool: 'EDGEfx MCP' })) as { key: string | null; unreadable?: boolean };
+    if (!r.key) throw new Error(r.unreadable ? "The OpenAI key in REDcode's Keys was saved by another Windows user. Set it again in REDcode's Keys view." : `There is no OpenAI key. ${how}`);
+    return r.key;
+  } finally { keys.stop(); }
+}
+
 const fixedProject = arg('--project') ?? env('EDGEFX_PROJECT');
 const host: Host = {
   bridge,
+  key,
   game: () => gameDir?.path,
   storage: path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'), 'EDGEfx', 'mcp'),
   project(given) {
@@ -112,7 +133,7 @@ server.registerTool('fx_desk', {
 server.registerTool('fx_clone', {
   title: 'Clone an effect to the Desk',
   description: "Copies one of the game's effects to EDGEfx's Desk under a name of the modder's, with its particle systems renamed beside it, so the game's own file is not touched and the copy does not replace it. Its game path is edgefx\\<name>.effect until it goes into a project. " +
-    'Changing a copy is not in EDGEfx yet.',
+    'fx_change and fx_picture change the copy.',
   inputSchema: { path: gamePath, name: z.string().describe('A name for the copy, such as "Blue sparks". Letters, digits and spaces; it has to be new on the Desk') },
   annotations: WRITE,
   _meta: ASK_FIRST,
@@ -151,6 +172,47 @@ server.registerTool('fx_change', {
   annotations: WRITE,
   _meta: ASK_FIRST,
 }, run((a) => change(host, a)));
+
+const image = z.object({ file: z.string().describe('A picture on disk: PNG, JPG, TGA, BMP, TIF or DDS'), columns: z.number().int().min(1).max(64).optional(), rows: z.number().int().min(1).max(64).optional() }).optional();
+const PAID = `Each call with drawFrom costs the user money (${price('sheet')} for a sheet) on their own OpenAI key, from REDcode's Keys or OPENAI_API_KEY. Say so and get their yes first. Do not call again to get a better one without asking.`;
+
+server.registerTool('fx_create', {
+  title: 'Create a new effect',
+  description: "Makes a new effect on EDGEfx's Desk, as its Create view does. start says how it plays, or which effect of the game's it is a copy of. " +
+    'Plain starts are one emitter with one picture sheet: once (one large burst), steady (one spot, again and again, until stopped), many (about fourteen small ones scattered, once), rising (they climb, again and again). ' +
+    `The game's: ${STARTS.filter((s) => s.path).map((s) => `${s.id} (${s.label})`).join(', ')}. For any other effect of the game, fx_find and fx_clone. ` +
+    "A plain one shows a puff of the game's smoke unless it gets a picture: image, one on disk (fx_desk lists those made from words before, free to use again), or drawFrom, a description an image service draws as a sheet of 64 frames of one motion, in white and grey, about a minute. colour tints it. " + PAID,
+  inputSchema: {
+    start: z.enum(STARTS.map((s) => s.id) as [string, ...string[]]).optional().describe('Default: once'),
+    name: z.string().optional().describe('Its name on the Desk. Default: picked from drawFrom or start'),
+    colour: z.string().optional().describe('red, orange, yellow, green, cyan, blue, purple, pink, white, or #rrggbb'),
+    metres: z.number().min(0.01).max(50).optional().describe('Plain starts: how wide it is, 1.5 by default'),
+    seconds: z.number().min(0.1).max(60).optional().describe('Plain starts: how long each particle lives and its sheet plays, 2 by default'),
+    image: image.describe('Plain starts: a picture on disk, with its grid when it is a sheet. Its frames run along each row from the top left'),
+    drawFrom: z.string().optional().describe('Plain starts: COSTS MONEY. What to draw, one thing, such as "a burst of magic with curling sparks". Leave colours to colour'),
+  },
+  annotations: { ...WRITE, destructiveHint: false, openWorldHint: true },
+  _meta: ASK_FIRST,
+}, run((a) => create(host, a)));
+
+server.registerTool('fx_picture', {
+  title: "Change an emitter's picture",
+  description: "Gives one emitter of an effect of the modder's own another picture sheet, and saves it: gameSheet, one of the game's (fx_describe names the sheets of any effect; one fits when its role is the same), image, one on disk, or drawFrom, drawn from a description. " +
+    'Fire, smoke and sparks (role FireScatterAlpha) take a picture\'s brightness and shape, and their colour from heat: change that with fx_change. ' + PAID,
+  inputSchema: {
+    file: onDisk,
+    emitter: z.number().int().min(1).optional().describe('The emitter, counted over the whole file as fx_describe lists them, 1 by default'),
+    gameSheet: z.string().optional().describe("A texture of the game's, such as base\\fx\\_textures\\smoke\\fx_smoke_puff_8x8.xbm"),
+    columns: z.number().int().min(1).max(64).optional().describe("For gameSheet: its grid, when it is not to be taken from the game's own use of it"),
+    rows: z.number().int().min(1).max(64).optional(),
+    image,
+    drawFrom: z.string().optional().describe('COSTS MONEY. What to draw, one thing'),
+    onePicture: z.boolean().optional().describe(`With drawFrom: one still picture (${price('one')}) in place of a sheet of 64 frames`),
+    plays: z.object({ how: z.enum(['life', 'speed', 'one']), number: z.number().positive().optional() }).optional().describe("How its pictures play: life, that many over the particle's life (all of them by default); speed, that many a second; one, one at random. Default: as it is. After a new sheet, life is the safe choice"),
+  },
+  annotations: { ...WRITE, openWorldHint: true },
+  _meta: ASK_FIRST,
+}, run((a) => givePictureTo(host, a)));
 
 server.registerTool('fx_play', {
   title: 'Play an effect in the game',

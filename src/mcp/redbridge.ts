@@ -23,6 +23,8 @@ export interface BridgeClient {
   fileToJson(file: string, outFile?: string): Promise<{ json: string | null }>;
   fromJson(outFile: string, source: { json: string }): Promise<unknown>;
   pack(dir: string, outDir: string, modName: string): Promise<unknown>;
+  imageToPng(file: string, outFile: string): Promise<unknown>;
+  importFile(file: string, rawDir: string, archiveDir: string, keep?: boolean, template?: string, texture?: string): Promise<{ ok?: boolean }>;
 }
 
 /** One REDbridge method, by name, with its parameters. */
@@ -41,6 +43,8 @@ export function clientOver(call: BridgeCall, running: () => boolean = () => true
     fileToJson: (file, outFile) => c('cr2w.fileToJson', outFile ? { file, outFile } : { file }),
     fromJson: (outFile, source) => c('cr2w.fromJson', { outFile, ...source }),
     pack: (dir, outDir, modName) => c('project.pack', { dir, outDir, modName }),
+    imageToPng: (file, outFile) => c('texture.imageToPng', { file, outFile }),
+    importFile: (file, rawDir, archiveDir, keep = true, template, texture) => c('project.import', { file, rawDir, archiveDir, keep, template: template ?? null, ...(texture ? { texture } : {}) }),
   };
 }
 

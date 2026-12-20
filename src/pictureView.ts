@@ -10,8 +10,9 @@ import type { Hub, Shown } from './hub.ts';
 import type { Play } from './particles/sheet.ts';
 import { game } from './redcode.ts';
 import { frameOf } from './webview.ts';
-import { applyChanges, said } from './work/changeIt.ts';
-import { newPicturePath, readPicture, rootOf, writeTexture } from './work/ownPicture.ts';
+import { said } from './work/changeIt.ts';
+import { givePicture } from './work/makeIt.ts';
+import { readPicture } from './work/ownPicture.ts';
 import { resize, writePng } from './work/png.ts';
 import { type Kind, madeBefore, madeRoot } from './work/words.ts';
 
@@ -115,24 +116,12 @@ export class PicturePage {
     const entry = this.entry!;
     const file = entry.file!;
     const { bridge, dir } = await game();
-    const { sheets } = await this.hub.catalog();
-    let sheet: { path: string; columns: number; rows: number; noAlpha?: number; byRow?: number } = { path: m.path!, columns: m.columns!, rows: m.rows! };
-    if (m.own) {
-      const image = this.own.get(m.own);
-      const root = rootOf(file, entry.path);
-      if (!image || !root) throw new Error('Pick the image again.');
-      const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
-      const { info } = await this.hub.effect(entry);
-      const was = info.systems.filter((s) => s.inside).flatMap((s) => s.emitters)[this.at]?.picture?.path;
-      const to = newPicturePath(json, entry.path, root, was);
-      await writeTexture(bridge, await readPicture(bridge, image, this.hub.pictureStaging), this.role, root, to, this.hub.pictureStaging);
-      sheet = { ...sheet, path: to, noAlpha: 0 };
-    } else {
-      const known = sheets.find((s) => s.role === this.role && s.path === m.path);
-      if (known) sheet = { ...sheet, noAlpha: known.noAlpha, byRow: known.byRow };
-    }
+    const image = m.own ? this.own.get(m.own) : undefined;
+    if (m.own && !image) throw new Error('Pick the image again.');
+    const grid = { columns: m.columns!, rows: m.rows! };
+    const known = image ? undefined : (await this.hub.catalog()).sheets.find((s) => s.role === this.role && s.path === m.path);
     const play: Play | undefined = m.how === 'life' ? { how: 'life', pictures: m.number! } : m.how === 'speed' ? { how: 'speed', aSecond: m.number! } : m.how === 'one' ? { how: 'one' } : undefined;
-    const r = await applyChanges(bridge, file, [{ what: 'picture', sheet, ...(play ? { play } : {}) }], this.at, dir);
+    const r = await givePicture(bridge, { file, gamePath: entry.path, at: this.at, from: image ? { file: image, ...grid } : { path: m.path!, ...grid, ...(known ? { noAlpha: known.noAlpha, byRow: known.byRow } : {}) }, play }, this.hub.pictureStaging, dir);
     const one = r.changed[this.at];
     if (!r.saved) throw new Error(one?.skipped ? `${one.emitter} was left as it is: ${one.skipped}` : said(r.changed));
     void this.panel.webview.postMessage({ said: `Saved: ${one.did.join(', ')}.` });

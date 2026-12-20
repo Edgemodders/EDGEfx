@@ -12,6 +12,9 @@ import { applyChanges, colour, said } from '../work/changeIt.ts';
 import type { Change } from '../particles/change.ts';
 import { copyEffect } from '../work/copy.ts';
 import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, libraryRoot, nameProblem, newOnDesk, safeFolder } from '../work/items.ts';
+import { type Image, createOnDesk, emitterSheet, gamePathOf, givePicture } from '../work/makeIt.ts';
+import { type Kind, type Made, SIDE, draw, madeBefore, price } from '../work/words.ts';
+import type { Play, Sheet } from '../particles/sheet.ts';
 import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
 import type { BridgeClient } from './redbridge.ts';
 
@@ -25,6 +28,8 @@ export interface Host {
   storage: string;
   /** A WolvenKit project: the one named, else the server's own, else none. */
   project(given?: string): (Project & { file: string }) | undefined;
+  /** The modder's key for the image service. Throws in words when there is none. Never answered, logged or kept. */
+  key(): Promise<string>;
   /** For tests: plays, stops and swaps in the game. */
   player?: { play: typeof play; stop: typeof stop; swap: typeof swap };
   version: string;
@@ -60,7 +65,8 @@ async function read(host: Host, where: { path?: string; file?: string }): Promis
   const bridge = await host.bridge();
   const json = JSON.parse((await (where.file ? bridge.fileToJson(where.file) : bridge.toJson(where.path!))).json ?? 'null');
   if (!json) throw new Error(`${where.file ?? where.path} could not be read.`);
-  return { path: where.path ?? where.file!.split(/[\\/]/).pop()!, file: where.file, json };
+  // A file's whole game path, so that the pictures of its own beside it are found.
+  return { path: where.path ?? gamePathOf(where.file!) ?? where.file!.split(/[\\/]/).pop()!, file: where.file, json };
 }
 
 export async function find(host: Host, a: { query?: string; limit?: number }) {
@@ -107,6 +113,7 @@ export async function desk(host: Host, a: { project?: string }) {
     desk: deskItems().map((i) => ({ ...shownItem(i), ...(i.place ? { deskFolder: i.place } : {}) })),
     library: root ? { root, effects: libraryItems(root).map(shownItem) } : { root: null, note: "No EDGE Library is set up yet. Any EDGE tool's Add to Library sets one up." },
     project: p ? { name: p.name, folder: p.dir, effects: projectFiles(p).map((f) => ({ gamePath: f.path, kind: f.kind, file: f.file })) } : null,
+    picturesMadeFromWords: madeBefore().slice(0, 50).map(shownMade),
   };
 }
 
@@ -180,6 +187,49 @@ export async function change(host: Host, a: { file: string; changes: { what: 'si
   });
   const r = await applyChanges(await host.bridge(), a.file, changes, a.emitter === undefined ? undefined : a.emitter - 1, host.game());
   return { saved: r.saved, inWords: said(r.changed), emitters: r.changed };
+}
+
+const shownMade = (m: Made) => ({ file: m.file, words: m.words, columns: SIDE[m.kind], rows: SIDE[m.kind], made: m.date });
+
+export interface Given { file: string; columns?: number; rows?: number }
+/** The picture an assistant asked for: drawn from words, which costs the modder money, or an image on disk. */
+const picture = (host: Host, kind: Kind, words?: string, image?: Given): (() => Promise<Image>) | undefined => {
+  if (words?.trim() && image) throw new Error('Give drawFrom or image, not both.');
+  if (words !== undefined && !words.trim()) throw new Error('drawFrom is empty: describe the picture.');
+  if (image) {
+    if (!fs.existsSync(image.file)) throw new Error(`There is no image at ${image.file}.`);
+    return async () => ({ file: image.file, columns: image.columns ?? 1, rows: image.rows ?? 1 });
+  }
+  return words ? async () => ({ file: (await draw(kind, words, await host.key())).file, columns: SIDE[kind], rows: SIDE[kind] }) : undefined;
+};
+
+export async function create(host: Host, a: { start?: string; name?: string; colour?: string; metres?: number; seconds?: number; drawFrom?: string; image?: Given }) {
+  const make = picture(host, 'sheet', a.drawFrom, a.image);
+  const bridge = await host.bridge();
+  const { item, image, note } = await createOnDesk(bridge, {
+    start: a.start ?? 'once', name: a.name, words: a.drawFrom, metres: a.metres ?? 1.5, seconds: a.seconds ?? 2,
+    ...(a.colour ? { rgb: colour(a.colour) } : {}), ...(make ? { draw: make } : {}),
+  }, path.join(host.storage, 'making'), host.game());
+  return { onDesk: shownItem(item), ...(image ? { picture: image } : {}), ...(a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), ...(note ? { note } : {}), next: 'fx_play with its file tries it in the game; fx_change and fx_picture change it.' };
+}
+
+export async function givePictureTo(host: Host, a: { file: string; emitter?: number; gameSheet?: string; image?: Given; drawFrom?: string; onePicture?: boolean; columns?: number; rows?: number; plays?: { how: 'life' | 'speed' | 'one'; number?: number } }) {
+  if ([a.gameSheet, a.image, a.drawFrom].filter((x) => x !== undefined).length !== 1) throw new Error('Give one of gameSheet, image and drawFrom.');
+  const bridge = await host.bridge();
+  const at = (a.emitter ?? 1) - 1;
+  const gamePath = gamePathOf(a.file);
+  if (!a.gameSheet && !gamePath) throw new Error("An image needs an effect on the Desk, in a project or in the Library, so it has a place beside it. fx_desk lists them.");
+  const { sheet: now } = await emitterSheet(bridge, a.file, at); // it has a picture to change: known before anything is paid for
+  let from: Image | Omit<Sheet, 'role'>;
+  if (a.gameSheet) {
+    const known = (await catalog(host)).sheets.find((s) => s.role === now.role && s.path.toLowerCase() === a.gameSheet!.toLowerCase());
+    if (!known && !(a.columns && a.rows)) throw new Error(`No emitter of the game with this kind of material (${now.role}) draws from that sheet, so its grid is not known. Give columns and rows, or a sheet fx_describe names for one that does.`);
+    from = { path: known?.path ?? a.gameSheet, columns: a.columns ?? known!.columns, rows: a.rows ?? known!.rows, ...(known ? { noAlpha: known.noAlpha, byRow: known.byRow } : {}) };
+  } else from = await picture(host, a.onePicture ? 'one' : 'sheet', a.drawFrom, a.image)!();
+  const all = from.columns * from.rows;
+  const play: Play | undefined = a.plays && (a.plays.how === 'life' ? { how: 'life', pictures: a.plays.number ?? all } : a.plays.how === 'speed' ? { how: 'speed', aSecond: a.plays.number ?? 12 } : { how: 'one' });
+  const r = await givePicture(bridge, { file: a.file, gamePath: gamePath ?? '', at, from, play }, path.join(host.storage, 'making'), host.game());
+  return { saved: r.saved, inWords: said(r.changed), was: now, now: r.sheet, ...('file' in from ? { picture: from } : {}), ...(a.drawFrom ? { cost: `${price(a.onePicture ? 'one' : 'sheet')}, on the modder's OpenAI key` } : {}) };
 }
 
 export async function stopIt(host: Host) {
