@@ -97,7 +97,8 @@ const KEY = 'HKCU\\Software\\Classes\\vscode\\shell\\open\\command';
 const handler = () => {
   try { return /REG_(?:EXPAND_)?SZ\s+(.*)$/m.exec(execFileSync('reg', ['query', KEY, '/ve'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))?.[1].trim() ?? null; } catch { return null; }
 };
-const before = handler();
+// Another tool's test may have it for itself just now: that is not a value to put back.
+const before = ((h) => (h && /[\\/]\.vscode-test[\\/]/.test(h) ? null : h))(handler());
 process.on('exit', () => {
   if (!before || handler() === before) return;
   try { execFileSync('reg', ['add', KEY, '/ve', '/t', 'REG_SZ', '/d', before, '/f'], { stdio: 'ignore' }); log('note the vscode:// link handler was put back'); } catch (err) { log('FAIL', `the vscode:// link handler could not be put back (${err.message}): open the installed VS Code once`); }
