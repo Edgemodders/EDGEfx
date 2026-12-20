@@ -42,6 +42,21 @@ fs.writeFileSync(path.join(T, 'ud', 'User', 'settings.json'), JSON.stringify({
   'update.mode': 'none', 'window.dialogStyle': 'custom', 'files.simpleDialog.enable': true, 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false,
 }));
 const log = (...a) => console.log('[smoke]', ...a);
+// EFX_SHOTS=<folder>: the docs' pictures as well, from the same run. A larger window with nothing beside the editor, the
+// title bar left out, and the game's own textures hidden: no game data goes into a picture.
+const SHOTS = process.env.EFX_SHOTS;
+if (SHOTS) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const s = path.join(T, 'ud', 'User', 'settings.json');
+  fs.writeFileSync(s, JSON.stringify({ ...JSON.parse(fs.readFileSync(s, 'utf8')), 'chat.disableAIFeatures': true, 'workbench.secondarySideBar.defaultVisibility': 'hidden', 'git.enabled': false, 'workbench.tips.enabled': false, 'window.commandCenter': false, 'workbench.layoutControl.enabled': false }));
+}
+/** The docs' name for each of the run's pictures, and what it shows. */
+const DOCS = {
+  'list.png': 'effects-list', 'find.png': 'find', 'page.png': 'effect-page', 'check.png': 'check-agrees', 'change.png': 'change-menu', 'wheel.png': 'colour-wheel',
+  'picture.png': 'picture-page', 'group.png': 'recolour-group', 'work.png': 'desk-project-library', 'create-first.png': 'create-add-key', 'create.png': 'create-filled',
+  'created.png': 'created-effect', 'words.png': 'from-words', 'differs.png': 'check-differs', 'fixed.png': 'check-fixed', 'gametab.png': 'game-tab-button', 'install.png': 'install-app',
+  'clone.png': 'clone-name', 'folder.png': 'desk-folder', 'assistant.png': 'connect-assistant', 'play.png': 'play-controls',
+};
 let failed = 0;
 const check = (ok, what) => { log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -140,7 +155,30 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
     return true;
   };
-  const shoot = async (name) => { const shot = (await send('Page.captureScreenshot', { format: 'png' })).result?.data; if (shot) { fs.writeFileSync(path.join(T, name), Buffer.from(shot, 'base64')); log('picture', path.join(T, name)); } };
+  const shoot = async (name, keepToasts = false) => {
+    if (SHOTS && DOCS[name]) {
+      // The game's own textures are hidden in every page, and the notifications too unless the picture is of one.
+      for (const t of (await fetch(`http://127.0.0.1:${PORT}/json`).then((r) => r.json())).filter((x) => /^vscode-webview:/.test(x.url))) {
+        const s = new WebSocket(t.webSocketDebuggerUrl);
+        await new Promise((ok) => { s.onopen = ok; s.onerror = ok; });
+        // Each image of a game texture, by its path in the game's own folders. Set from a script: the pages' policy refuses a style sheet.
+        const hide = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (!d) return 0; let n = 0; for (const i of d.querySelectorAll('img[data-picture]')) if (/^(base|ep1)[\\\\]/i.test(i.dataset.picture)) { i.style.visibility = 'hidden'; n++; } const p = d.querySelector('.picked'); if (p && /^(base|ep1)[\\\\]/i.test(p.dataset.path ?? '') && !d.querySelector('.card.on[data-name]')) { p.querySelector('canvas').style.visibility = 'hidden'; n++; } return n; })()";
+        await new Promise((ok) => { s.onmessage = ok; setTimeout(ok, 2000); s.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: hide, returnByValue: true } })); });
+        s.close();
+      }
+      if (!keepToasts) await run("document.querySelectorAll('.notifications-toasts').forEach((e) => { e.style.visibility = 'hidden'; })");
+      await wait(300);
+    }
+    const shot = (await send('Page.captureScreenshot', { format: 'png' })).result?.data;
+    if (shot) { fs.writeFileSync(path.join(T, name), Buffer.from(shot, 'base64')); log('picture', path.join(T, name)); }
+    if (SHOTS && DOCS[name]) {
+      const { y, h } = await run("(() => { const b = document.querySelector('.part.titlebar')?.getBoundingClientRect(); return { y: Math.round(b?.bottom ?? 0), h: innerHeight }; })()");
+      const out = (await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y, width: await run('innerWidth'), height: h - y, scale: 1 } })).result?.data;
+      if (out) fs.writeFileSync(path.join(SHOTS, `${DOCS[name]}.png`), Buffer.from(out, 'base64'));
+      if (!keepToasts) await run("document.querySelectorAll('.notifications-toasts').forEach((e) => { e.style.visibility = ''; })");
+    }
+  };
+  if (SHOTS) await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1.25, mobile: false });
   const key = async (key, code = key, n = { Enter: 13, F1: 112, Escape: 27 }[key]) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: n }); };
   /** Types into the box at the top, over what it holds, and presses Enter. */
   const type = async (text) => {
@@ -148,6 +186,27 @@ try {
     await wait(300);
     if (text !== null) { await run("document.activeElement.select?.()"); await send('Input.insertText', { text }); await wait(600); }
     await key('Enter');
+    await wait(500);
+  };
+  /** For the docs' pictures of Create: every other view closed while it is taken, so the whole form shows. */
+  const createAlone = async (name) => {
+    if (!SHOTS) return shoot(name);
+    const heads = ['Desk', 'Project', 'Library', 'Effects'].map((n) => `[...document.querySelectorAll('.sidebar .pane')].find((p) => p.querySelector('.pane-header .title')?.innerText.toLowerCase() === '${n.toLowerCase()}')?.querySelector('.pane-header')`);
+    const open = (h) => run(`${h}?.getAttribute('aria-expanded') === 'true'`);
+    const closed = [];
+    for (const h of heads) if (await open(h)) { await click(h); closed.push(h); }
+    await wait(700);
+    // VS Code keeps a view's height: Create's lower edge is dragged down, as a person would.
+    const edge = await run(`(() => { const r = ${heads[0]}?.getBoundingClientRect(); return r && { x: r.x + 120, y: Math.round(r.top) - 1, to: Math.round(innerHeight - 150) }; })()`);
+    if (edge && edge.y < edge.to - 50) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: edge.x, y: edge.y });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: edge.x, y: edge.y, button: 'left', clickCount: 1 });
+      for (let k = 1; k <= 8; k++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: edge.x, y: edge.y + ((edge.to - edge.y) * k) / 8, button: 'left' });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: edge.x, y: edge.to, button: 'left', clickCount: 1 });
+      await wait(600);
+    }
+    await shoot(name);
+    for (const h of closed) await click(h);
     await wait(500);
   };
   /** The rows of one view: what is in its part of the side bar. */
@@ -190,7 +249,7 @@ try {
   const heads = await until("(() => { const h = [...document.querySelectorAll('.sidebar .pane-header .title')].map((e) => e.innerText.toLowerCase()); return h.length >= 5 ? h : null; })()");
   check(heads?.join(' ') === 'create desk project library effects', `the side bar has its views: ${heads}`);
   await wait(1500);
-  await shoot('create-first.png');
+  await createAlone('create-first.png');
   const create = "document.getElementById('active-frame')?.contentDocument?.getElementById('create')";
   check(await frame(`(() => { const m = ${create}; return m && !m.querySelector('.notice').hidden && m.querySelector('[data-create="words"]').hidden && /Add Key/.test(m.querySelector('.notice').innerText); })()`), 'Create, with no key, offers to add one');
   const header = (name) => `${pane(name)}?.querySelector('.pane-header')`;
@@ -211,6 +270,8 @@ try {
   check(await click("document.querySelector('.sidebar .action-label[aria-label^=\"Find an Effect\"]')"), 'Find an Effect opens');
   await until("document.querySelector('.quick-input-widget input')?.offsetParent && document.activeElement?.closest('.quick-input-widget') ? true : null");
   await send('Input.insertText', { text: 'lib fire medium' });
+  await wait(500);
+  await shoot('find.png');
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   const found = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') ? r : null; })()`);
   check(found, `and leaves the ones with those words: ${(found ?? []).join(', ')}`);
@@ -308,6 +369,7 @@ try {
 
     // The Desk, the project and the Library.
     await inner(`${doc}.querySelector('[data-do="clone"]').click()`);
+    if (SHOTS) { await until("document.querySelector('.quick-input-widget input')?.offsetParent ? true : null"); await run("document.activeElement.select?.()"); await send('Input.insertText', { text: 'My Blue Fire' }); await wait(500); await shoot('clone.png'); }
     await type('My Blue Fire');
     const desk = path.join(T, 'local', 'EDGEfx', 'desk', 'my_blue_fire.effect.asset');
     check(await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'My Blue Fire') || null`), 'Clone to the Desk puts a copy on the Desk, under the name typed');
@@ -323,6 +385,8 @@ try {
     // From the copy's own row: Stop is in the status bar and on the row while it plays, and gone after.
     const bar = "[...document.querySelectorAll('.statusbar-item')].find((e) => /^Stop My Blue Fire$/.test(e.innerText.trim()))";
     check(await until(`!!${bar} || null`), 'while it plays, the status bar says Stop My Blue Fire');
+    await wait(400);
+    await shoot('play.png');
     asked.length = 0;
     check(await rowButton('Desk', 'My Blue Fire', 'Stop What Plays in the Game'), 'and its row on the Desk has Stop');
     for (let i = 0; i < 20 && !asked.some((a) => a.call === 'stop'); i++) await wait(250);
@@ -332,6 +396,7 @@ try {
 
     // Change... on the copy: twice the size, on every emitter, saved in place, its version raised.
     await inner(`${doc}.querySelector('[data-do="change"]').click()`);
+    if (SHOTS) { await until("document.querySelector('.quick-input-widget .monaco-list-row') ? true : null"); await wait(500); await shoot('change.png'); }
     await type('Bigger');
     await type('2');
     await type('Every emitter');
@@ -424,6 +489,8 @@ try {
     const folder = path.join(T, 'local', 'EDGEfx', 'desk', 'Recoloured green');
     check(fs.existsSync(folder) && fs.readdirSync(folder).length === 4 && await until(`${rowsOf('Desk')}.some((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium_stronger') || null`), 'in a folder on the Desk, which is opened and shows them');
     await shoot('group.png');
+    await wait(300);
+    await shoot('folder.png');
     check(await menuItem('Desk', 'Recoloured green', "Replace the Game's Own"), "Replace the Game's Own, on the folder");
     check(await dialog("Replace the Game's Own"), 'asks once for all');
     for (let i = 0; i < 40 && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length < 4; i++) await wait(250);
@@ -462,7 +529,7 @@ try {
     let form;
     for (let i = 0; i < 20 && form?.start !== 'rising'; i++) { await wait(200); form = await frame(`(() => { const m = ${create}; return m && { start: m.querySelector('[name="start"]').value, colour: m.querySelector('[name="colour"]').value, make: m.querySelector('[data-create="words"]').hidden ? '' : m.querySelector('[data-create="words"]').innerText + ': ' + m.querySelector('[data-create="words"]').title }; })()`); }
     check(form?.start === 'rising' && form.colour === 'green' && form.make.startsWith('Generate: Costs about $0.11'), `the words fill in the form, and the tooltip has the price: ${JSON.stringify(form)}`);
-    await shoot('create.png');
+    await createAlone('create.png');
     await frame(`(() => { const b = ${create}?.querySelector('[data-create="words"]'); if (!b) return; b.click(); b.click(); return true; })()`);
     const words = path.join(T, 'local', 'EDGEfx', 'desk', 'green_smoke_rising_vent.effect.asset');
     for (let i = 0; i < 60 && !fs.existsSync(path.join(words, 'asset.json')); i++) await wait(250);
@@ -517,6 +584,8 @@ try {
     let agrees;
     for (let i = 0; i < 20 && !agrees; i++) { await wait(300); agrees = await frame(ofShoots("const s = d?.querySelector('.summary')?.innerText; return /^The game plays what the editor shows, for all 2/.test(s ?? '') && !d.querySelector('[data-do=\"fix\"]') ? s : undefined;")); }
     check(agrees, `and Fix makes them agree: ${agrees}`);
+    await wait(300);
+    await shoot('fixed.png');
 
     // The game's tab: no button with a REDcode that has none, and one that opens it beside the page with one that has.
     const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b && getComputedStyle(b).display !== 'none' ? 'there' : 'none'; })()";
@@ -539,8 +608,11 @@ try {
     fs.mkdirSync(path.join(T, 'REDnode'));
     fs.writeFileSync(path.join(T, 'REDnode', 'REDnode.dll'), '');
     noApp = true;
+    if (SHOTS) { await key('F1'); await type('>Notifications: Clear All Notifications'); await wait(400); }
     await frame("(() => { const b = document.getElementById('active-frame')?.contentDocument?.querySelector('[data-do=\"play\"]'); if (!b) return; b.click(); return true; })()");
     const toastButton = (text) => `[...document.querySelectorAll('.notification-toast .monaco-button')].find((b) => b.innerText.trim() === '${text}')`;
+    await until(`${toastButton('Install App')} ? true : null`);
+    await shoot('install.png', true);
     check(await click(toastButton('Install App')), "with no app in the game, Play Live offers Install App");
     check(await dialog('Install App'), 'which asks first');
     const put = path.join(T, 'REDnode', 'apps', 'edgefx');

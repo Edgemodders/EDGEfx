@@ -219,7 +219,7 @@ server.registerTool('fx_play', {
   title: 'Play an effect in the game',
   description: "Plays an effect in the running game, in front of V or where V looks, in place of the one played before, until fx_stop. One that ends by itself plays again every few seconds. " +
     "A file of the modder's own (such as one on the Desk or in a project), or one emitter alone (solo), is first packed into EDGEfx's own archive, edgefx_try.archive, which EDGEfx's app swaps into the running game (Try in Game); it plays under edgefx\\try\\, so it never replaces a mod's file. " +
-    "Needs Cyberpunk 2077 running with REDnode 0.78.1 or later and Codeware, a save loaded, and EDGEfx's app 0.2.0 for REDnode switched on (EDGEfx's docs, Play in the game); the first call asks the player to allow it in the game.",
+    "Needs Cyberpunk 2077 running with REDnode 0.78.1 or later and Codeware, a save loaded, and EDGEfx's app for REDnode (EDGEfx's Install App puts it in the game) (EDGEfx's docs, Play in the game); the first call asks the player to allow it in the game.",
   inputSchema: {
     path: gamePath.optional(),
     file: onDisk.optional(),
