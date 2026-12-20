@@ -14,7 +14,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [With the real REDcode, in a clean VS Code](#with-the-real-redcode-in-a-clean-vs-code) | In a VS Code of its own, by script | Pass, 2026-12-19, on 0.0.30: 13 of 13 |
 | [Install App](#install-app) | In VS Code and in the game | Pass, 2026-12-20, on 0.0.30, the owner's run: "Sitting 14 worked". The log shows the installed app starting by itself and playing |
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
-| [Game Tab](#game-tab) | In VS Code and in the game | Waits on REDcode #58. By script with a stand-in: pass, 2026-12-20, on 0.0.32 |
+| [Game Tab](#game-tab) | In VS Code and in the game | Pass, 2026-12-20, on 0.0.33 with REDcode's main, the owner's run: "Sitting 16 all worked" |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
