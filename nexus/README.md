@@ -4,13 +4,13 @@ The source of EDGEfx's Nexus Mods page lives here, so updates are edits in the r
 
 | File | What it is |
 |---|---|
-| `description.bbcode` | The page's description, in Nexus's BBCode. A draft: placeholders in parentheses (STATUS, SCREENSHOT) are filled in before the first release |
+| `description.bbcode` | The page's description, in Nexus's BBCode. The placeholder in parentheses, SCREENSHOT, is filled in before the first release |
 | `nexus.json` | The main file's upload settings (`upload`); after the page exists, its number as `"page"`, and after a pull the ids found and the hash of the description last pulled |
 | `README.md` | This page: the other fields of the Nexus form, the download file, and how to update |
 
 ## The page
 
-**There is no page yet.** The owner makes it on Nexus when a first release is near; then put its number in `nexus.json` as `"page"` and run `npm run nexus:pull`. Until then the Release workflow's **Update Nexus Mods** box stops with a message saying so.
+**The page is 41750**, https://www.nexusmods.com/cyberpunk2077/mods/41750, made by the owner on 2026-12-20. It had only Nexus's template text when it was first pulled, so the first release puts `description.bbcode` in its place.
 
 From the first release on, that box uploads each release: the zip as the main file (the first one on a new page, then a new version with the old one archived), the version's changelog, and `description.bbcode`. It stops first if the description was edited on Nexus since the last pull: then `npm run nexus:pull`, merge with `git diff nexus/`, commit, and run it again.
 
