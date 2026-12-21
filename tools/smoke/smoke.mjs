@@ -112,12 +112,22 @@ const KEY = 'HKCU\\Software\\Classes\\vscode\\shell\\open\\command';
 const handler = () => {
   try { return /REG_(?:EXPAND_)?SZ\s+(.*)$/m.exec(execFileSync('reg', ['query', KEY, '/ve'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))?.[1].trim() ?? null; } catch { return null; }
 };
-// Another tool's test may have it for itself just now: that is not a value to put back.
-const before = ((h) => (h && /[\\/]\.vscode-test[\\/]/.test(h) ? null : h))(handler());
-process.on('exit', () => {
-  if (!before || handler() === before) return;
-  try { execFileSync('reg', ['add', KEY, '/ve', '/t', 'REG_SZ', '/d', before, '/f'], { stdio: 'ignore' }); log('note the vscode:// link handler was put back'); } catch (err) { log('FAIL', `the vscode:// link handler could not be put back (${err.message}): open the installed VS Code once`); }
-});
+// Another tool's test may have it for itself just now: that is not a value to put back. The real one is also kept in a
+// file, outside the folder each run empties: a run stopped by force (its exit never comes) leaves a test copy as the
+// handler, and the next run puts the real one back before anything else.
+const isTest = (h) => !!h && /[\\/]\.vscode-test[\\/]/.test(h);
+const KEPT = path.join(repo, '.vscode-test', 'vscode-link-handler.txt');
+const putBack = (value, why) => {
+  try { execFileSync('reg', ['add', KEY, '/ve', '/t', 'REG_SZ', '/d', value, '/f'], { stdio: 'ignore' }); log(`note the vscode:// link handler was put back${why}`); } catch (err) { log('FAIL', `the vscode:// link handler could not be put back (${err.message}): open the installed VS Code once`); }
+};
+let before = handler();
+if (isTest(before)) {
+  const kept = fs.existsSync(KEPT) ? fs.readFileSync(KEPT, 'utf8').trim() : '';
+  if (kept && !isTest(kept)) { putBack(kept, ', which a test copy had kept'); before = kept; } else before = null;
+} else if (before) fs.writeFileSync(KEPT, `${before}\n`);
+process.on('exit', () => { if (before && handler() !== before) putBack(before, ''); });
+// Ctrl+C or a polite stop still runs the exit above.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(130));
 
 log('VS Code', CODE);
 const cli = fs.globSync(path.join(path.dirname(CODE), '**', 'out', 'cli.js').replaceAll('\\', '/'))[0];
