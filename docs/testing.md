@@ -18,6 +18,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
 | [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By hand: not run |
+| [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). By script: the smoke test's steps pass. On screen: not run |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -152,6 +153,21 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 5 | Set **Starts at** of the ring to `1.5`, and **Play Live** | **Look:** does it come later? |
 | 6 | **Remove** on the smoke, and **Play Live** | It asks first. **Look:** is the smoke gone, and the rest as it was? |
 | 7 | Ask Claude Code: "Add the sparks of a small explosion to my purple burst, starting at 0.3 seconds, and play it." | It asks you first. **Look:** are they there? |
+
+## Search and Filter
+
+**Build:** EDGEfx 0.1.1. The rule for every EDGE tool's side bar views (EDGEweb's CLAUDE.md, Conventions, "Search and Filter"; the owner's word, 2026-12-20): Search decides what is in a view, Filter narrows whatever it shows. **Find an Effect** became **Search...** and **Show All Effects** **Clear the Search**; every view has **Filter...** and **Clear the Filter**.
+
+**By script, 2026-12-20:** 129 unit tests, among them the filter's own; `npm run smoke` presses Search..., Filter... and Clear the Filter on Effects, and Filter... and Clear the Filter on the Desk with a folder.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Point at the Effects view | Its title has the magnifier, **Search...**, and the funnel, **Filter...** |
+| 2 | **Search...** `lib fire medium` | 4 effects; the header says `4 with "lib fire medium"`, and **Clear the Search** shows |
+| 3 | **Filter...** `badlands` | Only `lib_fire_medium_badlands`, still under Fire; the header adds `filter "badlands": 1`; the filled funnel, **Clear the Filter**, shows |
+| 4 | **Clear the Search** | The filter stays: every effect with `badlands` in its name or path |
+| 5 | **Filter...** `nothing has this` | One line: no effect has those words in its name or path, and Clear the Filter shows them all |
+| 6 | **Clear the Filter** on Effects; then on the Desk, **Filter...** a word of one of its effects | The whole list again; on the Desk only that effect, inside its folder, which is open |
 
 ## Play Live, lit in any theme
 

@@ -107,6 +107,7 @@ On the Desk an effect's path in the game's files is `edgefx\<name>.effect`, or `
 
 | Button | What it does |
 |---|---|
+| The funnel | **Filter...**: keeps the effects with every word, as typed, in their name, game path, the effect they came from, or their folder, and the folders that hold them. The header says what is on; **Clear the Filter** (the filled funnel) takes it off. The **Project** and the **Library** have it too |
 | The plus | **Clone to the Desk...**: asks which of the game's effects |
 | **Run Game in a Tab** | Shows when your REDcode can run the game in a tab ([Play it in the game](play.html)) |
 | **Stop What Plays in the Game** | Shows while something plays |
@@ -207,7 +208,7 @@ These are steps from EDGEfx's own tests before the first release, made shorter. 
 
 ### 1. Clone, rename, duplicate
 
-1. In **Effects**, press the magnifying glass, type `lib fire medium` and press Enter. Point at `lib_fire_medium` and press the plus.
+1. In **Effects**, press the magnifying glass, **Search...**, type `lib fire medium` and press Enter. Point at `lib_fire_medium` and press the plus.
 2. Type `Test Fire` and press Enter. **Test Fire** is on the Desk, and its page opens: "Fire · On the Desk", 7 emitters.
 3. Right-click **Test Fire**, **Rename...** (or press F2), and type `Green Fire`. The Desk and its page say **Green Fire**.
 4. Right-click it, **Duplicate...**, and press Enter. **Green Fire copy** is on top of the Desk.

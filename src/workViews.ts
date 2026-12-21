@@ -6,6 +6,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { kindOf } from './effects/catalog.ts';
 import { iconOf } from './effectsView.ts';
+import { Filter } from './filter.ts';
 import type { Shown } from './hub.ts';
 import { isGames } from './particles/effect.ts';
 import { redcode } from './redcode.ts';
@@ -42,34 +43,74 @@ function follow(folder: string, pattern: string, changed: () => void): vscode.Di
   return new vscode.Disposable(() => { clearTimeout(timer); w.dispose(); });
 }
 
-/** What the three views share. */
-abstract class View<Node> implements vscode.TreeDataProvider<Node> {
+/** A line in a view that a filter emptied, saying so. */
+export type Note = { note: string };
+
+function noteRow(note: string): vscode.TreeItem {
+  const row = new vscode.TreeItem(note, vscode.TreeItemCollapsibleState.None);
+  row.tooltip = note;
+  row.iconPath = new vscode.ThemeIcon('filter');
+  return row;
+}
+
+/** What the three views share, their Filter among it. */
+abstract class View<Node> implements vscode.TreeDataProvider<Node | Note> {
   protected readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  readonly filter = new Filter();
+  view: vscode.TreeView<Node | Note> | undefined;
+  /** The view's own words for its header, beside the filter's. */
+  protected title: string | undefined;
   refresh(): void { this.changed.fire(); }
-  abstract getChildren(node?: Node): Node[];
-  abstract getTreeItem(node: Node): vscode.TreeItem;
+  /** Narrows the view to what has every word as typed in its name or path; an empty text shows all again. */
+  narrow(text: string, context: string): void {
+    this.filter.set(text);
+    void vscode.commands.executeCommand('setContext', context, this.filter.on);
+    this.header();
+    this.refresh();
+  }
+  protected header(): void {
+    if (this.view) this.view.description = [this.title, this.filter.label()].filter(Boolean).join(' · ') || undefined;
+  }
+  abstract getChildren(node?: Node | Note): (Node | Note)[];
+  abstract getTreeItem(node: Node | Note): vscode.TreeItem;
 }
 
 export type DeskNode = { desk: Item } | { deskFolder: string };
 
+/** Whether the filter keeps an effect on the Desk or in the Library: by its name, its game path, where it came from, or its folder. */
+const keepsItem = (filter: Filter, i: Item) => filter.keeps(i.asset.name, i.asset.main, i.asset.from, i.place);
+
 export class DeskView extends View<DeskNode> {
-  view: vscode.TreeView<DeskNode> | undefined;
   watch(): vscode.Disposable {
     fs.mkdirSync(deskRoot(), { recursive: true });
     return follow(deskRoot(), '**', () => this.refresh());
   }
-  getChildren(node?: DeskNode): DeskNode[] {
-    if (node && 'desk' in node) return [];
-    return [...(node ? [] : deskFolders().map((deskFolder) => ({ deskFolder }))), ...deskItems().filter((i) => i.place === (node?.deskFolder ?? '')).map((desk) => ({ desk }))];
+  getChildren(node?: DeskNode | Note): (DeskNode | Note)[] {
+    if (node && !('deskFolder' in node)) return [];
+    const items = deskItems();
+    const kept = items.filter((i) => keepsItem(this.filter, i));
+    if (!node && this.filter.on && items.length && !kept.length) return [{ note: this.filter.emptied('effect on the Desk') }];
+    // A folder stays while it holds an effect the filter keeps, or its own name has the words.
+    const folders = node ? [] : deskFolders().filter((f) => !this.filter.on || this.filter.keeps(f) || kept.some((i) => i.place === f));
+    const inFolder = node && this.filter.keeps(node.deskFolder) ? items : kept;
+    return [...folders.map((deskFolder) => ({ deskFolder })), ...inFolder.filter((i) => i.place === (node?.deskFolder ?? '')).map((desk) => ({ desk }))];
+  }
+  /** A filter also opens the folders that hold what it keeps, so the effects it keeps are seen. */
+  override narrow(text: string, context: string): void {
+    super.narrow(text, context);
+    if (!this.filter.on) return;
+    const holding = new Set(deskItems().filter((i) => i.place && keepsItem(this.filter, i)).map((i) => i.place));
+    for (const deskFolder of holding) void this.view?.reveal({ deskFolder }, { select: false, focus: false, expand: true }).then(undefined, () => undefined);
   }
   /** For showing a row: the folder it is in. */
-  getParent(node: DeskNode): DeskNode | undefined { return 'desk' in node && node.desk.place ? { deskFolder: node.desk.place } : undefined; }
-  getTreeItem(node: DeskNode): vscode.TreeItem {
+  getParent(node: DeskNode | Note): DeskNode | undefined { return 'desk' in node && node.desk.place ? { deskFolder: node.desk.place } : undefined; }
+  getTreeItem(node: DeskNode | Note): vscode.TreeItem {
+    if ('note' in node) return noteRow(node.note);
     if ('desk' in node) return itemRow(node.desk, 'desk');
     const row = new vscode.TreeItem(node.deskFolder, vscode.TreeItemCollapsibleState.Collapsed);
-    row.id = `deskFolder:${node.deskFolder}`;
-    row.description = String(deskItems().filter((i) => i.place === node.deskFolder).length);
+    row.id = `deskFolder:${node.deskFolder}`; // the same with a filter or without, so a folder stays open or closed as it was
+    row.description = String(this.getChildren(node).length);
     row.iconPath = vscode.ThemeIcon.Folder;
     row.contextValue = 'edgefx.deskFolder';
     return row;
@@ -105,16 +146,19 @@ export class LibraryView extends View<LibraryNode> {
     this.changed.fire();
   }
 
-  /** The modder's folders, those that hold effects, and the effects in them. */
-  getChildren(node?: LibraryNode): LibraryNode[] {
-    if (node && 'library' in node) return [];
+  /** The modder's folders, those that hold effects (the filter keeps), and the effects in them. */
+  getChildren(node?: LibraryNode | Note): (LibraryNode | Note)[] {
+    if (node && !('folder' in node)) return [];
     if (!node) this.items = this.root ? libraryItems(this.root) : [];
+    const kept = this.items.filter((i) => keepsItem(this.filter, i));
+    if (!node && this.filter.on && this.items.length && !kept.length) return [{ note: this.filter.emptied('effect in the Library') }];
     const at = node ? `${node.folder}/` : '';
-    const folders = new Set(this.items.filter((i) => i.place.startsWith(at) && i.place.length > at.length).map((i) => at + i.place.slice(at.length).split('/')[0]));
-    return [...[...folders].map((folder) => ({ folder })), ...this.items.filter((i) => i.place === (node?.folder ?? '')).map((library) => ({ library }))];
+    const folders = new Set(kept.filter((i) => i.place.startsWith(at) && i.place.length > at.length).map((i) => at + i.place.slice(at.length).split('/')[0]));
+    return [...[...folders].map((folder) => ({ folder })), ...kept.filter((i) => i.place === (node?.folder ?? '')).map((library) => ({ library }))];
   }
 
-  getTreeItem(node: LibraryNode): vscode.TreeItem {
+  getTreeItem(node: LibraryNode | Note): vscode.TreeItem {
+    if ('note' in node) return noteRow(node.note);
     if ('library' in node) return itemRow(node.library, 'library');
     const row = new vscode.TreeItem(node.folder.split('/').pop()!, vscode.TreeItemCollapsibleState.Expanded);
     row.id = `folder:${node.folder}`;
@@ -128,7 +172,6 @@ export type ProjectNode = { project: ProjectFile; newer?: { item: Item; had?: nu
 export class ProjectView extends View<ProjectNode> {
   private open: Project | undefined;
   private followed: vscode.Disposable | undefined;
-  view: vscode.TreeView<ProjectNode> | undefined;
 
   /** Follows the project REDcode has open. */
   watch(): vscode.Disposable {
@@ -147,19 +190,25 @@ export class ProjectView extends View<ProjectNode> {
     this.followed?.dispose();
     this.followed = project && follow(project.dir, 'source/**', () => this.refresh());
     void vscode.commands.executeCommand('setContext', 'edgefx.projectOpen', !!project);
-    if (this.view) this.view.description = project?.name;
+    this.title = project?.name;
+    this.header();
     this.refresh();
   }
 
-  getChildren(node?: ProjectNode): ProjectNode[] {
+  getChildren(node?: ProjectNode | Note): (ProjectNode | Note)[] {
     if (node || !this.open) return [];
     const root = libraryRoot();
     let changed: ReturnType<typeof newer> = [];
     try { if (root) changed = newer(this.open, libraryItems(root)); } catch { /* the note cannot be read: no marks; the commands say why */ }
-    return projectFiles(this.open).map((project) => ({ project, newer: changed.find((n) => n.path === project.path) }));
+    const files = projectFiles(this.open);
+    const kept = files.filter((f) => this.filter.keeps(nameOf(f.path), f.path));
+    if (this.filter.on && files.length && !kept.length) return [{ note: this.filter.emptied('file in the project') }];
+    return kept.map((project) => ({ project, newer: changed.find((n) => n.path === project.path) }));
   }
 
-  getTreeItem({ project: f, newer: n }: ProjectNode): vscode.TreeItem {
+  getTreeItem(node: ProjectNode | Note): vscode.TreeItem {
+    if ('note' in node) return noteRow(node.note);
+    const { project: f, newer: n } = node;
     const effect = f.kind === 'effect';
     const row = new vscode.TreeItem(nameOf(f.path));
     row.id = `project:${f.path}`;

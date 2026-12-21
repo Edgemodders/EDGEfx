@@ -37,6 +37,13 @@ export function activate(context: vscode.ExtensionContext): void {
   const project = new ProjectView();
   const library = new LibraryView();
   project.view = vscode.window.createTreeView('edgefx.project', { treeDataProvider: project, canSelectMany: true });
+  library.view = vscode.window.createTreeView('edgefx.library', { treeDataProvider: library });
+
+  /** Asks what a view's filter keeps, with what it keeps now; an empty answer clears it. */
+  const askFilter = async (name: string, now: string, narrow: (text: string) => void): Promise<void> => {
+    const text = await vscode.window.showInputBox({ title: `Filter ${name}`, prompt: 'Keeps the rows with every word, as typed, in their name or path. It adds none, and stays until cleared.', value: now });
+    if (text !== undefined) narrow(text);
+  };
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
   const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {
@@ -147,7 +154,7 @@ export function activate(context: vscode.ExtensionContext): void {
     effects.view, stopItem,
     vscode.window.registerWebviewViewProvider('edgefx.create', create, { webviewOptions: { retainContextWhenHidden: true } }),
     command('edgefx.create', () => create.focus()),
-    desk.view, project.view, vscode.window.createTreeView('edgefx.library', { treeDataProvider: library }),
+    desk.view, project.view, library.view,
     desk.watch(), project.watch(), library.watch(),
     ...registerParts(hub, command),
     ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
@@ -215,11 +222,20 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!tab) throw new Error('This REDcode cannot run the game in a tab. Update it in the Extensions view.');
       await tab.open({ beside: true });
     }),
+    // Search decides what is in the Effects view; Filter narrows what a view shows (EDGEweb's conventions, "Search and Filter").
     command('edgefx.find', async () => {
-      const text = await vscode.window.showInputBox({ title: 'Find an Effect', prompt: 'Words it should have, such as: steam, blue sparks, looping fire with sound', value: effects.text });
+      const text = await vscode.window.showInputBox({ title: 'Search the Effects', prompt: 'Loose words an effect should have, such as: steam, blue sparks, looping fire with sound. A word may be the start of one.', value: effects.text });
       if (text !== undefined) effects.find(text);
     }),
     command('edgefx.showAll', () => effects.find('')),
+    command('edgefx.effects.filter', () => askFilter('the Effects', effects.filter.text, (t) => effects.narrow(t))),
+    command('edgefx.effects.clearFilter', () => effects.narrow('')),
+    command('edgefx.desk.filter', () => askFilter('the Desk', desk.filter.text, (t) => desk.narrow(t, 'edgefx.filtering.desk'))),
+    command('edgefx.desk.clearFilter', () => desk.narrow('', 'edgefx.filtering.desk')),
+    command('edgefx.project.filter', () => askFilter('the Project', project.filter.text, (t) => project.narrow(t, 'edgefx.filtering.project'))),
+    command('edgefx.project.clearFilter', () => project.narrow('', 'edgefx.filtering.project')),
+    command('edgefx.library.filter', () => askFilter('the Library', library.filter.text, (t) => library.narrow(t, 'edgefx.filtering.library'))),
+    command('edgefx.library.clearFilter', () => library.narrow('', 'edgefx.filtering.library')),
     command('edgefx.refresh', () => hub.refresh()),
     command('edgefx.copyPath', async (from) => { const e = await chosen(from); if (e) { await vscode.env.clipboard.writeText(e.path); EffectPage.say('The path is on the clipboard.'); } }),
     command('edgefx.openInREDcode', async (from) => {

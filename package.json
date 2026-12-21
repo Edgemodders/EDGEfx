@@ -95,15 +95,63 @@
       },
       {
         "command": "edgefx.find",
-        "title": "Find an Effect",
+        "title": "Search...",
         "category": "EDGEfx",
         "icon": "$(search)"
       },
       {
         "command": "edgefx.showAll",
-        "title": "Show All Effects",
+        "title": "Clear the Search",
         "category": "EDGEfx",
-        "icon": "$(clear-all)"
+        "icon": "$(search-stop)"
+      },
+      {
+        "command": "edgefx.effects.filter",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.effects.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgefx.desk.filter",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.desk.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgefx.project.filter",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.project.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgefx.library.filter",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.library.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgefx.play",
@@ -438,6 +486,46 @@
           "command": "edgefx.gameTab",
           "when": "view == edgefx.desk && edgefx.gameTab",
           "group": "navigation@2"
+        },
+        {
+          "command": "edgefx.effects.filter",
+          "when": "view == edgefx.effects",
+          "group": "navigation@1.5"
+        },
+        {
+          "command": "edgefx.effects.clearFilter",
+          "when": "view == edgefx.effects && edgefx.filtering.effects",
+          "group": "navigation@1.6"
+        },
+        {
+          "command": "edgefx.desk.filter",
+          "when": "view == edgefx.desk",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.desk.clearFilter",
+          "when": "view == edgefx.desk && edgefx.filtering.desk",
+          "group": "navigation@0.6"
+        },
+        {
+          "command": "edgefx.project.filter",
+          "when": "view == edgefx.project",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.project.clearFilter",
+          "when": "view == edgefx.project && edgefx.filtering.project",
+          "group": "navigation@0.6"
+        },
+        {
+          "command": "edgefx.library.filter",
+          "when": "view == edgefx.library",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.library.clearFilter",
+          "when": "view == edgefx.library && edgefx.filtering.library",
+          "group": "navigation@0.6"
         }
       ],
       "view/item/context": [
@@ -842,6 +930,38 @@
         },
         {
           "command": "edgefx.part.start",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.effects.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.effects.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.desk.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.desk.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.project.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.project.clearFilter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.library.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.library.clearFilter",
           "when": "false"
         }
       ]

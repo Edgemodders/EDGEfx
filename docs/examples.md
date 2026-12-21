@@ -27,9 +27,11 @@ Only recipes 5 and 10 cost money: OpenAI draws their pictures, on a key of your 
 
 ![EDGEfx's side bar: Create, Desk, Project, Library, and the game's 4,382 effects by kind](assets/shots/effects-list.webp)
 
-**To find an effect**, press the magnifying glass on top of **Effects**, type some words and press Enter. It leaves the effects that have every word, such as `lib fire medium`. **Show All Effects**, beside it, brings the whole list back.
+**To find an effect**, press the magnifying glass on top of **Effects**, **Search...**, type some words and press Enter. It leaves the effects that have every word, such as `lib fire medium`. **Clear the Search**, beside it, brings the whole list back.
 
-![The Find an Effect box with lib fire medium typed](assets/shots/find.webp)
+**To narrow what a view shows**, press the funnel, **Filter...**, on top of any of the views. It keeps the rows with every word as you typed it in their name or path, such as `badlands`, and keeps the folders and kinds they are in. It never adds a row: in **Effects** it narrows the search's hits, or the whole list. The view's header says what is on, and **Clear the Filter** takes it off; clearing one of the two keeps the other.
+
+![The Search box with lib fire medium typed](assets/shots/find.webp)
 
 A click on an effect opens its page: what it plays in plain words, its timeline, and each of its emitters. An emitter makes one part of the effect.
 

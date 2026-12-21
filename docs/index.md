@@ -32,7 +32,7 @@ A taste of what is on that page:
 
 | | What it does | Read more |
 |---|---|---|
-| **Find an Effect** | The game's effects in the side bar, by kind. Type a few words, such as `looping steam with sound`, and the list keeps the ones that have them all | [Getting started](start.html) |
+| **Search...** and **Filter...** | The game's effects in the side bar, by kind. **Search...** takes a few loose words, such as `looping steam with sound`, and the list keeps the ones that have them all. **Filter...**, on every view, narrows what it shows to the rows with your words as typed in their name or path | [Getting started](start.html) |
 | An effect's page | What it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from | [Getting started](start.html) |
 | **Create** | A new effect: from a description, from one of four plain starts (one burst, again and again, many at once, rising), or from one of ten of the game's fires, smoke, steam, dust, sparks, electricity and an explosion | [Create a new effect](create.html) |
 | **Clone to the Desk** | A copy of any of the game's effects, under a name of your own. The game's file is not touched | [The Desk, the Project and the Library](desk-library.html) |

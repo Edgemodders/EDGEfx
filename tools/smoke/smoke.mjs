@@ -275,7 +275,7 @@ try {
   const over = await until(`(() => { const r = ${pane('Effects')}?.getBoundingClientRect(); return r ? { x: r.x + 60, y: r.y + 60 } : null; })()`);
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
   await wait(300);
-  check(await click("document.querySelector('.sidebar .action-label[aria-label^=\"Find an Effect\"]')"), 'Find an Effect opens');
+  check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Search..."]')`), 'Search... opens');
   await until("document.querySelector('.quick-input-widget input')?.offsetParent && document.activeElement?.closest('.quick-input-widget') ? true : null");
   await send('Input.insertText', { text: 'lib fire medium' });
   await wait(500);
@@ -283,6 +283,20 @@ try {
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   const found = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') ? r : null; })()`);
   check(found, `and leaves the ones with those words: ${(found ?? []).join(', ')}`);
+  // Filter narrows the search's hits in place, both show in the header, and clearing one keeps the other.
+  const described = (view) => `${pane(view)}?.querySelector('.pane-header .description')?.innerText ?? ''`;
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')`), 'Filter... opens');
+  await type('badlands');
+  const narrowed = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium_badlands') && !r.includes('lib_fire_medium') ? r : null; })()`);
+  const both = await run(described('Effects'));
+  check(narrowed && /with "lib fire medium"/.test(both) && /filter "badlands": 1/.test(both), `and narrows the hits, both in the header: ${both} | ${(narrowed ?? []).join(', ')}`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`), 'Clear the Filter');
+  const back = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') && r.includes('lib_fire_medium_badlands') ? r : null; })()`);
+  check(back && !/filter/.test(await run(described('Effects'))), `and the search's hits are back: ${(back ?? []).join(', ')}`);
 
   check(await click("[...document.querySelectorAll('.sidebar .monaco-list-row')].find((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium')"), 'a click on one');
   // The page is a frame in a webview, which is a target of its own.
@@ -515,6 +529,21 @@ try {
       await shoot('folder.png');
       if (edge && moved > edge.y) await drag(edge.x, moved, edge.y);
     } else await shoot('folder.png');
+    // The Desk's Filter keeps a folder while it holds one it keeps, opens it, and says when it leaves nothing.
+    const deskRows = `${rowsOf('Desk')}.map((e) => e.querySelector('.label-name')?.innerText ?? e.innerText.trim())`;
+    const overDesk = async () => { const o = await until(`(() => { const r = ${pane('Desk')}?.getBoundingClientRect(); return r ? { x: r.x + 60, y: r.y + 40 } : null; })()`); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...o }); await wait(300); };
+    await overDesk();
+    check(await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`), "the Desk's Filter... opens");
+    await type('stronger');
+    const onDesk = await until(`(() => { const r = ${deskRows}; return r.includes('lib_fire_medium_stronger') && !r.includes('My Blue Fire') ? r : null; })()`);
+    check(onDesk && onDesk.includes('Recoloured green') && onDesk.length === 2 && /filter "stronger"/.test(await run(`${pane('Desk')}?.querySelector('.pane-header .description')?.innerText ?? ''`)), `and keeps the folder with the one it holds: ${(onDesk ?? []).join(', ')}`);
+    await overDesk();
+    await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+    await type('nothing has this');
+    const none = await until(`(() => { const r = ${deskRows}; return r.length === 1 && /No effect on the Desk has "nothing has this"/.test(r[0]) ? r : null; })()`);
+    check(none, `and says so when it leaves nothing: ${(none ?? []).join(' | ')}`);
+    await overDesk();
+    check(await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`) && await until(`${deskRows}.includes('My Blue Fire') || null`), 'and Clear the Filter shows them all');
     check(await menuItem('Desk', 'Recoloured green', "Replace the Game's Own"), "Replace the Game's Own, on the folder");
     check(await dialog("Replace the Game's Own"), 'asks once for all');
     for (let i = 0; i < 40 && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length < 4; i++) await wait(250);
@@ -593,7 +622,7 @@ try {
 
     // A copy of one the game ships with two sides that differ: its report says so in plain words, and Fix makes them agree.
     await key('F1');
-    await type('>EDGEfx: Find an Effect');
+    await type('>EDGEfx: Search...');
     await type('q113 fake shoots');
     check(await click(`${rowsOf('Effects')}.find((e) => e.querySelector('.label-name')?.innerText === 'q113_fake_shoots')`), 'one whose two sides differ is found');
     await frame("(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'q113_fake_shoots') return; d.querySelector('[data-do=\"clone\"]').click(); return true; })()");

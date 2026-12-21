@@ -123,7 +123,8 @@ export function registerWork(context: vscode.ExtensionContext, hub: Hub, command
       if (item) await toDesk({ path: item.asset.main, file: item.file }, `Duplicate ${item.asset.name}`, copyName(item.asset.name, undefined, item.place), item.asset.from, item.place);
     }),
     command('edgefx.desk.rename', async (row: Row) => {
-      const at = row ?? views.desk.view?.selection[0]; // F2 gives no row
+      const picked = views.desk.view?.selection[0];
+      const at = row ?? (picked && 'note' in picked ? undefined : picked); // F2 gives no row; a filter's note is none
       if (at && 'deskFolder' in at) {
         const to = await vscode.window.showInputBox({ title: `Rename ${at.deskFolder}`, value: at.deskFolder, validateInput: (v) => folderProblem(v) ?? (v.trim() !== at.deskFolder && deskFolders().some((f) => f.toLowerCase() === v.trim().toLowerCase() && f !== at.deskFolder) ? `The Desk already has ${v.trim()}.` : undefined) });
         if (to === undefined || to.trim() === at.deskFolder) return;

@@ -1,7 +1,10 @@
 // The Effects view: every effect of the game, by kind and by where it belongs. A click opens its page,
-// the button on a row plays it. Find an Effect leaves the ones that have every word.
+// the button on a row plays it. Search decides which effects are in the view, by loose words that may begin any of an
+// effect's words (its path, kind, emitters, loops, light, sound); Filter narrows what is there to those with every word
+// as typed in their name or path. Both show in the view's header, each with its own Clear.
 import * as vscode from 'vscode';
 import { type Entry, KIND_ORDER, matches, wanted } from './effects/catalog.ts';
+import { Filter } from './filter.ts';
 import type { Hub } from './hub.ts';
 
 export type Node = { kind: string; entries: Entry[] } | { kind: string; place: string; entries: Entry[] } | { entry: Entry } | { note: string };
@@ -23,9 +26,10 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
   private words: string[] = [];
-  /** A search that left few effects shows them all at once. */
+  /** A search or a filter that left few effects shows them all at once. */
   private few = false;
   text = '';
+  readonly filter = new Filter();
   view: vscode.TreeView<Node> | undefined;
 
   private readonly hub: Hub;
@@ -35,7 +39,7 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
     hub.onDidChange(() => this.changed.fire());
   }
 
-  /** Leaves the effects that have every word of a text; an empty text shows them all. */
+  /** Searches: the view then has the effects with every word of a text; an empty text clears the search, and the filter stays. */
   find(text: string): void {
     this.text = text.trim();
     this.words = wanted(text);
@@ -43,19 +47,29 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
     this.changed.fire();
   }
 
-  /** Those the search leaves. Nothing with no search: the whole game is no group. */
+  /** Narrows what the view has; an empty text clears the filter, and the search stays. */
+  narrow(text: string): void {
+    this.filter.set(text);
+    void vscode.commands.executeCommand('setContext', 'edgefx.filtering.effects', this.filter.on);
+    this.changed.fire();
+  }
+
+  /** What the view shows. Nothing with neither a search nor a filter: the whole game is no group. */
   async found(): Promise<Entry[]> {
-    return this.words.length ? (await this.hub.catalog()).entries.filter((e) => matches(e, this.words)) : [];
+    if (!this.words.length && !this.filter.on) return [];
+    return (await this.hub.catalog()).entries.filter((e) => matches(e, this.words) && this.filter.keeps(e.name, e.path));
   }
 
   async getChildren(node?: Node): Promise<Node[]> {
     if (!node) {
       let all: Entry[];
       try { all = (await this.hub.catalog()).entries; } catch (e) { this.tell(undefined); return [{ note: e instanceof Error ? e.message : String(e) }]; }
-      const found = all.filter((e) => matches(e, this.words));
-      this.few = this.words.length > 0 && found.length <= 60;
-      this.tell(this.words.length ? `${found.length} with "${this.text}"` : `${all.length}`);
-      if (!found.length) return [{ note: 'No effect has all those words. Try fewer, such as "steam".' }];
+      const hits = all.filter((e) => matches(e, this.words));
+      const found = hits.filter((e) => this.filter.keeps(e.name, e.path));
+      this.few = (this.words.length > 0 || this.filter.on) && found.length <= 60;
+      this.tell([this.words.length ? `${hits.length} with "${this.text}"` : `${all.length}`, this.filter.on ? `${this.filter.label()}: ${found.length}` : ''].filter(Boolean).join(' · '));
+      if (!hits.length) return [{ note: 'No effect has all those words. Try fewer, such as "steam".' }];
+      if (!found.length) return [{ note: this.filter.emptied(this.words.length ? 'effect the search found' : 'effect') }];
       const kinds = group(found, (e) => e.kind);
       return KIND_ORDER.filter((k) => kinds.has(k)).map((kind) => ({ kind, entries: kinds.get(kind)! }));
     }
@@ -83,8 +97,8 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       return item;
     }
     const item = new vscode.TreeItem('place' in node ? node.place : node.kind, this.few ? Expanded : Collapsed);
-    // Opened or closed by hand is kept apart for each search.
-    item.id = `${this.words.join(' ')}|${node.kind}|${'place' in node ? node.place : ''}`;
+    // Opened or closed by hand is kept apart for each search and filter.
+    item.id = `${this.words.join(' ')}|${this.filter.text}|${node.kind}|${'place' in node ? node.place : ''}`;
     item.description = String(node.entries.length);
     item.iconPath = 'place' in node ? vscode.ThemeIcon.Folder : iconOf(node.kind);
     return item;

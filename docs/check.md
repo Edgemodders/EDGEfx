@@ -80,7 +80,7 @@ These come from EDGEfx's hand tests. Examples 2 and 3 passed in the owner's own 
 
 | | Do | You should see |
 |---|---|---|
-| 1 | In Effects, **Find an Effect**, type `lib fire medium`, and open `lib_fire_medium` | Its page |
+| 1 | In Effects, **Search...**, type `lib fire medium`, and open `lib_fire_medium` | Its page |
 | 2 | Press **Check the Packed Copy** | The report beside the page: "The game plays what the editor shows, for all 7 emitters", and a table of the seven |
 
 That is the picture at the top of this page.
@@ -89,7 +89,7 @@ That is the picture at the top of this page.
 
 | | Do | You should see |
 |---|---|---|
-| 1 | In Effects, **Find an Effect**, type `q113 fake shoots` | `q113_fake_shoots` |
+| 1 | In Effects, **Search...**, type `q113 fake shoots` | `q113_fake_shoots` |
 | 2 | Right-click it, **Check the Packed Copy** | "The game does not play what the editor shows, for 1 of 2 emitters" |
 | 3 | Read the table under **trails_fake** | **Life time**: 0.4 to 0.7 s in the editor, 0.5 to 1 s in the game |
 | 4 | Read **What to do** | "Nothing is broken." It is the game's own file, so there is no **Fix** button |

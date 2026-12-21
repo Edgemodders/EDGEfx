@@ -39,7 +39,7 @@ VS Code's own agents (VS Code 1.101 and later) are given the server by EDGEfx wi
 
 | Tool | What it does | Asks first |
 |---|---|---|
-| `fx_find` | Finds the game's effects by words, as **Find an Effect** does. Every word has to begin one of an effect's words: its path, its kind, its emitters' names, "loops" or "once", and whether it has light, sound, decals or screen effects. The first call reads every effect of the game, about 20 seconds; then the list is kept until the game updates | No |
+| `fx_find` | Finds the game's effects by words, as **Search...** in the Effects view does. Every word has to begin one of an effect's words: its path, its kind, its emitters' names, "loops" or "once", and whether it has light, sound, decals or screen effects. The first call reads every effect of the game, about 20 seconds; then the list is kept until the game updates | No |
 | `fx_describe` | One effect in plain words, as its page in EDGEfx says it: whether it loops and how long it is, its timeline, and each emitter's particles, size, movement, material, colour and picture sheet. For a game effect or a file on disk | No |
 | `fx_check` | [Checks the packed copy](check.html) of a game effect or a file on disk. It names each value that differs, with both values, and gives the same report as **Check the Packed Copy** | No |
 | `fx_desk` | What is on the Desk, in the EDGE Library, and among your project's effect files, and the pictures made from words before | No |

@@ -46,10 +46,10 @@ The side bar, from the top:
 
 ## 3. Find an effect and read its page
 
-1. In the Effects view, press the magnifying glass, **Find an Effect**.
+1. In the Effects view, press the magnifying glass, **Search...**.
 2. Type `lib fire medium` and press Enter. Only the effects with every word stay.
 
-   ![The Find an Effect box with "lib fire medium" typed](assets/shots/find.webp)
+   ![The Search box with "lib fire medium" typed](assets/shots/find.webp)
 
 3. Click **lib_fire_medium**, under Fire. Its page opens.
 
