@@ -105,7 +105,7 @@ export function registerParts(hub: Hub, command: Command): vscode.Disposable[] {
       const to = own(e);
       if ((await vscode.window.showWarningMessage(`Remove ${name} from ${e.name}?`, { modal: true, detail: 'It is taken out of this copy. To get it back, add it again.' }, 'Remove')) !== 'Remove') return;
       const { bridge, dir } = await game();
-      await removeOne(bridge, to, which, dir);
+      try { await removeOne(bridge, to, which, dir, name); } catch (err) { await EffectPage.show(hub, e); throw err; } // the page shows what is there now
       await done(e, `${name} is removed.`);
     }),
 

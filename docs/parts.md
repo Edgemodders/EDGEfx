@@ -26,7 +26,8 @@ Every part has the same buttons as before: **Play This** plays it alone, **Pictu
 
 ## Good to know
 
-- **Parts that came together start together.** The parts of a fire share one start. A part you add has its own.
-- **In an effect that loops**, a part has to start before the loop ends, and a part that plays once plays again in each loop.
-- **In an effect that plays once**, the effect grows to hold a part that starts late.
+- **Parts that came together start together.** The parts of a fire share one start. A part you add has its own. Where an effect plays the same parts more than once, a new start moves each time they play by as much.
+- **A part keeps its length** when it starts somewhere else. One that runs to the end of the loop still does.
+- **In an effect that loops**, a part has to end by the time the loop starts over. When it would not, EDGEfx says how late it can start, and moves nothing. A part that plays once plays again in each loop.
+- **In an effect that plays once**, the effect grows to hold a part that starts late, and shrinks again when it moves back or is removed.
 - The last part of an effect cannot be removed. Remove the effect from the Desk instead.

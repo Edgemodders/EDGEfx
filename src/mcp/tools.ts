@@ -8,7 +8,7 @@ import { describeEffect } from '../effects/describe.ts';
 import { checkFile, report } from '../particles/check.ts';
 import { play, requestFor, stop, swap, whereWords } from '../play.ts';
 import { prepare } from '../work/tryIt.ts';
-import { applyChanges, colour, said } from '../work/changeIt.ts';
+import { applyChanges, colour, mayChange, said } from '../work/changeIt.ts';
 import type { Change } from '../particles/change.ts';
 import { copyEffect } from '../work/copy.ts';
 import { type Item, addToLibrary, deskItems, deskPath, deskRoot, libraryItems, libraryRoot, nameProblem, newOnDesk, safeFolder } from '../work/items.ts';
@@ -221,6 +221,7 @@ export async function givePictureTo(host: Host, a: { file: string; emitter?: num
   const at = (a.emitter ?? 1) - 1;
   const gamePath = gamePathOf(a.file);
   if (!a.gameSheet && !gamePath) throw new Error("An image needs an effect on the Desk, in a project or in the Library, so it has a place beside it. fx_desk lists them.");
+  mayChange(a.file, host.game(), 'effect or particle'); // before anything is drawn and paid for
   const { sheet: now } = await emitterSheet(bridge, a.file, at); // it has a picture to change: known before anything is paid for
   let from: Image | Omit<Sheet, 'role'>;
   if (a.gameSheet) {
@@ -242,6 +243,7 @@ export async function parts(host: Host, a: { file: string; do: 'add' | 'light' |
   const dir = host.game();
   let did: string;
   let picked: Image | undefined;
+  if ((a.drawFrom !== undefined || a.image !== undefined) && !(a.do === 'add' && !a.from)) throw new Error('drawFrom and image are only for do: add, with a plain start.');
   if (a.do === 'add') {
     if (a.start && a.from) throw new Error('Give start or from, not both.');
     if (a.from) {
@@ -266,7 +268,7 @@ export async function parts(host: Host, a: { file: string; do: 'add' | 'light' |
     did = `it starts at ${a.at} s`;
   }
   const now = await describe(host, { file: a.file });
-  return { saved: true, did, ...(picked ? { picture: picked } : {}), ...(a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), now: { summary: now.summary, timeline: now.timeline, emitters: now.particleSystems.flatMap((s) => s.emitters.map((e) => e.name)) } };
+  return { saved: true, did, ...(picked ? { picture: picked } : {}), ...(picked && a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), now: { summary: now.summary, timeline: now.timeline, emitters: now.particleSystems.flatMap((s) => s.emitters.map((e) => e.name)) } };
 }
 
 export async function stopIt(host: Host) {

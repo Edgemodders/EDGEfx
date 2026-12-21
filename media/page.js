@@ -13,6 +13,8 @@ document.addEventListener('click', (event) => {
   if (button.dataset.group) { for (const b of document.querySelectorAll('.group input[type="checkbox"]')) b.checked = button.dataset.group === 'all'; ticked(); return; }
   if (!button.dataset.do) return;
   if (button.dataset.do === 'colour') { window.edgefxColour?.(); return; }
+  // Once asked, it is not asked again: the page is drawn anew after it, with every part in its new place.
+  if (button.dataset.do === 'removePart' || button.dataset.do === 'removeItem') button.disabled = true;
   host.postMessage({
     do: button.dataset.do,
     ahead: Number(document.querySelector('[data-ahead]')?.value) || undefined,
@@ -34,8 +36,16 @@ function ticked() {
 }
 document.addEventListener('change', (event) => {
   if (event.target.matches('.group tr input')) ticked();
-  if (event.target.matches('[data-begins]') && event.target.value !== '') host.postMessage({ do: 'start', item: Number(event.target.dataset.begins), start: Number(event.target.value) });
+  if (event.target.matches('[data-begins]') && event.target.value !== '') moved(event.target);
 });
+
+// A start is sent once the modder stops for a moment, the newest only, so clicks on the arrows make one move.
+const waiting = new Map();
+function moved(input) {
+  const item = Number(input.dataset.begins);
+  clearTimeout(waiting.get(item));
+  waiting.set(item, setTimeout(() => { waiting.delete(item); host.postMessage({ do: 'start', item, start: Number(input.value) }); }, 400));
+}
 
 // A change draws the page again: it stays where the modder was on it.
 const where = `edgefx:${document.querySelector('.path')?.innerText ?? ''}`;

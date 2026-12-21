@@ -306,7 +306,7 @@ const SCREEN: Record<string, string> = {
   Bloom: 'Bloom', Vignette: 'Vignette', FilmGrain: 'Film grain', DataMosh: 'Data mosh glitch', FOV: 'Field of view', HudParameter: 'HUD glitch',
 };
 
-function timelineItem(x: Json, resolve: Resolve): Omit<TimelineItem, 'at'> | null {
+export function timelineItem(x: Json, resolve: Resolve): Omit<TimelineItem, 'at'> | null {
   const type = String(x.$type).replace('effectTrackItem', '');
   const at = { from: x.timeBegin ?? 0, length: x.timeDuration ?? 0 };
   const inner = (v: any) => resolve(v)?.evaluator && resolve(resolve(v).evaluator);

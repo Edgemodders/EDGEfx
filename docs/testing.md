@@ -17,6 +17,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Game Tab](#game-tab) | In VS Code and in the game | Pass, 2026-12-20, the owner's run, on their laptop: "Sitting 16 all worked" |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
+| [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By hand: not run |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -134,6 +135,8 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 - `tools/probes/parts-check.mjs` over 626 of the game's effects: a part and a light added, moved and taken away, then every other part taken away one at a time. 6,100 steps right, none wrong; 60 written and read back the same.
 - `npm run smoke`, 103 of 103, and the MCP server's, with `fx_parts`: one emitter of another effect added, one that starts later with a picture of its own, a light, a new start, and one taken away.
 
+**Reviewed, 2026-12-20, before it went to `main`:** twelve findings, all fixed: a handle defined twice after a removal, in a rare shape of effect; a part's length lost when it was moved in a loop; an effect that plays once that only grew; an item in a group of tracks left in the file; a system played twice that moved only once; two saves of one file at once; Remove on an out-of-date page; a picture paid for before the game folder was refused; and four smaller ones (`fx_parts` said a cost when nothing was drawn, and a name it had not given; two places in the docs still counted eleven tools, or six that ask first). The first seven each have a unit test that failed before the fix. Then: 122 unit tests; the probe again, 6,095 steps right, none wrong, 60 read back the same (five moves are now refused: those parts would have run past the loop); `npm run smoke`, 103 of 103; the MCP server's test.
+
 **Before:** the F5 window with EDGEfx 0.1.1, and the game with EDGEfx's app. Step 4 costs about $0.11 at OpenAI.
 
 | | Do | Should see |
@@ -145,6 +148,19 @@ This page also holds the hand tests, as in the other Edgemodders repos: one sect
 | 5 | Set **Starts at** of the ring to `1.5`, and **Play Live** | **Look:** does it come later? |
 | 6 | **Remove** on the smoke, and **Play Live** | It asks first. **Look:** is the smoke gone, and the rest as it was? |
 | 7 | Ask Claude Code: "Add the sparks of a small explosion to my purple burst, starting at 0.3 seconds, and play it." | It asks you first. **Look:** are they there? |
+
+## Play Live, lit in any theme
+
+**Build:** EDGEfx 0.1.1. In the REDnode HUD theme the main buttons are already yellow, so a lit **Play Live** (a thin yellow ring) looked like an unlit one: seen in the docs' pictures on 2026-12-20. Now its ring is set off by a gap of the page's own colour (`media/buttons.css`). Agreed by the owner on 2026-12-20.
+
+**Before:** the F5 window with EDGEfx 0.1.1 in the REDnode HUD theme, and the game with EDGEfx's app.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open any effect's page and press **Play Live** | **Look:** while it plays, is there a yellow ring around **Play Live**, with a dark gap between it and the button? |
+| 2 | Point at **Play Live** while it plays | The ring stays |
+| 3 | Press **Stop** | The ring goes |
+| 4 | Press **Play This** on one emitter | Its button has a yellow border and text while it plays, as before |
 
 ## Adding parts
 

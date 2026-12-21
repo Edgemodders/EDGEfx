@@ -5,7 +5,8 @@ import { particleSystems } from '../particles/effect.ts';
 import { addLight, addPart, removeEmitter, removeItem, setStart } from '../particles/parts.ts';
 import { handles } from '../particles/renderData.ts';
 import type { Sheet } from '../particles/sheet.ts';
-import { rewrite } from './changeIt.ts';
+import { timelineItem } from '../effects/describe.ts';
+import { mayChange, rewrite } from './changeIt.ts';
 import { BASE, PUFF, type Plain, STARTS, makeEffect } from './create.ts';
 import { onDisk } from './items.ts';
 import type { Bridge, Image } from './makeIt.ts';
@@ -40,12 +41,18 @@ export interface FromStart { start: string; name?: string; rgb?: Rgb; metres?: n
 export async function addFromStart(bridge: Bridge, to: Own, w: FromStart, at: number, staging: string, gameDir?: string): Promise<{ name: string; image?: Image }> {
   const start = STARTS.find((s) => s.id === w.start);
   if (!start) throw new Error(`There is no start ${w.start}. It can be: ${STARTS.map((s) => s.id).join(', ')}.`);
-  const name = w.name?.trim() || start.label.split(',')[0].toLowerCase();
+  mayChange(to.file, gameDir, 'effect'); // before anything is made, or drawn and paid for
+  const label = start.label.split(',')[0].toLowerCase();
+  const name = w.name?.trim() || label;
   if (start.path) {
     if (w.draw) throw new Error("A part of the game's comes with its own picture. Add it first, then give it another.");
     const from = await gameEffect(bridge, start.path);
-    await rewrite(bridge, to.file, (json) => { addPart(json, to.gamePath, from, { system: 0 }, { at }); }, gameDir);
-    return { name };
+    // A name goes on a part of one emitter; one of many keeps the game's names, and is called by its start.
+    const named = await rewrite(bridge, to.file, (json) => {
+      const s = addPart(json, to.gamePath, from, { system: 0 }, { at, name: w.name?.trim() || undefined });
+      return (particleSystems(json, handles(json))[s].system.emitters ?? []).length === 1;
+    }, gameDir);
+    return { name: named ? name : label };
   }
   const base = await gameEffect(bridge, BASE);
   const make = (sheet: Omit<Sheet, 'role'>) => makeEffect(base, 'edgefx\\part.effect', { how: start.id as Plain, seconds: w.seconds ?? 2, metres: w.metres ?? 1.5, rgb: w.rgb ?? [255, 255, 255], sheet });
@@ -86,9 +93,30 @@ export async function addOneLight(bridge: Bridge, to: Own, rgb: Rgb, at: number,
   await rewrite(bridge, to.file, (json) => addLight(json, json.Data.RootChunk.effectLoops?.length ? fire : sparks, rgb, { at }), gameDir);
 }
 
-/** Takes away an emitter, counted over the whole file from 0, or something else on the timeline by its place there. */
-export async function removeOne(bridge: Bridge, to: Own, which: { emitter: number } | { item: number }, gameDir?: string): Promise<void> {
-  await rewrite(bridge, to.file, (json) => { if ('emitter' in which) removeEmitter(json, which.emitter); else removeItem(json, which.item); }, gameDir);
+/** The name the page gives what is at a place: an emitter's, or a timeline item's. */
+function nameAt(json: Json, which: { emitter: number } | { item: number }): string | undefined {
+  const r = handles(json);
+  if ('emitter' in which) {
+    const place = placeOf(json, which.emitter);
+    return r(particleSystems(json, r)[place.system].system.emitters[place.emitter])?.editorName || 'No name';
+  }
+  const x = r(json.Data.RootChunk.events?.[which.item]);
+  return x ? timelineItem(x, r)?.label : undefined;
+}
+
+/**
+ * Takes away an emitter, counted over the whole file from 0, or something else on the timeline by its place there.
+ * With `expect`, the name the modder was asked about: when that place holds something else now, nothing is taken.
+ */
+export async function removeOne(bridge: Bridge, to: Own, which: { emitter: number } | { item: number }, gameDir?: string, expect?: string): Promise<void> {
+  await rewrite(bridge, to.file, (json) => {
+    if (expect !== undefined) {
+      let now: string | undefined;
+      try { now = nameAt(json, which); } catch { now = undefined; }
+      if (now !== expect) throw new Error(`The page was out of date: ${now ? `that place holds ${now} now` : 'that part is gone'}. Nothing was removed.`);
+    }
+    if ('emitter' in which) removeEmitter(json, which.emitter); else removeItem(json, which.item);
+  }, gameDir);
 }
 
 /** Moves something on the timeline to another start, in seconds. */

@@ -10,6 +10,15 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**New**
+
+- **Parts** on a copy's page: **Add Part...** adds a part, plain, from one of the game's effects or drawn from your words; **Add Light...** adds a light; **Starts at** sets when each part starts; **Remove** takes one away: https://edgemodders.github.io/EDGEfx/parts.html
+- The assistants' server has a twelfth tool, `fx_parts`, which does the same.
+
+**Fixed**
+
+- **Play Live** shows that it plays in every colour theme, with a ring set off by a gap. In the REDnode HUD theme, a lit **Play Live** looked like an unlit one.
+
 ## 0.1.0 (2026-12-20)
 
 <!-- nexus

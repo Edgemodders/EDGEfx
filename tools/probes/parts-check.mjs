@@ -72,7 +72,9 @@ await Promise.all([1, 2, 3, 4].map(async () => {
       const out = path.join(dir, `${i}.effect`);
       await call('cr2w.fromJson', { json: print(file), outFile: out });
       const back = fs.existsSync(out) ? JSON.parse((await call('cr2w.fileToJson', { file: out })).json) : undefined;
-      if (!back) wrong(f, 'could not be written'); else if (!alike(JSON.parse(JSON.stringify(describeEffect('x', back))), JSON.parse(JSON.stringify(describeEffect('x', file))))) wrong(f, 'reads back different');
+      // The values, each within a float's precision; not the summary, whose rounded words a float can tip (0.9945 s is kept as 0.99449998).
+      const plain = (x) => { const { summary, ...rest } = JSON.parse(JSON.stringify(describeEffect('x', x))); return rest; };
+      if (!back) wrong(f, 'could not be written'); else if (!alike(plain(back), plain(file))) wrong(f, 'reads back different');
       fs.rmSync(out, { force: true });
     }
     if (lit) step('take the light away', () => removeItem(file, file.Data.RootChunk.events.length - 1), kept);

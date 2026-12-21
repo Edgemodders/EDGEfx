@@ -54,7 +54,7 @@ VS Code's own agents (VS Code 1.101 and later) are given the server by EDGEfx wi
 
 ### Which ask first
 
-Six tools write a file or touch the game: `fx_clone`, `fx_add`, `fx_change`, `fx_create`, `fx_picture` and `fx_play`. The server marks them so that Claude Code asks you before every call of these, and shows what the assistant asked for. You say yes or no each time. That it asks in every permission mode is from the code only, not tried by hand: unverified.
+Seven tools write a file or touch the game: `fx_clone`, `fx_add`, `fx_change`, `fx_create`, `fx_parts`, `fx_picture` and `fx_play`. The server marks them so that Claude Code asks you before every call of these, and shows what the assistant asked for. You say yes or no each time. That it asks in every permission mode is from the code only, not tried by hand: unverified.
 
 The other five only read, or stop what plays: `fx_find`, `fx_describe`, `fx_check`, `fx_desk` and `fx_stop`. They run without asking.
 

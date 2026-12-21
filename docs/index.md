@@ -45,7 +45,7 @@ A taste of what is on that page:
 | **Play Live** | Plays an effect in the running game, in front of V or **Where V looks**, until **Stop**. **Play This** plays one emitter alone. **Install App** puts EDGEfx's small app for REDnode in the game | [Play in the game](play.html) |
 | **Game Tab** | Runs the game in a tab beside the effect's page, so you never leave VS Code. Shows only when your REDcode has **Run Game in Tab** | [Play in the game](play.html#game-tab) |
 | **Desk**, **Project**, **Library** | Your work in hand, in folders if you like; the effects of your REDcode project; and the EDGE Library every EDGE tool shares | [The Desk, the Project and the Library](desk-library.html) |
-| Assistants | An MCP server with 11 tools, so an AI assistant such as Claude Code can find, read, check, create, change, picture and play effects with you | [Assistants (MCP)](assistants.html) |
+| Assistants | An MCP server with 12 tools, so an AI assistant such as Claude Code can find, read, check, create, change, picture, build in parts and play effects with you | [Assistants (MCP)](assistants.html) |
 
 A later version adds parts to an effect, and takes them away.
 

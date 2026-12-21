@@ -27,21 +27,40 @@ export function colour(text: string): [number, number, number] {
   return [1, 2, 3].map((i) => parseInt(m[i], 16)) as [number, number, number];
 }
 
-/** Changes a file in place. Answers what was done to each emitter; writes nothing when nothing was done. */
-export async function applyChanges(bridge: Writer, file: string, changes: Change[], only?: number | 'light', gameDir?: string): Promise<{ changed: Changed[]; saved: boolean }> {
-  if (!/\.(effect|particle)$/i.test(file)) throw new Error('Only an .effect or .particle file can be changed.');
+/** Throws, before anything is read or paid for, when a file is not one EDGEfx may change. */
+export function mayChange(file: string, gameDir: string | undefined, only: 'effect' | 'effect or particle'): void {
+  if (only === 'effect' ? !/\.effect$/i.test(file) : !/\.(effect|particle)$/i.test(file)) throw new Error(only === 'effect' ? 'Only an .effect has parts.' : 'Only an .effect or .particle file can be changed.');
   if (gameDir && isInside(path.resolve(file), path.resolve(gameDir))) throw new Error("EDGEfx does not change files in the game's folder. Clone the effect to the Desk, and change the copy.");
-  const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
-  if (!json) throw new Error(`${file} could not be read.`);
-  const changed = changeFile(json, changes, only, changes.some((c) => c.what === 'colour') ? await readMaterials(bridge, json) : undefined);
-  if (!changed.some((c) => c.did.length)) return { changed, saved: false };
-  await save(bridge, file, json);
-  return { changed, saved: true };
 }
 
+// One change at a time to each file: each reads it only after the one before has saved, so none is lost.
+const queue = new Map<string, Promise<unknown>>();
+function oneAtATime<T>(file: string, work: () => Promise<T>): Promise<T> {
+  const key = path.resolve(file).toLowerCase();
+  const next = (queue.get(key) ?? Promise.resolve()).then(work, work);
+  const tail = next.catch(() => undefined);
+  queue.set(key, tail);
+  void tail.then(() => { if (queue.get(key) === tail) queue.delete(key); });
+  return next;
+}
+
+/** Changes a file in place. Answers what was done to each emitter; writes nothing when nothing was done. */
+export async function applyChanges(bridge: Writer, file: string, changes: Change[], only?: number | 'light', gameDir?: string): Promise<{ changed: Changed[]; saved: boolean }> {
+  mayChange(file, gameDir, 'effect or particle');
+  return oneAtATime(file, async () => {
+    const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
+    if (!json) throw new Error(`${file} could not be read.`);
+    const changed = changeFile(json, changes, only, changes.some((c) => c.what === 'colour') ? await readMaterials(bridge, json) : undefined);
+    if (!changed.some((c) => c.did.length)) return { changed, saved: false };
+    await save(bridge, file, json);
+    return { changed, saved: true };
+  });
+}
+
+let saves = 0;
 /** Writes a changed file in its place, whole or not at all, and raises its item's version. */
 async function save(bridge: Writer, file: string, json: unknown): Promise<void> {
-  const temp = `${file}.edgefx-${process.pid}.tmp`;
+  const temp = `${file}.edgefx-${process.pid}-${++saves}.tmp`;
   try {
     await bridge.fromJson(temp, { json: print(json as Record<string, any>) });
     if (!fs.existsSync(temp)) throw new Error('REDbridge did not write the changed file.');
@@ -53,13 +72,15 @@ async function save(bridge: Writer, file: string, json: unknown): Promise<void> 
 }
 
 /** Reads an effect of the modder's own, changes it and saves it. Nothing is saved when `change` throws. */
-export async function rewrite(bridge: Writer, file: string, change: (json: Record<string, any>) => void, gameDir?: string): Promise<void> {
-  if (!/\.effect$/i.test(file)) throw new Error('Only an .effect has parts.');
-  if (gameDir && isInside(path.resolve(file), path.resolve(gameDir))) throw new Error("EDGEfx does not change files in the game's folder. Clone the effect to the Desk, and change the copy.");
-  const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
-  if (!json) throw new Error(`${file} could not be read.`);
-  change(json);
-  await save(bridge, file, json);
+export async function rewrite<T = void>(bridge: Writer, file: string, change: (json: Record<string, any>) => T, gameDir?: string): Promise<T> {
+  mayChange(file, gameDir, 'effect');
+  return oneAtATime(file, async () => {
+    const json = JSON.parse((await bridge.fileToJson(file)).json ?? 'null');
+    if (!json) throw new Error(`${file} could not be read.`);
+    const out = change(json);
+    await save(bridge, file, json);
+    return out;
+  });
 }
 
 /** What was done, in a sentence or two. */
