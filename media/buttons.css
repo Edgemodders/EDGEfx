@@ -8,7 +8,8 @@
    | pointed at      | accent border and text, a faint fill               | CSS                                    |
    | pressed         | a stronger fill; the main button's goes darker     | CSS while it is held, and .hit for     |
    |                 |                                                    | 100 ms on each click, a script's too   |
-   | on              | accent border and text stay, such as on what plays | .on                                    |
+   | on              | accent border and text stay, such as on what plays;| .on                                    |
+   |                 | on the main button, an accent ring past a gap      |                                        |
    | cannot be used  | faded, no hover                                    | disabled                               |
 
    The script for .hit, once per page:
@@ -33,7 +34,12 @@ button.main:hover:not(:disabled) {
 }
 
 button.on { border-color: var(--edge-accent); color: var(--edge-accent); }
-button.main.on { color: var(--vscode-button-foreground); box-shadow: 0 0 0 1px var(--edge-accent); }
+/* The main button may already be the accent's colour (the REDnode HUD theme makes it yellow), so its "on" is a ring
+   set off by a gap of the page's own colour: it shows on any fill, and pointing at it keeps it. */
+button.main.on, button.main.on:hover:not(:disabled) {
+  color: var(--vscode-button-foreground);
+  box-shadow: 0 0 0 2px var(--vscode-editor-background), 0 0 0 4px var(--edge-accent);
+}
 
 button:active:not(:disabled), button.hit:not(:disabled) {
   border-color: var(--edge-accent); color: var(--edge-accent);
