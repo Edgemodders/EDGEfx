@@ -33,7 +33,7 @@ The menu has three other choices:
 
 If Claude Code's `claude` command is not on the PATH, EDGEfx says so and offers **Copy the Command**, to run it where Claude Code works.
 
-VS Code's own agents (VS Code 1.101 and later) are given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified.
+VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified. Claude Code does not read what EDGEfx gives the editor, in any editor, so it needs **Connect Claude Code**. EDGEkit turns the editor's own chat off, so there **Connect Claude Code** is the way, and the list does not mention the editor's chat.
 
 ## The twelve tools
 
