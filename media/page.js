@@ -13,8 +13,9 @@ document.addEventListener('click', (event) => {
   if (button.dataset.group) { for (const b of document.querySelectorAll('.group input[type="checkbox"]')) b.checked = button.dataset.group === 'all'; ticked(); return; }
   if (!button.dataset.do) return;
   if (button.dataset.do === 'colour') { window.edgefxColour?.(); return; }
-  // Once asked, it is not asked again: the page is drawn anew after it, with every part in its new place.
-  if (button.dataset.do === 'removePart' || button.dataset.do === 'removeItem') button.disabled = true;
+  // One Remove at a time, and no new start meanwhile: the page is drawn anew after it, with every part in its new place.
+  const removing = button.dataset.do === 'removePart' || button.dataset.do === 'removeItem';
+  if (removing) for (const b of document.querySelectorAll('[data-do="removePart"], [data-do="removeItem"], [data-begins]')) b.disabled = true;
   host.postMessage({
     do: button.dataset.do,
     ahead: Number(document.querySelector('[data-ahead]')?.value) || undefined,
@@ -23,6 +24,9 @@ document.addEventListener('click', (event) => {
     ...(button.dataset.at !== undefined ? { at: Number(button.dataset.at) } : {}),
     ...(button.dataset.item !== undefined ? { item: Number(button.dataset.item) } : {}),
     ...(button.dataset.name !== undefined ? { name: button.dataset.name } : {}),
+    ...(button.dataset.ruid !== undefined ? { ruid: button.dataset.ruid } : {}),
+    // What the effect was made of as this page was drawn: a Remove from a page that is out of date takes nothing.
+    ...(removing ? { layout: document.querySelector('[data-layout]')?.dataset.layout } : {}),
   });
 });
 
@@ -36,16 +40,9 @@ function ticked() {
 }
 document.addEventListener('change', (event) => {
   if (event.target.matches('.group tr input')) ticked();
-  if (event.target.matches('[data-begins]') && event.target.value !== '') moved(event.target);
+  // Each new start is sent at once; the extension saves them one after another, so the last one stays.
+  if (event.target.matches('[data-begins]') && event.target.value !== '') host.postMessage({ do: 'start', item: Number(event.target.dataset.begins), start: Number(event.target.value), ruid: event.target.dataset.ruid, file: event.target.dataset.system });
 });
-
-// A start is sent once the modder stops for a moment, the newest only, so clicks on the arrows make one move.
-const waiting = new Map();
-function moved(input) {
-  const item = Number(input.dataset.begins);
-  clearTimeout(waiting.get(item));
-  waiting.set(item, setTimeout(() => { waiting.delete(item); host.postMessage({ do: 'start', item, start: Number(input.value) }); }, 400));
-}
 
 // A change draws the page again: it stays where the modder was on it.
 const where = `edgefx:${document.querySelector('.path')?.innerText ?? ''}`;

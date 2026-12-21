@@ -640,7 +640,7 @@ try {
     await partsPage("[...d.querySelectorAll('[data-do=\"removePart\"]')].at(-1).click(); return true;");
     check(await dialog('Remove'), 'Remove asks first');
     const less = await partsAre((p) => p.names.length === 2);
-    check(less?.names.join() === atFirst.names.join(), 'and takes the part away');
+    check(less?.names.join() === atFirst.names.join(), `and takes the part away: ${JSON.stringify(less?.names)} ${await run("[...document.querySelectorAll('.notification-toast')].map((e) => e.innerText).join(' | ')")}`);
 
     // The game's tab: no button with a REDcode that has none, and one that opens it beside the page with one that has.
     const tabButton = "(() => { const d = document.getElementById('active-frame')?.contentDocument; if (d?.querySelector('h1')?.innerText !== 'Shoots' || !d.querySelector('[data-do=\"play\"]')) return; const b = d.querySelector('[data-do=\"gameTab\"]'); return b && getComputedStyle(b).display !== 'none' ? 'there' : 'none'; })()";

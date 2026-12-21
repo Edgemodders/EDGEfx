@@ -5,7 +5,7 @@ import { particleSystems } from '../particles/effect.ts';
 import { addLight, addPart, removeEmitter, removeItem, setStart } from '../particles/parts.ts';
 import { handles } from '../particles/renderData.ts';
 import type { Sheet } from '../particles/sheet.ts';
-import { timelineItem } from '../effects/describe.ts';
+import { describeEffect, layoutOf, timelineItem } from '../effects/describe.ts';
 import { mayChange, rewrite } from './changeIt.ts';
 import { BASE, PUFF, type Plain, STARTS, makeEffect } from './create.ts';
 import { onDisk } from './items.ts';
@@ -106,20 +106,51 @@ function nameAt(json: Json, which: { emitter: number } | { item: number }): stri
 
 /**
  * Takes away an emitter, counted over the whole file from 0, or something else on the timeline by its place there.
- * With `expect`, the name the modder was asked about: when that place holds something else now, nothing is taken.
+ * With `expect`, what the page showed: the name the modder was asked about, what the effect was made of (layoutOf), and
+ * a timeline item's own id. An item with an id is found by it; otherwise, when the effect is made of something else
+ * now, or that place holds something else, nothing is taken.
  */
-export async function removeOne(bridge: Bridge, to: Own, which: { emitter: number } | { item: number }, gameDir?: string, expect?: string): Promise<void> {
+export async function removeOne(bridge: Bridge, to: Own, which: { emitter: number } | { item: number }, gameDir?: string, expect?: { name?: string; layout?: string; ruid?: string }): Promise<void> {
+  const stale = 'The page was out of date, and is shown again as the effect is now. Nothing was removed.';
   await rewrite(bridge, to.file, (json) => {
-    if (expect !== undefined) {
+    if ('item' in which && expect?.ruid !== undefined) { // found by its own id, when that is the only one with it
+      const at = byId(json, expect.ruid, stale);
+      if (at !== undefined) { removeItem(json, at); return; }
+    }
+    if (expect?.layout !== undefined && layoutOf(describeEffect('x', json)) !== expect.layout) throw new Error(stale);
+    if (expect?.name !== undefined) {
       let now: string | undefined;
       try { now = nameAt(json, which); } catch { now = undefined; }
-      if (now !== expect) throw new Error(`The page was out of date: ${now ? `that place holds ${now} now` : 'that part is gone'}. Nothing was removed.`);
+      if (now !== expect.name) throw new Error(stale);
     }
     if ('emitter' in which) removeEmitter(json, which.emitter); else removeItem(json, which.item);
   }, gameDir);
 }
 
-/** Moves something on the timeline to another start, in seconds. */
-export async function moveOne(bridge: Bridge, to: Own, item: number, at: number, gameDir?: string): Promise<void> {
-  await rewrite(bridge, to.file, (json) => setStart(json, item, at), gameDir);
+/**
+ * Where an item with this id is on the timeline now, wherever that is. Some of the game's effects give one id to items
+ * that play different particle systems, so `system`, the file name of the one the page meant, tells those apart. When
+ * none has it, the page was out of date and nothing is done; when more than one still does, it answers undefined.
+ */
+function byId(json: Json, ruid: string, stale: string, system?: string): number | undefined {
+  const r = handles(json);
+  const events: Json[] = json.Data.RootChunk.events ?? [];
+  const plays = (x: Json | undefined) => String(x?.particleSystem?.DepotPath?.$value ?? '').split(/[\\/]/).pop();
+  let all = events.map((h, i) => (String(r(h)?.ruid) === ruid ? i : -1)).filter((i) => i >= 0);
+  if (all.length > 1 && system !== undefined) all = all.filter((i) => plays(r(events[i])) === system);
+  if (!all.length) throw new Error(stale);
+  return all.length === 1 ? all[0] : undefined;
+}
+
+/**
+ * Moves something on the timeline to another start, in seconds. With its id (and, for particles, the file name of the
+ * system), it is found by that, wherever it is now.
+ */
+export async function moveOne(bridge: Bridge, to: Own, item: number, at: number, gameDir?: string, ruid?: string, system?: string): Promise<void> {
+  const stale = 'The page was out of date, and is shown again as the effect is now. Nothing was moved.';
+  await rewrite(bridge, to.file, (json) => {
+    const found = ruid === undefined ? item : byId(json, ruid, stale, system);
+    if (found === undefined) throw new Error(stale); // more than one with that id and that system: which is not known
+    setStart(json, found, at);
+  }, gameDir);
 }

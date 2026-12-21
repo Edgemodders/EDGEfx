@@ -1,6 +1,7 @@
 // The effect page: what an effect plays, in plain words, with its timeline, its emitters and their
 // picture sheets. One page that shows the effect picked last, so browsing does not pile up tabs.
 import * as vscode from 'vscode';
+import { layoutOf } from './effects/describe.ts';
 import { esc } from './effects/html.ts';
 import { render } from './effects/pageHtml.ts';
 import { gameTab } from './redcode.ts';
@@ -24,7 +25,7 @@ export class EffectPage {
     // The storage as a file: URI, or no picture in it would load.
     this.frame = frameOf(panel, hub.extensionUri, [vscode.Uri.file(hub.pictures)]);
     panel.onDidDispose(() => { if (EffectPage.open === this) EffectPage.open = undefined; });
-    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; at?: number; hex?: string; item?: number; name?: string; start?: number; only?: number | 'light'; play?: boolean }) => {
+    panel.webview.onDidReceiveMessage((m: { do?: string; ahead?: number; where?: string; system?: number; emitter?: number; at?: number; hex?: string; item?: number; name?: string; start?: number; only?: number | 'light'; play?: boolean; ruid?: string; layout?: string; file?: string }) => {
       if (m.do === 'ready') { void this.pictures(); this.light(); if (this.wheel) { this.wheel = false; void panel.webview.postMessage({ colour: true }); } }
       const run = (command: string, ...args: unknown[]) => void vscode.commands.executeCommand(command, ...args);
       if (!this.entry) return;
@@ -39,9 +40,10 @@ export class EffectPage {
       if (m.do === 'check') run('edgefx.check', this.entry);
       if (m.do === 'addPart') run('edgefx.part.add', this.entry);
       if (m.do === 'addLight') run('edgefx.part.light', this.entry);
-      if (m.do === 'removePart') run('edgefx.part.remove', this.entry, { emitter: m.at }, m.name);
-      if (m.do === 'removeItem') run('edgefx.part.remove', this.entry, { item: m.item }, m.name);
-      if (m.do === 'start') run('edgefx.part.start', this.entry, m.item, m.start);
+      // What the page that was clicked showed: what the effect was made of, and an item's own id. Not this page's newest.
+      if (m.do === 'removePart') run('edgefx.part.remove', this.entry, { emitter: m.at }, m.name, m.layout);
+      if (m.do === 'removeItem') run('edgefx.part.remove', this.entry, { item: m.item }, m.name, m.layout, m.ruid);
+      if (m.do === 'start') run('edgefx.part.start', this.entry, m.item, m.start, m.ruid, m.file);
       if (m.do === 'copy') run('edgefx.copyPath', this.entry);
       if (m.do === 'open') run('edgefx.openInREDcode', this.entry);
     });
@@ -103,7 +105,7 @@ export class EffectPage {
       if (turn !== this.turn) return; // another effect was picked meanwhile
       this.entry = full;
       this.textures = [...new Set(info.systems.flatMap((s) => s.emitters.map((e) => e.picture?.path)).filter((p): p is string => !!p))];
-      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where, !!tab));
+      this.panel.webview.html = this.shell(render(full, info, requestFor(full).ahead, !!full.file, this.hub.where, !!tab) + (full.file ? `<i hidden data-layout="${esc(layoutOf(info))}"></i>` : '')); // what a Remove from this page was drawn from
       if (!tab) void this.waitForTab(turn);
     } catch (e) {
       if (turn === this.turn) this.panel.webview.html = this.shell(`<p class="error">${esc(e instanceof Error ? e.message : String(e))}</p>`);

@@ -16,13 +16,13 @@ export function ticks(length: number): number[] {
 }
 
 /** Where something starts, to type another. */
-const startAt = (at: number, start: number, what: string) => `<label class="start" title="When ${esc(what)} start${what === 'it' ? 's' : ''}, in seconds from the beginning of the effect">${what === 'it' ? 'Starts' : 'Start'} at <input type="number" data-begins="${at}" min="0" max="120" step="0.1" value="${Number(start.toFixed(3))}"> s</label>`;
+const startAt = (at: number, start: number, what: string, ruid?: string, system?: string) => `<label class="start" title="When ${esc(what)} start${what === 'it' ? 's' : ''}, in seconds from the beginning of the effect">${what === 'it' ? 'Starts' : 'Start'} at <input type="number" data-begins="${at}"${ruid !== undefined ? ` data-ruid="${esc(ruid)}"` : ''}${system !== undefined ? ` data-system="${esc(system)}"` : ''} min="0" max="120" step="0.1" value="${Number(start.toFixed(3))}"> s</label>`;
 
 function timeline(info: EffectInfo, own: boolean): string {
   if (!info.timeline.length) return '<p class="none">The timeline is empty.</p>';
   const length = Math.max(info.length, ...info.timeline.map((x) => x.from + x.length)) || 1;
   const x = (t: number) => Number(((t / length) * W).toFixed(1));
-  const row = (item: TimelineItem) => `<tr><th scope="row"><span class="dot ${item.kind}"></span>${esc(item.label)}<small>${esc(item.detail)}</small></th><td><svg viewBox="0 0 ${W} 22" preserveAspectRatio="none" role="img" aria-label="${esc(`from ${seconds(item.from)} for ${seconds(item.length)}`)}"><title>${esc(`From ${seconds(item.from)}, for ${seconds(item.length)}`)}</title>${ticks(length).map((t) => `<line class="tick" x1="${x(t)}" x2="${x(t)}" y1="0" y2="22"/>`).join('')}<rect class="bar ${item.kind}" x="${x(item.from)}" y="3" width="${Math.max(4, x(item.length))}" height="16"/></svg>${own && item.kind !== 'particles' ? `<span class="item">${startAt(item.at, item.from, 'it')}<button data-do="removeItem" data-item="${item.at}" data-name="${esc(item.label)}" title="Takes it out of this effect, after asking">Remove</button></span>` : ''}</td></tr>`;
+  const row = (item: TimelineItem) => `<tr><th scope="row"><span class="dot ${item.kind}"></span>${esc(item.label)}<small>${esc(item.detail)}</small></th><td><svg viewBox="0 0 ${W} 22" preserveAspectRatio="none" role="img" aria-label="${esc(`from ${seconds(item.from)} for ${seconds(item.length)}`)}"><title>${esc(`From ${seconds(item.from)}, for ${seconds(item.length)}`)}</title>${ticks(length).map((t) => `<line class="tick" x1="${x(t)}" x2="${x(t)}" y1="0" y2="22"/>`).join('')}<rect class="bar ${item.kind}" x="${x(item.from)}" y="3" width="${Math.max(4, x(item.length))}" height="16"/></svg>${own && item.kind !== 'particles' ? `<span class="item">${startAt(item.at, item.from, 'it', item.ruid)}<button data-do="removeItem" data-item="${item.at}"${item.ruid !== undefined ? ` data-ruid="${esc(item.ruid)}"` : ''} data-name="${esc(item.label)}" title="Takes it out of this effect, after asking">Remove</button></span>` : ''}</td></tr>`;
   const scale = ticks(length);
   return `<table class="timeline"><tbody>${info.timeline.map(row).join('')}</tbody><tfoot><tr><th></th><td><svg viewBox="0 0 ${W} 24" role="img" aria-label="Seconds">${scale.map((t, i) => `<text x="${x(t)}" y="18" text-anchor="${i === 0 ? 'start' : x(t) > W - 20 ? 'end' : 'middle'}">${esc(num(t))}${i === scale.length - 1 ? ' s' : ''}</text>`).join('')}</svg></td></tr></tfoot></table>`;
 }
@@ -54,7 +54,7 @@ export function render(entry: Entry, info: EffectInfo, ahead: number, own = fals
   const solo = info.systems.reduce((n, s) => n + s.emitters.length, 0) > 1;
   let at = 0; // its place among the effect's own emitters, as a change counts them
   const emitters = info.systems.map((s, n) => {
-    const starts = own && s.inside && s.at !== undefined ? s.emitters.length === 1 ? startAt(s.at, s.start ?? 0, 'it') : `<p class="together">These ${s.emitters.length} belong together. ${startAt(s.at, s.start ?? 0, 'they')}</p>` : '';
+    const starts = own && s.inside && s.at !== undefined ? s.emitters.length === 1 ? startAt(s.at, s.start ?? 0, 'it', s.ruid, s.name) : `<p class="together">These ${s.emitters.length} belong together. ${startAt(s.at, s.start ?? 0, 'they', s.ruid, s.name)}</p>` : '';
     const one = s.emitters.length === 1 ? starts : '';
     return `${info.systems.length > 1 ? `<h3 class="system">${esc(s.name)}</h3>` : ''}${one ? '' : starts}${s.emitters.map((e, i) => emitter(e, i, n, solo && s.inside, s.inside ? (own ? at++ : undefined) : undefined, one)).join('')}`;
   }).join('');

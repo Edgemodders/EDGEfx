@@ -23,6 +23,8 @@ export interface TimelineItem {
   length: number;
   /** Its place in the file's own list, to move it or take it away by. */
   at: number;
+  /** Its own id in the file, which stays when others move: so a page that is out of date moves nothing else. */
+  ruid?: string;
 }
 
 export interface Fact { label: string; value: string }
@@ -62,7 +64,7 @@ export interface EffectInfo {
   timeline: TimelineItem[];
   /** `inside`: the effect carries it in its own file, so Solo can silence its emitters. */
   /** `at`, `start`: its place in the file's timeline list, and when it starts. */
-  systems: { name: string; hideDistance: number; inside: boolean; at?: number; start?: number; emitters: EmitterInfo[] }[];
+  systems: { name: string; hideDistance: number; inside: boolean; at?: number; start?: number; ruid?: string; emitters: EmitterInfo[] }[];
   /** Particle systems it plays that are in files of their own, not read here. */
   elsewhere: string[];
   /** It draws beams, which need a place to point at. */
@@ -308,7 +310,7 @@ const SCREEN: Record<string, string> = {
 
 export function timelineItem(x: Json, resolve: Resolve): Omit<TimelineItem, 'at'> | null {
   const type = String(x.$type).replace('effectTrackItem', '');
-  const at = { from: x.timeBegin ?? 0, length: x.timeDuration ?? 0 };
+  const at = { from: x.timeBegin ?? 0, length: x.timeDuration ?? 0, ...(x.ruid !== undefined ? { ruid: String(x.ruid) } : {}) };
   const inner = (v: any) => resolve(v)?.evaluator && resolve(resolve(v).evaluator);
   if (type === 'LoopMarker') return null;
   if (type === 'Particles') { const p = pathOf(x.particleSystem); return { kind: 'particles', label: 'Particles', detail: p ? fileName(p) : 'a particle system the file does not name', ...at }; }
@@ -333,6 +335,18 @@ const NAMES: [ItemKind, string, string][] = [['light', 'light', 'lights'], ['sou
  * What an effect file plays. A particle system in a file of its own is named in `elsewhere`; given its
  * JSON in `others`, by its path, it is read as the ones inside are.
  */
+/**
+ * What an effect is made of, as one string: its own particle systems with their emitters' names, and what is on its
+ * timeline with each item's own id, in the file's order. It changes when a part is added, taken away or put in another
+ * place, and not when one only starts at another time: so a page can tell whether it still shows the effect as it is.
+ */
+export function layoutOf(info: EffectInfo): string {
+  return JSON.stringify([
+    info.systems.filter((s) => s.inside).map((s) => [s.name, s.emitters.map((e) => e.name)]),
+    [...info.timeline].sort((a, b) => a.at - b.at).map((t) => [t.at, t.kind, t.ruid ?? '']),
+  ]);
+}
+
 export function describeEffect(path: string, file: Json, others: Map<string, Json> = new Map(), materials?: Materials): EffectInfo {
   const resolve = handles(file);
   const root = file.Data.RootChunk;
@@ -342,7 +356,7 @@ export function describeEffect(path: string, file: Json, others: Map<string, Jso
   for (const [name, json] of others) inside.push({ name, system: json.Data.RootChunk, resolve: handles(json) });
   const own = inside.length - others.size;
   // Where it is on the timeline, and when it starts: what its parts share.
-  const startOf = (name: string) => { const at = (root.events ?? []).findIndex((h: Json) => { const x = resolve(h); return x?.$type === 'effectTrackItemParticles' && pathOf(x.particleSystem) === name; }); return at < 0 ? {} : { at, start: resolve(root.events[at]).timeBegin ?? 0 }; };
+  const startOf = (name: string) => { const at = (root.events ?? []).findIndex((h: Json) => { const x = resolve(h); return x?.$type === 'effectTrackItemParticles' && pathOf(x.particleSystem) === name; }); if (at < 0) return {}; const x = resolve(root.events[at]); return { at, start: x.timeBegin ?? 0, ...(x.ruid !== undefined ? { ruid: String(x.ruid) } : {}) }; };
   const systems = inside.map(({ name, system, resolve: r }, n) => ({ name: fileName(name), hideDistance: system.autoHideDistance, inside: n < own, ...startOf(name), emitters: (system.emitters ?? []).map(r).filter(Boolean).map((e: Json) => describeEmitter(e, r, materials)) }));
   const elsewhere = [...new Set(events.map((x) => pathOf(x.particleSystem)).filter((p): p is string => !!p && !inside.some((s) => s.name === p)))];
   const light = events.find((x) => /Light$/.test(x.$type) && x.color?.Red !== undefined)?.color;

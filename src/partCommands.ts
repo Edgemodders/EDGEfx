@@ -101,18 +101,16 @@ export function registerParts(hub: Hub, command: Command): vscode.Disposable[] {
       await done(e, 'A light is added. Press Play Live to see it.');
     }),
 
-    command('edgefx.part.remove', async (e: Shown, which: { emitter: number } | { item: number }, name: string) => {
+    command('edgefx.part.remove', async (e: Shown, which: { emitter: number } | { item: number }, name: string, layout?: string, ruid?: string) => {
       const to = own(e);
-      if ((await vscode.window.showWarningMessage(`Remove ${name} from ${e.name}?`, { modal: true, detail: 'It is taken out of this copy. To get it back, add it again.' }, 'Remove')) !== 'Remove') return;
-      const { bridge, dir } = await game();
-      try { await removeOne(bridge, to, which, dir, name); } catch (err) { await EffectPage.show(hub, e); throw err; } // the page shows what is there now
+      if ((await vscode.window.showWarningMessage(`Remove ${name} from ${e.name}?`, { modal: true, detail: 'It is taken out of this copy. To get it back, add it again.' }, 'Remove')) !== 'Remove') { await EffectPage.show(hub, e); return; } // its button comes back
+      try { const { bridge, dir } = await game(); await removeOne(bridge, to, which, dir, { name, layout, ruid }); } catch (err) { await EffectPage.show(hub, e); throw err; } // the page shows what is there now
       await done(e, `${name} is removed.`);
     }),
 
-    command('edgefx.part.start', async (e: Shown, item: number, at: number) => {
+    command('edgefx.part.start', async (e: Shown, item: number, at: number, ruid?: string, system?: string) => {
       const to = own(e);
-      const { bridge, dir } = await game();
-      try { await moveOne(bridge, to, item, at, dir); } finally { await EffectPage.show(hub, e); } // and the page shows what it is, when it could not be
+      try { const { bridge, dir } = await game(); await moveOne(bridge, to, item, at, dir, ruid, system); } finally { await EffectPage.show(hub, e); } // and the page shows what it is, when it could not be
       EffectPage.say(`It starts at ${at} s.`);
     }),
   ];
