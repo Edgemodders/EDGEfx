@@ -49,17 +49,11 @@ export function piece<T>(value: T, from: Resolve, into: Json): T {
   return copy(value);
 }
 
-/** Every handle defined somewhere inside a value. */
-function definedIn(v: any, into = new Set<string>()): Set<string> {
-  if (!v || typeof v !== 'object') return into;
-  if (v.HandleId !== undefined && 'Data' in v) into.add(String(v.HandleId));
-  for (const x of Object.values(v)) definedIn(x, into);
-  return into;
-}
-
 /**
- * Once something is out of the file, what others still point at inside it goes to the first that does. Outer handles
- * go first, and what one brings back inside it stays pointed at, so no handle is ever defined twice.
+ * Once something is out of the file, what others still point at inside it comes back where the file first points at
+ * it, in the file's own order, which is how the game's reader reads it: a handle is defined before anything points at
+ * it, and only once. What comes back is walked too, so what it points at comes back after it; a handle it holds that
+ * already came back earlier is pointed at there instead of defined again.
  */
 function rehome(file: Json, gone: unknown): void {
   const lost = new Map<string, any>();
@@ -69,27 +63,25 @@ function rehome(file: Json, gone: unknown): void {
     for (const x of Object.values(v)) gather(x);
   };
   gather(gone);
-  while (lost.size) {
-    const nested = new Set<string>();
-    for (const data of lost.values()) definedIn(data, nested);
-    const outer = new Set([...lost.keys()].filter((id) => !nested.has(id)));
-    if (!outer.size) break; // cannot be: a handle is not inside itself
-    const walk = (v: any): void => {
-      if (!v || typeof v !== 'object') return;
-      const id = v.HandleRefId === undefined ? undefined : String(v.HandleRefId);
-      if (id !== undefined && outer.has(id) && lost.has(id)) {
-        const data = lost.get(id);
-        delete v.HandleRefId;
-        v.HandleId = id;
-        v.Data = data;
-        lost.delete(id);
-        for (const inner of definedIn(data)) lost.delete(inner); // they came back with it
-      }
-      for (const x of Object.values(v)) walk(x);
-    };
-    walk(file.Data);
-    for (const id of outer) lost.delete(id); // nothing pointed at it: what is inside it may still be pointed at
-  }
+  if (!lost.size) return;
+  const placed = new Set<string>();
+  const walk = (v: any): void => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) { for (const x of v) walk(x); return; }
+    const ref = v.HandleRefId === undefined ? undefined : String(v.HandleRefId);
+    if (ref !== undefined && lost.has(ref) && !placed.has(ref)) {
+      delete v.HandleRefId;
+      v.HandleId = ref;
+      v.Data = lost.get(ref);
+      placed.add(ref);
+    } else if (v.HandleId !== undefined && 'Data' in v && lost.has(String(v.HandleId))) {
+      const id = String(v.HandleId);
+      if (placed.has(id)) { delete v.HandleId; delete v.Data; v.HandleRefId = id; return; } // defined earlier in the file
+      placed.add(id);
+    }
+    for (const k of Object.keys(v)) walk(v[k]);
+  };
+  walk(file.Data);
 }
 
 /** Puts something on the timeline, on a track of its own, as the game's own effects mostly have it. */
@@ -110,10 +102,19 @@ function startAt(root: Json, at: number): number {
   return round(at);
 }
 
-/** How long a new part lasts on this timeline, from where it starts: to the end of the loop at most. */
+/**
+ * A part that does not run on stops this far before the loop's end at the latest, so it is never taken later for one
+ * that runs to the end, and stretched.
+ */
+const SHY = 0.01;
+
+/**
+ * How long a new part lasts on this timeline, from where it starts. In a loop, one that fits before the loop's end keeps
+ * its length; one that runs on, or is too long for the rest of the loop, runs to the loop's end, and keeps ending there.
+ */
 function fit(root: Json, item: Json, lasts: number, runsOn = false): void {
   const loop = loopOf(root);
-  item.timeDuration = loop ? round(runsOn ? loop.endTime - item.timeBegin : Math.min(lasts, loop.endTime - item.timeBegin)) : lasts;
+  item.timeDuration = loop && (runsOn || item.timeBegin + lasts > loop.endTime - SHY) ? round(loop.endTime - item.timeBegin) : lasts;
 }
 
 /** Where the last thing on the timeline ends. */
@@ -124,15 +125,19 @@ function lastEnd(file: Json): number {
 
 /**
  * Makes a change to the timeline, and an effect that plays once keeps fitting it: as long as its last part, and any
- * time it had after that kept. Growing and shrinking alike, so a part moved late and back leaves it as it was.
+ * time it had after that kept. Growing and shrinking alike, so a part moved late and back leaves it as it was. An
+ * effect whose parts already ran past its end, as about one in twenty of the game's own that play once do, keeps its
+ * length: nothing in the file says what it was before a change, so only that keeps a move there and back exact.
  */
 function keepingLength<T>(file: Json, change: () => T): T {
   const root = rootOf(file);
   if (loopOf(root)) return change();
+  const length = Number(root.length ?? 0);
   const before = lastEnd(file);
   const out = change();
   const after = lastEnd(file);
-  root.length = round(Math.max(after, Number(root.length ?? 0) + after - before));
+  if (after === before) return out;
+  if (length >= before - 0.0001) root.length = round(after + (length - before));
   return out;
 }
 
@@ -237,6 +242,8 @@ export function removeItem(file: Json, at: number): void {
   const type = handles(file)(event)?.$type;
   if (type === 'effectTrackItemLoopMarker') throw new Error('That is what makes the effect loop.');
   if (type === 'effectTrackItemParticles') throw new Error('Particles are taken away by their emitters.');
+  const r = handles(file);
+  if (!root.events.some((h: Json) => h !== event && r(h) && r(h)!.$type !== 'effectTrackItemLoopMarker')) throw new Error('It is the only part of this effect. Remove the effect from the Desk instead.');
   keepingLength(file, () => takeOff(file, event));
 }
 
@@ -251,18 +258,25 @@ export function setStart(file: Json, at: number, start: number): void {
   const item = must(r(must(root.events[at], 'It is not on the timeline any more.')), 'It is not on the timeline any more.');
   if (item.$type === 'effectTrackItemLoopMarker') throw new Error('That is what makes the effect loop.');
   const loop = loopOf(root);
-  const delta = startAt(root, start) - Number(item.timeBegin ?? 0);
+  const was = Number(item.timeBegin ?? 0);
+  const delta = startAt(root, start) - was;
   const system = item.$type === 'effectTrackItemParticles' ? item.particleSystem?.DepotPath?.$value : undefined;
   const all: Json[] = system === undefined ? [item] : root.events.map(r).filter((x: Json | undefined) => x?.$type === 'effectTrackItemParticles' && x.particleSystem?.DepotPath?.$value === system);
-  // Every move worked out and checked first, so either all of them happen or none.
-  const moves = all.map((x) => {
-    const begin = startAt(root, Number(x.timeBegin ?? 0) + delta);
+  // A part that runs to the end of the loop, or past it, keeps ending there; any other must end by then.
+  const plays = all.map((x) => {
+    const begin = Number(x.timeBegin ?? 0);
     const lasts = Number(x.timeDuration ?? 0);
-    const toTheEnd = !!loop && Math.abs(Number(x.timeBegin ?? 0) + lasts - loop.endTime) < 0.001;
-    if (loop && !toTheEnd && begin + lasts > loop.endTime + 0.001) {
-      throw new Error(`It lasts ${round(lasts)} s and this effect starts over every ${round(loop.endTime)} s, so it can start ${round(Math.max(0, loop.endTime - lasts))} s in at the latest.`);
-    }
-    return { x, begin, lasts: loop && toTheEnd ? round(loop.endTime - begin) : lasts };
+    return { x, begin, lasts, toTheEnd: !!loop && begin + lasts >= loop.endTime - 0.001 };
   });
+  // How far they can all go, as a start of the part that was asked for: so a refusal says what would do.
+  const earliest = was - Math.min(...plays.map((p) => p.begin));
+  const latest = was + Math.min(120 - Math.max(...plays.map((p) => p.begin)), ...plays.map((p) => (loop ? (p.toTheEnd ? loop.endTime - 0.05 : Math.min(loop.endTime - 0.05, Math.max(loop.endTime - SHY, p.begin + p.lasts) - p.lasts)) - p.begin : Infinity)));
+  const to = round(was + delta);
+  if (to < earliest - 0.0001 || to > latest + 0.0001) {
+    if (latest < earliest) throw new Error('It cannot be moved: it lasts as long as the effect, or longer.');
+    throw new Error(`It can start from ${round(Math.max(0, earliest))} to ${round(latest)} s in${loop ? `, so that it ends by the time this effect starts over, every ${round(loop.endTime)} s` : ''}${all.length > 1 ? ', with the other times this effect plays these parts' : ''}.`);
+  }
+  // Every move worked out and checked first, so either all of them happen or none.
+  const moves = plays.map((p) => { const begin = round(p.begin + delta); return { x: p.x, begin, lasts: p.toTheEnd ? round(loop!.endTime - begin) : p.lasts }; });
   keepingLength(file, () => { for (const m of moves) { m.x.timeBegin = m.begin; m.x.timeDuration = m.lasts; } });
 }

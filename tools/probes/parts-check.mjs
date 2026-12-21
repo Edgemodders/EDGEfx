@@ -31,14 +31,17 @@ const call = (method, params) => new Promise((ok) => { waiting.set(++n, ok); con
 const read = async (x) => JSON.parse((await call('cr2w.toJson', { path: x }))?.json ?? 'null');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-parts-'));
 
-/** What is wrong with a file's numbering, or nothing. */
+/** What is wrong with a file's numbering, or nothing. Handles are read in the file's order: each defined before it is pointed at. */
 function sound(file) {
   const [ids, refs, buffers] = [[], [], []];
-  const walk = (v) => { if (!v || typeof v !== 'object') return; if (v.HandleId !== undefined) ids.push(String(v.HandleId)); if (v.HandleRefId !== undefined && String(v.HandleRefId) !== '-1') refs.push(String(v.HandleRefId)); if (v.BufferId !== undefined) buffers.push(String(v.BufferId)); for (const x of Object.values(v)) walk(x); };
+  let early = 0;
+  const seen = new Set();
+  const walk = (v) => { if (!v || typeof v !== 'object') return; if (v.HandleId !== undefined) { ids.push(String(v.HandleId)); seen.add(String(v.HandleId)); } if (v.HandleRefId !== undefined && String(v.HandleRefId) !== '-1') { refs.push(String(v.HandleRefId)); if (!seen.has(String(v.HandleRefId))) early++; } if (v.BufferId !== undefined) buffers.push(String(v.BufferId)); for (const x of Object.values(v)) walk(x); };
   walk(file);
   const have = new Set(ids);
   if (have.size !== ids.length) return 'a handle\'s number twice';
   if (!refs.every((x) => have.has(x))) return 'a handle that points at nothing';
+  if (early) return 'a handle pointed at before it is defined';
   if (new Set(buffers).size !== buffers.length) return 'a buffer\'s number twice';
 }
 const said = (file, upTo) => JSON.stringify(describeEffect('x', file).systems.flatMap((s) => s.emitters).slice(0, upTo));

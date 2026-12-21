@@ -29,14 +29,21 @@ function effect(name: string, loop?: number): any {
   } };
 }
 
-/** Every handle once, and none that points at nothing. */
+/** Every handle once, and each defined before anything points at it, in the file's order, as the game's reader reads it. */
 function sound(file: any): void {
-  const [ids, refs, buffers]: string[][] = [[], [], []];
-  const walk = (v: any): void => { if (!v || typeof v !== 'object') return; if (v.HandleId !== undefined) ids.push(v.HandleId); if (v.HandleRefId !== undefined && v.HandleRefId !== '-1') refs.push(v.HandleRefId); if (v.BufferId !== undefined) buffers.push(v.BufferId); for (const x of Object.values(v)) walk(x); };
+  const [ids, buffers]: string[][] = [[], []];
+  const early: string[] = [];
+  const walk = (v: any): void => {
+    if (!v || typeof v !== 'object') return;
+    if (v.HandleId !== undefined) ids.push(String(v.HandleId));
+    if (v.HandleRefId !== undefined && String(v.HandleRefId) !== '-1' && !ids.includes(String(v.HandleRefId))) early.push(String(v.HandleRefId));
+    if (v.BufferId !== undefined) buffers.push(v.BufferId);
+    for (const x of Object.values(v)) walk(x);
+  };
   walk(file);
   assert.equal(new Set(ids).size, ids.length, 'a handle twice');
   assert.equal(new Set(buffers).size, buffers.length, 'a buffer twice');
-  for (const r of refs) assert.ok(ids.includes(r), `nothing at ${r}`);
+  assert.deepEqual(early, [], 'pointed at before it is defined, or never');
 }
 const names = (file: any) => describeEffect('x', file).systems.flatMap((s) => s.emitters.map((e) => e.name));
 const item = (file: any, i: number) => handles(file)(file.Data.RootChunk.events[i]);
@@ -64,7 +71,7 @@ test('in an effect that loops a part ends with the loop, and one that runs on fi
   const file = effect('fire', 4);
   addPart(file, 'edgefx\\mine.effect', effect('sparks'), { system: 0, emitter: 0 }, { at: 3 });
   addPart(file, 'edgefx\\mine.effect', effect('smoke', 1), { system: 0, emitter: 0 }, { at: 1 });
-  assert.deepEqual([item(file, 3).timeDuration, item(file, 4).timeDuration, file.Data.RootChunk.length], [1, 3, 4]);
+  assert.deepEqual([item(file, 3).timeDuration, item(file, 4).timeDuration, file.Data.RootChunk.length], [1, 3, 4]); // too long for the rest of the loop, or running on: to its end
   assert.throws(() => addPart(file, 'edgefx\\mine.effect', effect('sparks'), { system: 0 }, { at: 4 }), /starts over every 4 s/);
   setStart(file, 4, 2);
   assert.deepEqual([item(file, 4).timeBegin, item(file, 4).timeDuration], [2, 2]); // still to the end
@@ -100,6 +107,64 @@ test('what is inside a handle that comes back stays pointed at: no handle is def
   assert.equal(r(r(file.Data.EmbeddedFiles[0].Content.emitters[0]).modules[1]).curve && r(r(r(file.Data.EmbeddedFiles[0].Content.emitters[0]).modules[1]).curve).value, 3);
 });
 
+test('a handle pointed at only from inside what comes back still comes back', () => {
+  const file = effect('fire');
+  const [a, b] = file.Data.EmbeddedFiles[0].Content.emitters;
+  // The first emitter holds P and X; X holds Q, and Q points at P. The second points only at Q.
+  a.Data.modules = [
+    { HandleId: '50', Data: { $type: 'CParticleModule', name: 'P' } },
+    { HandleId: '51', Data: { $type: 'CParticleModule', name: 'X', inner: { HandleId: '52', Data: { $type: 'CParticleModule', name: 'Q', uses: { HandleRefId: '50' } } } } },
+  ];
+  b.Data.modules = [{ HandleRefId: '52' }];
+  removeEmitter(file, 0);
+  sound(file);
+  const r = handles(file);
+  const q = r(r(file.Data.EmbeddedFiles[0].Content.emitters[0]).modules[0]);
+  assert.deepEqual([q.name, r(q.uses).name], ['Q', 'P']);
+});
+
+test('the last thing an effect plays is not taken away, a light no more than an emitter', () => {
+  const file = effect('fire');
+  removeEmitter(file, 0);
+  removeEmitter(file, 0);
+  removeEmitter(file, 0); // its particles are gone, and the light is left
+  assert.throws(() => removeItem(file, 0), /only part/);
+});
+
+test('a part of the game that ends just short of the loop may stay where it is, or go earlier', () => {
+  const file = effect('fire', 2);
+  Object.assign(item(file, 1), { timeBegin: 0.1, timeDuration: 1.895 }); // the light ends 5 ms before the loop does
+  setStart(file, 1, 0.1); // where it is
+  setStart(file, 1, 0);
+  assert.deepEqual([item(file, 1).timeBegin, item(file, 1).timeDuration], [0, 1.895]);
+  assert.throws(() => setStart(file, 1, 0.2), /from 0 to 0.095 s in/); // once earlier, it keeps clear of the loop's end as one of ours does
+});
+
+test('a part that already runs past the loop moves, and still ends with it', () => {
+  const file = effect('fire', 2);
+  item(file, 1).timeDuration = 5; // the light, longer than the loop
+  setStart(file, 1, 0.5);
+  assert.deepEqual([item(file, 1).timeBegin, item(file, 1).timeDuration], [0.5, 1.5]);
+});
+
+test('an effect whose parts already ran past its end keeps its length, whatever moves, so a move there and back is exact', () => {
+  const file = effect('fire');
+  file.Data.RootChunk.length = 1; // its particles run to 2
+  addLight(file, effect('sparks'), [1, 1, 1], { at: 1.5 }); // to 2.5
+  assert.equal(file.Data.RootChunk.length, 1);
+  const shortened = effect('fire');
+  shortened.Data.RootChunk.length = 1;
+  setStart(shortened, 0, 0.5); // the particles, now to 2.5 (a tail carried from 1 would give 1.5)
+  assert.equal(shortened.Data.RootChunk.length, 1);
+  setStart(shortened, 0, 0); // and back
+  assert.equal(shortened.Data.RootChunk.length, 1);
+  const again = effect('fire');
+  again.Data.RootChunk.length = 1;
+  item(again, 1).timeDuration = 3; // the light, to 3
+  removeItem(again, 1); // the last end goes from 3 to 2: taking a part away never makes it longer
+  assert.equal(again.Data.RootChunk.length, 1);
+});
+
 test('a part moved in a loop keeps its length, and one that would not end by the loop is not moved', () => {
   const file = effect('fire', 2);
   addLight(file, effect('sparks'), [9, 8, 7], { at: 0 }); // 1 s, the sparks' own light
@@ -107,10 +172,17 @@ test('a part moved in a loop keeps its length, and one that would not end by the
   assert.equal(item(file, light).timeDuration, 1);
   setStart(file, light, 0.8);
   assert.deepEqual([item(file, light).timeBegin, item(file, light).timeDuration], [0.8, 1]);
-  assert.throws(() => setStart(file, light, 1.5), /it can start 1 s in at the latest/);
+  assert.throws(() => setStart(file, light, 1.5), /from 0 to 0.99 s in, so that it ends by the time this effect starts over/);
   assert.deepEqual([item(file, light).timeBegin, item(file, light).timeDuration], [0.8, 1]); // not moved
+  setStart(file, light, 0.99); // the latest it offers: it still does not count as running to the end
   setStart(file, light, 0);
   assert.deepEqual([item(file, light).timeBegin, item(file, light).timeDuration], [0, 1]); // as it came
+  // A part too long for the rest of the loop when it is added runs to the loop's end, and keeps doing so when it moves.
+  addLight(file, effect('sparks'), [1, 2, 3], { at: 1.5 });
+  const late = file.Data.RootChunk.events.length - 1;
+  assert.equal(item(file, late).timeDuration, 0.5);
+  setStart(file, late, 1);
+  assert.equal(item(file, late).timeDuration, 1);
 });
 
 test('an effect that plays once fits its parts both ways: moved late and back, or taken away, it is as long as before', () => {
@@ -142,7 +214,7 @@ test('a system the effect plays twice moves as one: each play by as much', () =>
   file.Data.RootChunk.events.push({ HandleId: '60', Data: { $type: 'effectTrackItemParticles', timeBegin: 1, timeDuration: 2, ruid: '9', particleSystem: path('game\\fire.particle') } });
   setStart(file, 0, 0.5);
   assert.deepEqual([item(file, 0).timeBegin, item(file, 2).timeBegin], [0.5, 1.5]);
-  assert.throws(() => setStart(file, 0, 119.5), /0 to 120 seconds/); // the second play would start at 120.5
+  assert.throws(() => setStart(file, 0, 119.5), /from 0 to 119 s in, with the other times/); // the second play would start at 120.5
   assert.deepEqual([item(file, 0).timeBegin, item(file, 2).timeBegin], [0.5, 1.5]); // neither moved
 });
 
