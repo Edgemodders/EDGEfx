@@ -5,6 +5,7 @@
        brand.html?social  -> 1280 x 640
        brand.html?nexus   -> 1280 x 640, the social layout 55 px lower, with room at the top for the
                              EDGEmodders header the owner adds by hand
+     Both large ones have the effect panel on the right, as EDGEhack's have its quickhack card.
      The sparks are drawn here; nothing is taken from the game. -->
 <html lang="en">
 <head>
@@ -40,7 +41,7 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); }
     linear-gradient(90deg, rgba(25,243,255,.06) 1px, transparent 1px) 0 0 / 32px 32px,
     var(--bg);
 }
-.social .frame, .nexus .frame { height: 640px; padding: 72px 80px; grid-template-columns: 1fr; gap: 44px; align-content: center; }
+.social .frame, .nexus .frame { height: 640px; padding: 72px 80px; grid-template-columns: 1fr 470px; gap: 56px; align-content: center; }
 .nexus .frame { padding-top: 127px; padding-bottom: 17px; }
 
 /* corner brackets */
@@ -58,9 +59,9 @@ h1 {
 h1 span { color: var(--yellow); }
 .tag { font-family: var(--body); font-weight: 500; font-size: 26px; color: #c3c9d8; margin: 0; max-width: 44ch; text-wrap: balance; }
 .rule { height: 3px; width: 100%; max-width: 560px; margin-top: 22px; background: linear-gradient(90deg, var(--yellow) 0 72px, var(--line) 72px); }
-.social h1, .nexus h1 { font-size: 150px; }
-.social .eyebrow, .nexus .eyebrow { font-size: 18px; }
-.social .tag, .nexus .tag { font-size: 34px; max-width: 44ch; }
+.social h1, .nexus h1 { font-size: 128px; }
+.social .eyebrow, .nexus .eyebrow { font-size: 17px; }
+.social .tag, .nexus .tag { font-size: 32px; max-width: 24ch; }
 
 /* An effect being changed: the same burst before and after, and the timeline that plays it. */
 .fx {
@@ -71,15 +72,15 @@ h1 span { color: var(--yellow); }
 .fx .bar { display: flex; gap: 8px; margin-top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .fx .bar span { border: 1px solid var(--line); padding: 2px 7px; }
 .fx .bar .on { border-color: var(--yellow); color: var(--yellow); }
-/* The social preview and the Nexus picture follow REDcode's: one column, the facts in a strip below. */
-.social .fx, .nexus .fx { display: none; }
+/* The social preview and the Nexus picture follow EDGEhack's: the name on the left, the tool at work on the right. */
+.social .fx, .nexus .fx { padding: 14px; }
+.social .fx .bar, .nexus .fx .bar { font-size: 13px; margin-top: 10px; }
 .panel {
   display: none;
   background: rgba(16,19,27,.92); border: 1px solid var(--line); padding: 18px 22px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
   font-family: var(--mono); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim);
 }
-.social .panel, .nexus .panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
 .panel .row { display: flex; flex-direction: column; gap: 4px; padding: 7px 0; }
 .panel b { font-weight: 500; }
 .y { color: var(--yellow); } .c { color: var(--cyan); } .g { color: var(--green); }
@@ -118,7 +119,7 @@ h1 span { color: var(--yellow); }
       <rect x="62" y="172" width="236" height="13" fill="#14382a" stroke="#5dffa1"/>
       <path d="M150 130 V188" stroke="#ff3b5c" stroke-width="2"/><path d="M144 128 h12 l-6 8z" fill="#ff3b5c"/>
     </svg>
-    <div class="bar"><span class="on">Sparks</span><span>Smoke</span><span>Fire</span><span>Steam</span><span>Try in Game</span></div>
+    <div class="bar"><span class="on">Sparks</span><span>Smoke</span><span>Fire</span><span>Steam</span><span>Play Live</span></div>
   </div>
   <div class="panel">
     <div class="row"><span>Editor</span><b class="c">VS Code extension</b></div>
