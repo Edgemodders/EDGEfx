@@ -68,7 +68,7 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       const found = hits.filter((e) => this.filter.keeps(e.name, e.path));
       this.few = (this.words.length > 0 || this.filter.on) && found.length <= 60;
       this.tell([this.words.length ? `${hits.length} with "${this.text}"` : `${all.length}`, this.filter.on ? `${this.filter.label()}: ${found.length}` : ''].filter(Boolean).join(' · '));
-      if (!hits.length) return [{ note: 'No effect has all those words. Try fewer, such as "steam".' }];
+      if (!hits.length) return [{ note: 'No effect has all those words. Search with fewer, such as "steam", or Clear the Search.' }];
       if (!found.length) return [{ note: this.filter.emptied(this.words.length ? 'effect the search found' : 'effect') }];
       const kinds = group(found, (e) => e.kind);
       return KIND_ORDER.filter((k) => kinds.has(k)).map((kind) => ({ kind, entries: kinds.get(kind)! }));

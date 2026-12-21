@@ -425,7 +425,7 @@
         {
           "command": "edgefx.showAll",
           "when": "view == edgefx.effects && edgefx.finding",
-          "group": "navigation@2"
+          "group": "navigation@1.2"
         },
         {
           "command": "edgefx.stop",

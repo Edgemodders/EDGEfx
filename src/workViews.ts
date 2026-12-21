@@ -69,8 +69,17 @@ abstract class View<Node> implements vscode.TreeDataProvider<Node | Note> {
     this.header();
     this.refresh();
   }
+  /** How many rows of effects the filter keeps, for the header; set as the view lists them. */
+  protected kept: number | undefined;
   protected header(): void {
-    if (this.view) this.view.description = [this.title, this.filter.label()].filter(Boolean).join(' · ') || undefined;
+    const filter = this.filter.on ? `${this.filter.label()}${this.kept === undefined ? '' : `: ${this.kept}`}` : '';
+    if (this.view) this.view.description = [this.title, filter].filter(Boolean).join(' · ') || undefined;
+  }
+  /** Notes how many the filter kept, and shows it in the header when it changed. */
+  protected keptNow(n: number): void {
+    if (n === this.kept) return;
+    this.kept = n;
+    this.header();
   }
   abstract getChildren(node?: Node | Note): (Node | Note)[];
   abstract getTreeItem(node: Node | Note): vscode.TreeItem;
@@ -90,6 +99,7 @@ export class DeskView extends View<DeskNode> {
     if (node && !('deskFolder' in node)) return [];
     const items = deskItems();
     const kept = items.filter((i) => keepsItem(this.filter, i));
+    if (!node) this.keptNow(kept.length);
     if (!node && this.filter.on && items.length && !kept.length) return [{ note: this.filter.emptied('effect on the Desk') }];
     // A folder stays while it holds an effect the filter keeps, or its own name has the words.
     const folders = node ? [] : deskFolders().filter((f) => !this.filter.on || this.filter.keeps(f) || kept.some((i) => i.place === f));
@@ -151,6 +161,7 @@ export class LibraryView extends View<LibraryNode> {
     if (node && !('folder' in node)) return [];
     if (!node) this.items = this.root ? libraryItems(this.root) : [];
     const kept = this.items.filter((i) => keepsItem(this.filter, i));
+    if (!node) this.keptNow(kept.length);
     if (!node && this.filter.on && this.items.length && !kept.length) return [{ note: this.filter.emptied('effect in the Library') }];
     const at = node ? `${node.folder}/` : '';
     const folders = new Set(kept.filter((i) => i.place.startsWith(at) && i.place.length > at.length).map((i) => at + i.place.slice(at.length).split('/')[0]));
@@ -202,6 +213,7 @@ export class ProjectView extends View<ProjectNode> {
     try { if (root) changed = newer(this.open, libraryItems(root)); } catch { /* the note cannot be read: no marks; the commands say why */ }
     const files = projectFiles(this.open);
     const kept = files.filter((f) => this.filter.keeps(nameOf(f.path), f.path));
+    this.keptNow(kept.length);
     if (this.filter.on && files.length && !kept.length) return [{ note: this.filter.emptied('file in the project') }];
     return kept.map((project) => ({ project, newer: changed.find((n) => n.path === project.path) }));
   }

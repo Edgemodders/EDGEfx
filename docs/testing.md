@@ -18,7 +18,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
 | [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By hand: not run |
-| [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). By script: the smoke test's steps pass. On screen: not run |
+| [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). On screen, 2026-12-21, EDGEweb's run on 1de97b4: 44 as expected; the header is cut while the pointer is on Effects with both on (the owner's question for every tool) |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
 | [Create, and From Words](#create-and-from-words) | In VS Code and in the game | Pass, 2026-12-19, on 0.0.29, the owner's run: "Sitting 9 and 10 both worked". The plain starts, the loop and rising among them, play in the game |
@@ -159,6 +159,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 **Build:** EDGEfx 0.1.1. The rule for every EDGE tool's side bar views (EDGEweb's CLAUDE.md, Conventions, "Search and Filter"; the owner's word, 2026-12-20): Search decides what is in a view, Filter narrows whatever it shows. **Find an Effect** became **Search...** and **Show All Effects** **Clear the Search**; every view has **Filter...** and **Clear the Filter**.
 
 **By script, 2026-12-20:** 129 unit tests, among them the filter's own; `npm run smoke` presses Search..., Filter... and Clear the Filter on Effects, and Filter... and Clear the Filter on the Desk with a folder.
+
+**On screen, 2026-12-21, EDGEweb's nightly run** on 1de97b4 in EDGEkit, with a scratch Desk, project and Library: 44 things as expected, every step below among them, with words in either order, part of a word, a folder's name, fold and unfold and Refresh with a filter on. Not as expected: with a search and a filter both on, the nine buttons on Effects' title cut its header while the pointer or the focus is on the view (the whole text is in its tooltip). Six other tools met the same; whether the state goes on a line above the rows is the owner's question. From its smaller points, fixed after: **Clear the Search** now stands beside **Search...**; the search's empty line names **Clear the Search**; Desk, Project and Library give the filter's count in their header, as Effects does.
 
 | | Do | Should see |
 |---|---|---|
