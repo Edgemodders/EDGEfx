@@ -91,9 +91,15 @@ export type DeskNode = { desk: Item } | { deskFolder: string };
 const keepsItem = (filter: Filter, i: Item) => filter.keeps(i.asset.name, i.asset.main, i.asset.from, i.place);
 
 export class DeskView extends View<DeskNode> {
+  /** The folders open now. VS Code forgets a row's state once a filter hid it, so the view keeps it, and a folder comes back as it was. */
+  private readonly open = new Set<string>();
   watch(): vscode.Disposable {
     fs.mkdirSync(deskRoot(), { recursive: true });
-    return follow(deskRoot(), '**', () => this.refresh());
+    const keep = (open: boolean) => (e: vscode.TreeViewExpansionEvent<DeskNode | Note>) => { if ('deskFolder' in e.element) { if (open) this.open.add(e.element.deskFolder); else this.open.delete(e.element.deskFolder); } };
+    return vscode.Disposable.from(
+      follow(deskRoot(), '**', () => this.refresh()),
+      ...(this.view ? [this.view.onDidExpandElement(keep(true)), this.view.onDidCollapseElement(keep(false))] : []),
+    );
   }
   getChildren(node?: DeskNode | Note): (DeskNode | Note)[] {
     if (node && !('deskFolder' in node)) return [];
@@ -118,7 +124,7 @@ export class DeskView extends View<DeskNode> {
   getTreeItem(node: DeskNode | Note): vscode.TreeItem {
     if ('note' in node) return noteRow(node.note);
     if ('desk' in node) return itemRow(node.desk, 'desk');
-    const row = new vscode.TreeItem(node.deskFolder, vscode.TreeItemCollapsibleState.Collapsed);
+    const row = new vscode.TreeItem(node.deskFolder, this.open.has(node.deskFolder) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
     row.id = `deskFolder:${node.deskFolder}`; // the same with a filter or without, so a folder stays open or closed as it was
     row.description = String(this.getChildren(node).length);
     row.iconPath = vscode.ThemeIcon.Folder;
