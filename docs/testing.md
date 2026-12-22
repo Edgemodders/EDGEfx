@@ -18,6 +18,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
 | [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By hand: not run |
+| [The wiki's book in the side bar's header](#the-wikis-book-in-the-side-bars-header) | In EDGEkit | Built 2026-12-22 (0.1.1). Waits on EDGEkit's next release, which shows that menu |
 | [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). On screen, 2026-12-21, EDGEweb's run on 1de97b4: 44 as expected; the header is cut while the pointer is on Effects with both on (the owner's question for every tool) |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
 | [A sheet from words, the trial](#a-sheet-from-words-the-trial) | On the PC, then in the game | Pass, 2026-12-19, the owner's run: "Sitting 8 all worked". The log shows all five played |
@@ -153,6 +154,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 5 | Set **Starts at** of the ring to `1.5`, and **Play Live** | **Look:** does it come later? |
 | 6 | **Remove** on the smoke, and **Play Live** | It asks first. **Look:** is the smoke gone, and the rest as it was? |
 | 7 | Ask Claude Code: "Add the sparks of a small explosion to my purple burst, starting at 0.3 seconds, and play it." | It asks you first. **Look:** are they there? |
+
+## The wiki's book in the side bar's header
+
+**Build:** EDGEfx 0.1.1. The owner's idea, passed on by EDGEweb from EDGEkit's session on 2026-12-22: a book in each EDGE tool's top side bar header opens the tool's wiki front page. The command `edgefx.openWiki` ("Open the EDGEfx Wiki") sits in `viewContainer/title`, a proposed menu that EDGEkit's next release (its main, 6b5845e) allows for the EDGE tools, each in its own header only. No `enabledApiProposals`, so publishing is unchanged; `vsce package` takes it. In VS Code and VSCodium the book does not show, and the editor logs an error for the entry; how visible that is there is not checked.
+
+**Before:** an EDGEkit build with 6b5845e (ask EDGEkit's session for one until its release), and EDGEfx from the F5 window or this build's VSIX.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Open EDGEfx's side bar | A book at the top, in the header beside EDGEfx's name, beside the **...** |
+| 2 | Point at it | **Open the EDGEfx Wiki** |
+| 3 | Press it | The browser opens https://edgemodders.ai/wiki/edgefx/ |
+| 4 | Look at the views below | Each view's own book is still there, and opens that view's page |
 
 ## Search and Filter
 

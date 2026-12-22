@@ -188,6 +188,12 @@
         "icon": "$(book)"
       },
       {
+        "command": "edgefx.openWiki",
+        "title": "Open the EDGEfx Wiki",
+        "category": "EDGEfx",
+        "icon": "$(book)"
+      },
+      {
         "command": "edgefx.desk.clone",
         "title": "Clone to the Desk...",
         "category": "EDGEfx",
@@ -963,6 +969,13 @@
         {
           "command": "edgefx.library.clearFilter",
           "when": "false"
+        }
+      ],
+      "viewContainer/title": [
+        {
+          "command": "edgefx.openWiki",
+          "when": "viewContainer == workbench.view.extension.edgefx",
+          "group": "navigation"
         }
       ]
     },

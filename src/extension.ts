@@ -4,7 +4,7 @@
 import * as vscode from 'vscode';
 import { EffectsView, type Node } from './effectsView.ts';
 import { Hub, type Shown } from './hub.ts';
-import { CREATE_URL, DOCS_URL, LIBRARY_URL, PLAY_URL, WORK_URL } from './links.ts';
+import { CREATE_URL, DOCS_URL, LIBRARY_URL, PLAY_URL, WIKI_URL, WORK_URL } from './links.ts';
 import { CreateView } from './createView.ts';
 import { EffectPage } from './page.ts';
 import { NotPlayed, requestFor, whereWords } from './play.ts';
@@ -301,6 +301,8 @@ export function activate(context: vscode.ExtensionContext): void {
     command('edgefx.installApp', (update?: unknown) => installInGame(update === true)),
     command('edgefx.connectAssistant', () => connectAssistant(context, out)),
     command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
+    // The book in the side bar's top header (viewContainer/title): shown by EDGEkit, which allows that menu for the EDGE tools.
+    command('edgefx.openWiki', () => vscode.env.openExternal(vscode.Uri.parse(WIKI_URL))),
     command('edgefx.docs.create', () => vscode.env.openExternal(vscode.Uri.parse(CREATE_URL))),
     command('edgefx.docs.desk', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-desk`))),
     command('edgefx.docs.project', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-project`))),
