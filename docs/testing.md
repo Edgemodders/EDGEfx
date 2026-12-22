@@ -157,7 +157,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 ## The wiki's book in the side bar's header
 
-**Build:** EDGEfx 0.1.1. The owner's idea, passed on by EDGEweb from EDGEkit's session on 2026-12-22: a book in each EDGE tool's top side bar header opens the tool's wiki front page. The command `edgefx.openWiki` ("Open the EDGEfx Wiki") sits in `viewContainer/title`, a proposed menu that EDGEkit's next release (its main, 6b5845e) allows for the EDGE tools, each in its own header only. No `enabledApiProposals`, so publishing is unchanged; `vsce package` takes it. In VS Code and VSCodium the book does not show, and the editor logs an error for the entry; how visible that is there is not checked.
+**Build:** EDGEfx 0.1.1. The owner's idea, passed on by EDGEweb from EDGEkit's session on 2026-12-22: a book in each EDGE tool's top side bar header opens the tool's wiki front page. The command `edgefx.openWiki` ("Open the EDGEfx Wiki") sits in `viewContainer/title`, a proposed menu that EDGEkit's next release (its main, 6b5845e) allows for the EDGE tools, each in its own header only. No `enabledApiProposals`, so publishing is unchanged; `vsce package` takes it. In VS Code and VSCodium the book does not show, and the editor logs an error for the entry; how visible that is there is not checked. Every book, this one and each view's, opens its page in the editor's own browser in a tab (`workbench.action.browser.open`; the owner's word to EDGEkit, 2026-12-22), and in the system browser where the editor has none.
 
 **Before:** an EDGEkit build with 6b5845e (ask EDGEkit's session for one until its release), and EDGEfx from the F5 window or this build's VSIX.
 
@@ -165,8 +165,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 |---|---|---|
 | 1 | Open EDGEfx's side bar | A book at the top, in the header beside EDGEfx's name, beside the **...** |
 | 2 | Point at it | **Open the EDGEfx Wiki** |
-| 3 | Press it | The browser opens https://edgemodders.ai/wiki/edgefx/ |
-| 4 | Look at the views below | Each view's own book is still there, and opens that view's page |
+| 3 | Press it | A tab of the editor opens https://edgemodders.ai/wiki/edgefx/, with its own **Open in External Browser** |
+| 4 | Press the book on the **Desk** view | Its page opens in a tab too, at The Desk |
 
 ## Search and Filter
 

@@ -15,6 +15,7 @@ How to keep it (the Edgemodders convention):
 - **Parts** on a copy's page: **Add Part...** adds a part, plain, from one of the game's effects or drawn from your words; **Add Light...** adds a light; **Starts at** sets when each part starts; **Remove** takes one away: https://edgemodders.github.io/EDGEfx/parts.html
 - The assistants' server has a twelfth tool, `fx_parts`, which does the same.
 - In EDGEkit, a book at the top of EDGEfx's side bar opens EDGEfx's wiki: https://edgemodders.ai/wiki/edgefx/
+- Every book, that one and each view's, opens its page in a tab of the editor, which has its own **Open in External Browser**. An editor without a browser of its own opens the system browser, as before.
 - **Filter...**, the funnel on top of every view (Effects, Desk, Project, Library), narrows what it shows to the rows with your words as typed in their name or path, and keeps their folders. It stays on until **Clear the Filter**, and the view's header says so.
 
 **Changed**

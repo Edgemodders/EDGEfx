@@ -111,7 +111,7 @@ On the Desk an effect's path in the game's files is `edgefx\<name>.effect`, or `
 | The plus | **Clone to the Desk...**: asks which of the game's effects |
 | **Run Game in a Tab** | Shows when your REDcode can run the game in a tab ([Play it in the game](play.html)) |
 | **Stop What Plays in the Game** | Shows while something plays |
-| The book | Opens this page |
+| The book | Opens this page, in a tab of the editor |
 | **Connect an Assistant (MCP)...**, in the `...` menu | Lets an AI assistant work with your effects ([Assistants](assistants.html)) |
 
 ## The Project

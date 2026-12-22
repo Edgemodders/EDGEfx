@@ -24,6 +24,19 @@ import { deskItems } from './work/items.ts';
 import { game } from './redcode.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
+/**
+ * Opens a page of EDGEfx's docs or wiki in the editor's own browser, in a tab with its own "Open in External Browser"
+ * (the owner's word, 2026-12-22, for every EDGE tool's books); in the system browser where the editor has none, as an
+ * older VS Code or EDGEkit in a web browser.
+ */
+async function openPage(url: string): Promise<void> {
+  try {
+    await vscode.commands.executeCommand('workbench.action.browser.open', url);
+  } catch {
+    await vscode.env.openExternal(vscode.Uri.parse(url));
+  }
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const hub = new Hub(context);
   const out = vscode.window.createOutputChannel('EDGEfx');
@@ -107,7 +120,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const put = e.why === 'olderApp' ? 'Update App' : 'Install App';
     const buttons = e.why === 'noApp' || e.why === 'olderApp' ? [put, how] : e.why === 'failed' ? [] : [how];
     const pressed = await vscode.window.showWarningMessage(text, ...buttons);
-    if (pressed === how) void vscode.env.openExternal(vscode.Uri.parse(PLAY_URL));
+    if (pressed === how) void openPage(PLAY_URL);
     if (pressed === put) await vscode.commands.executeCommand('edgefx.installApp', e.why === 'olderApp');
   };
 
@@ -300,13 +313,13 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     command('edgefx.installApp', (update?: unknown) => installInGame(update === true)),
     command('edgefx.connectAssistant', () => connectAssistant(context, out)),
-    command('edgefx.openDocs', () => vscode.env.openExternal(vscode.Uri.parse(DOCS_URL))),
+    command('edgefx.openDocs', () => openPage(DOCS_URL)),
     // The book in the side bar's top header (viewContainer/title): shown by EDGEkit, which allows that menu for the EDGE tools.
-    command('edgefx.openWiki', () => vscode.env.openExternal(vscode.Uri.parse(WIKI_URL))),
-    command('edgefx.docs.create', () => vscode.env.openExternal(vscode.Uri.parse(CREATE_URL))),
-    command('edgefx.docs.desk', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-desk`))),
-    command('edgefx.docs.project', () => vscode.env.openExternal(vscode.Uri.parse(`${WORK_URL}#the-project`))),
-    command('edgefx.docs.library', () => vscode.env.openExternal(vscode.Uri.parse(LIBRARY_URL))),
+    command('edgefx.openWiki', () => openPage(WIKI_URL)),
+    command('edgefx.docs.create', () => openPage(CREATE_URL)),
+    command('edgefx.docs.desk', () => openPage(`${WORK_URL}#the-desk`)),
+    command('edgefx.docs.project', () => openPage(`${WORK_URL}#the-project`)),
+    command('edgefx.docs.library', () => openPage(LIBRARY_URL)),
   );
 }
 
