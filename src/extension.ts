@@ -26,15 +26,14 @@ import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNod
 
 /**
  * Opens a page of EDGEfx's docs or wiki in the editor's own browser, in a tab with its own "Open in External Browser"
- * (the owner's word, 2026-12-22, for every EDGE tool's books); in the system browser where the editor has none, as an
- * older VS Code or EDGEkit in a web browser.
+ * (the owner's word, 2026-12-22, for every EDGE tool's books); else in VS Code's Simple Browser, still a tab (an older
+ * VS Code, VSCodium: EDGEhack's way); in the system browser only where the editor has neither.
  */
 async function openPage(url: string): Promise<void> {
-  try {
-    await vscode.commands.executeCommand('workbench.action.browser.open', url);
-  } catch {
-    await vscode.env.openExternal(vscode.Uri.parse(url));
+  for (const command of ['workbench.action.browser.open', 'simpleBrowser.show']) {
+    try { await vscode.commands.executeCommand(command, url); return; } catch { /* not in this editor: the next way */ }
   }
+  await vscode.env.openExternal(vscode.Uri.parse(url));
 }
 
 export function activate(context: vscode.ExtensionContext): void {
