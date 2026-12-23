@@ -172,7 +172,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 ## Search and Filter
 
-**Build:** EDGEfx 0.1.1. The rule for every EDGE tool's side bar views (EDGEweb's CLAUDE.md, Conventions, "Search and Filter"; the owner's word, 2026-12-20): Search decides what is in a view, Filter narrows whatever it shows. **Find an Effect** became **Search...** and **Show All Effects** **Clear the Search**; every view has **Filter...** and **Clear the Filter**.
+**Build:** EDGEfx 0.1.1. The rule for every EDGE tool's side bar views (EDGEweb's CLAUDE.md, Conventions, "Search and Filter"; the owner's word, 2026-12-20, and on 2026-12-23 one Clear button with the clear-all icon for every Clear, the filter's first): Search decides what is in a view, Filter narrows whatever it shows. **Find an Effect** became **Search...** and **Show All Effects** **Clear the Search**; every view has **Filter...** and **Clear the Filter**.
 
 **By script, 2026-12-20:** 129 unit tests, among them the filter's own; `npm run smoke` presses Search..., Filter... and Clear the Filter on Effects, and Filter... and Clear the Filter on the Desk with a folder.
 
@@ -181,11 +181,11 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | | Do | Should see |
 |---|---|---|
 | 1 | Point at the Effects view | Its title has the magnifier, **Search...**, and the funnel, **Filter...** |
-| 2 | **Search...** `lib fire medium` | 4 effects; the header says `4 with "lib fire medium"`, and **Clear the Search** shows |
-| 3 | **Filter...** `badlands` | Only `lib_fire_medium_badlands`, still under Fire; the header adds `filter "badlands": 1`; the filled funnel, **Clear the Filter**, shows |
-| 4 | **Clear the Search** | The filter stays: every effect with `badlands` in its name or path |
+| 2 | **Search...** `lib fire medium` | 4 effects; the header says `4 with "lib fire medium"`, and one Clear button shows (the clear-all icon): **Clear the Search** |
+| 3 | **Filter...** `badlands` | Only `lib_fire_medium_badlands`, still under Fire; the header adds `filter "badlands": 1`; still one Clear button, the same icon, now **Clear the Filter** |
+| 4 | Press that Clear | The filter goes and the search's 4 are back; the Clear button is **Clear the Search** again. (**EDGEfx: Clear the Search** in the Command Palette clears the search alone, the filter staying) |
 | 5 | **Filter...** `nothing has this` | One line: no effect has those words in its name or path, and Clear the Filter shows them all |
-| 6 | **Clear the Filter** on Effects; then on the Desk, **Filter...** a word of one of its effects | The whole list again; on the Desk only that effect, inside its folder, which is open |
+| 6 | Press Clear twice on Effects; then on the Desk, **Filter...** a word of one of its effects | The whole list again; on the Desk only that effect, inside its folder, which is open, and the Desk's Clear has the same icon |
 
 ## Play Live, lit in any theme
 

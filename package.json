@@ -103,7 +103,7 @@
         "command": "edgefx.showAll",
         "title": "Clear the Search",
         "category": "EDGEfx",
-        "icon": "$(search-stop)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgefx.effects.filter",
@@ -115,7 +115,7 @@
         "command": "edgefx.effects.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgefx.desk.filter",
@@ -127,7 +127,7 @@
         "command": "edgefx.desk.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgefx.project.filter",
@@ -139,7 +139,7 @@
         "command": "edgefx.project.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgefx.library.filter",
@@ -151,7 +151,7 @@
         "command": "edgefx.library.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "edgefx.play",
@@ -430,8 +430,8 @@
         },
         {
           "command": "edgefx.showAll",
-          "when": "view == edgefx.effects && edgefx.finding",
-          "group": "navigation@1.2"
+          "when": "view == edgefx.effects && edgefx.finding && !edgefx.filtering.effects",
+          "group": "navigation@1.6"
         },
         {
           "command": "edgefx.stop",

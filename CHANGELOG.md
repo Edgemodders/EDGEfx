@@ -20,7 +20,7 @@ How to keep it (the Edgemodders convention):
 
 **Changed**
 
-- **Find an Effect** is now **Search...**, and **Show All Effects** is **Clear the Search**, as in every EDGE tool. A filter narrows the search's hits, and clearing one keeps the other.
+- **Find an Effect** is now **Search...**, and **Show All Effects** is **Clear the Search**, as in every EDGE tool. A filter narrows the search's hits, and clearing one keeps the other. Every Clear is one button with the same icon as in the other EDGE tools: with a filter and a search both on, it clears the filter first, then the search.
 
 **Fixed**
 
