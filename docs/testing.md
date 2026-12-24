@@ -35,7 +35,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The page's buttons](#the-pages-buttons) | In VS Code | The owner on 0.0.15, 2026-12-19: "The buttons look good." A faster blink and no inner shadow, at their word, in 0.0.16; one quick flash on the click and no working state, in 0.0.17. **Pass**, 2026-12-19: "the click feels right" |
 | [Assistants (MCP)](#assistants-mcp) | With Claude Code | Pass for nine tools, 2026-12-19, the owner's run: "Sitting 6 all worked", and the game's log shows the assistant's play. `fx_create`, added in 0.0.27, passed on 0.0.29, and `fx_picture` in the three small ones on 2026-12-20 (step 3) |
 | [Check the packed copy](#check-the-packed-copy) | In VS Code | Pass. Steps 1 to 3 by script, in EDGEweb's nightly run of 2026-12-19 on 0.0.30. Step 4, the report's words, was a no on that build; written anew, and a yes from the owner on 2026-12-20 |
-| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19) |
+| [Signs in the air: a line that stays where the effect has been](#signs-in-the-air) | In the game | Pass: the shapes and V's hand on 0.2.0 (2026-12-17), lifting the pen and the 2 s line on 0.3.0 (2026-12-19). The owner's clip on the fingertip: built 2026-12-24, not run |
 | [P-F, files: written back with nothing lost](#p-f-files-written-back-with-nothing-lost) | Files only | Pass, 2026-12-15 |
 | [P-F, play: a changed effect plays changed](#p-f-play-and-p-p-the-probe-in-the-game) | In the game | Pass for one spark, 2026-12-15. The game plays the packed copy |
 | The skeleton, 0.0.1: installs, and its side bar opens | In a VS Code of its own, by script | Pass, 2026-12-15, VS Code 1.150.0: 6 of 6 checks |
@@ -692,6 +692,23 @@ A probe for an idea of the owner's, for a mod of theirs: V draws a sign in the a
 **The third run, 2026-12-19, the owner's, on 0.3.0: passed.** The log has neon on the hand, the pen lifted 8 s later, and the 2 s line. So there are two ways to end a line and leave it standing: a switch from outside (`SetBlackboardValue` on a value the emitter's birth rate is multiplied by), and an emitter that runs once for a set time.
 
 **What it means for a mod:** a sign can be drawn by V's own animation, with an effect attached to a slot on the hand. Next: the tip of the index finger (bone `RightHandIndex3`), and an animation from the owner.
+
+### The owner's clip, on the fingertip
+
+**Built 2026-12-24.** The owner's clip `draw_test` (project Finger Draw Test, made in REDcode from words, on V's woman skeleton, 4.97 s): V reaches out and draws a triangle with her fingertip. Read from the clip's model: the fingertip's triangle runs from about 1.9 to 3.4 s; the owner's timing is **2.0 s to 3.33 s**. Playing a clip on V with REDnode's workspot call was proven in the REDcode and EDGEanim session.
+
+The probe's `tools/build-finger.mjs` makes `edgefx_finger.archive`: the clip at `finger_draw_test\anims\draw_test\draw_test.anims`, and five effects (neon, two lightnings, fire in two) whose particles start 2.0 s into a timeline with no loop and draw for 1.33 s, once, then live 10 s. The app `edgefx-finger` (the probe's development folder) writes a workspot on V's skeleton with the clip, plays it on V, and starts the line with her. Two ways: **on the fingertip**, attached to the slot `fx_right_hand` shifted to the fingertip as V's live bones give it just before the drawing (the way a mod would ship); and **following**, the app moving the line to the fingertip as fast as the bones answer (a check that cannot be off by the slot's turn).
+
+**Before:** the game with REDnode, a save with V (woman's body) standing in the open with room in front of her. In the Mod Manager (F10), switch on **EDGEfx finger drawing**, allow its permissions, and open its window.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | **Add the test archive** | The log: 1 swapped in |
+| 2 | **Neon: on the fingertip** | V reaches out and draws a triangle. The log: attached, with the shift. **Look:** does a neon line follow her fingertip through the triangle, from when it starts to when it closes? |
+| 3 | Watch for 10 s | **Look:** does the triangle stay where it was drawn, and not follow her hand away after 3.33 s? |
+| 4 | **Stop V**, then **Neon: following** | The same triangle. **Look:** is this line on the fingertip too, and in the same place as in step 2? |
+| 5 | **Stop V**, then each of **Lightning 1**, **Lightning 2** and **Fire: on the fingertip**, with **Stop V** between | **Look:** which looks do you like for the mod? |
+| 6 | **Clear**, **Stop V** | The lines are gone and V walks again |
 
 | | Do | Should see |
 |---|---|---|
