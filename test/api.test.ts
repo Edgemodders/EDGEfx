@@ -45,6 +45,8 @@ test('create, change and play refuse in words, before anything is written', asyn
     await assert.rejects(noGame.create({ name: 'a', start: 'fire', picture: { file: 'x.png', columns: 8, rows: 8 }, into: T }), /own pictures: a picture goes with a plain start/);
     await assert.rejects(noGame.create({ name: 'a', start: 'once', into: 'relative\\folder' }), /must be a full path/);
     await assert.rejects(noGame.create({ name: 'a', start: 'once', into: T }), /EDGEfx cannot read the game's files: REDcode is not installed\./);
+    // A name with no letter from A to Z or digit is refused in words, not made "<name> 2" (EDGEfactory's reading).
+    await assert.rejects(noGame.create({ name: '名前', start: 'once', into: T }), /at least one letter from A to Z or a digit/);
     await assert.rejects(noGame.change(path.join(T, 'a.effect'), [], T), /at least one change/);
     await assert.rejects(noGame.change(path.join(T, 'a.effect'), [{ what: 'size' }], T), /needs times/);
     await assert.rejects(noGame.change(path.join(T, 'a.effect'), [{ what: 'size', times: 2 }], T), /not an effect EDGEfx made/);

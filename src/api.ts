@@ -15,7 +15,7 @@ import { NotPlayed, type PlayRequest, type Played, requestFor, whereWords } from
 import { applyChanges, colour, said } from './work/changeIt.ts';
 import { copyEffect } from './work/copy.ts';
 import { STARTS } from './work/create.ts';
-import { deskPath, freeName, newOnDesk } from './work/items.ts';
+import { deskPath, freeName, nameProblem, newOnDesk } from './work/items.ts';
 import { type Bridge, createOnDesk, gamePathOf } from './work/makeIt.ts';
 import { readPng, writePng } from './work/png.ts';
 import { prepare } from './work/tryIt.ts';
@@ -120,8 +120,10 @@ export function makeApi(needs: Needs, version: string): EdgefxApi {
       if (a.picture && start.path) throw new Error(`${start.label} is a copy of the game's effect, with its own pictures: a picture goes with a plain start (${STARTS.filter((s) => !s.path).map((s) => s.id).join(', ')}).`);
       if (a.picture && !fs.existsSync(a.picture.file)) throw new Error(`There is no picture at ${a.picture.file}.`);
       const seconds = a.seconds ?? 2;
-      const { bridge, dir } = await reach();
       const name = freeName(a.name?.trim() || start.label.replace(',', ''), into); // a result is never written over
+      const wrong = nameProblem(name, into); // a name with nothing usable in it, said before the game is asked
+      if (wrong) throw new Error(wrong);
+      const { bridge, dir } = await reach();
       try {
         const picture = a.picture;
         const { item, note } = await createOnDesk(bridge, {

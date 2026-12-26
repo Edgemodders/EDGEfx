@@ -134,13 +134,19 @@ export function nameProblem(name: string, root = deskRoot(), folder = ''): strin
   return undefined;
 }
 
-/** The name, or the first free one after it: "<name> 2", then 3 and so on. */
+/**
+ * The name, or the first free one after it: "<name> 2", then 3 and so on. A name with no letter from A to Z or digit
+ * comes back as it is, for nameProblem to refuse in words: its number alone would become the file's name ("名前 2" is
+ * 2.effect.asset), which EDGEfactory found by reading.
+ */
 export function freeName(name: string, root = deskRoot(), folder = ''): string {
+  if (!safeId(name)) return name;
   for (let n = 1; ; n++) { const to = n === 1 ? name : `${name} ${n}`; if (!nameProblem(to, root, folder)) return to; }
 }
 
-/** A free name for a copy: "<name> copy", then "copy 2" and so on. */
+/** A free name for a copy: "<name> copy", then "copy 2" and so on. A name with nothing usable in it: as freeName. */
 export function copyName(name: string, root = deskRoot(), folder = ''): string {
+  if (!safeId(name)) return name;
   for (let n = 1; ; n++) { const to = `${name} copy${n === 1 ? '' : ` ${n}`}`; if (!nameProblem(to, root, folder)) return to; }
 }
 
