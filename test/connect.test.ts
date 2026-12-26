@@ -59,7 +59,10 @@ test('how each reaches EDGEfx: for every session, in this folder only, or throug
     write(path.join(dir, '.mcp.json'), { mcpServers: { edgefx: {} } });
     assert.equal(pluginWith(home, 'edgefx'), 'plugin:edge:edgefx', 'servers in a file the manifest names');
     const [withPlugin] = await findAssistants(home, commands(['claude']).run);
-    assert.match(stateOf(withPlugin), /connected by the EDGE plugin \(plugin:edge:edgefx\)/);
+    assert.match(stateOf(withPlugin), /connected twice: by the EDGE plugin \(plugin:edge:edgefx\) and by an entry of its own/, 'its own entry is in .claude.json too');
+    write(path.join(home, '.claude.json'), {});
+    const [pluginOnly] = await findAssistants(home, commands(['claude']).run);
+    assert.equal(stateOf(pluginOnly), 'connected by the EDGE plugin (plugin:edge:edgefx)');
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
@@ -88,6 +91,17 @@ test('connecting refuses, and says why: a plugin has it, a %VARIABLE% path, no c
   const c = commands(['claude']);
   const plugin = await connect({ id: 'claude', name: 'Claude Code', cli: true, connected: { user: false, here: false, plugin: 'plugin:edge:edgefx' } }, c.run, NODE, FILE);
   assert.ok(!plugin.ok && /already connects EDGEfx to Claude Code \(plugin:edge:edgefx\)/.test(plugin.said) && /run every tool twice/.test(plugin.said));
+  // Connected twice, by the plugin and by an entry of its own: said, and the remove line only offered to copy.
+  const twice = { id: 'claude' as const, name: 'Claude Code', cli: true, connected: { user: true, here: false, plugin: 'plugin:edge:edgefx' } };
+  assert.match(stateOf(twice), /^connected twice: by the EDGE plugin \(plugin:edge:edgefx\) and by an entry of its own$/);
+  const both = await connect(twice, c.run, NODE, FILE);
+  assert.ok(!both.ok && /runs twice/.test(both.said) && /Nothing was changed/.test(both.said));
+  assert.equal(both.copy, 'claude mcp remove --scope user edgefx');
+  const hereToo = { ...twice, connected: { user: false, here: true, plugin: 'plugin:edge:edgefx' } };
+  assert.match(stateOf(hereToo), /and by an entry of its own in this folder$/);
+  const local = await connect(hereToo, c.run, NODE, FILE, 'E:\\Mods\\Proj');
+  assert.equal(local.copy, 'claude mcp remove --scope local edgefx');
+  assert.match(local.said, /\(in this folder\)/);
   const percent = await connect({ id: 'codex', name: 'Codex', cli: true, connected: { user: false, here: false } }, c.run, NODE, '%LOCALAPPDATA%\\EDGEfx\\server\\edgefx-mcp.cjs');
   assert.ok(!percent.ok && /unexpanded variable/.test(percent.said));
   const none = await connect({ id: 'claude', name: 'Claude Code', cli: false, connected: { user: false, here: false } }, c.run, NODE, FILE);

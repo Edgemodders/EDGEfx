@@ -65,6 +65,7 @@ export async function findAssistants(home: string, run: Run, folder?: string): P
 
 /** What a row says of how EDGEfx reaches the assistant now. */
 export function stateOf(a: Assistant): string {
+  if (a.connected.plugin && (a.connected.user || a.connected.here)) return `connected twice: by the EDGE plugin (${a.connected.plugin}) and by an entry of its own${a.connected.user ? '' : ' in this folder'}`;
   if (a.connected.plugin) return `connected by the EDGE plugin (${a.connected.plugin})`;
   if (a.connected.user) return 'connected';
   if (a.connected.here) return 'connected in this folder only';
@@ -80,7 +81,17 @@ export function addLine(id: Assistant['id'], runner: { command: string; env: Rec
   return ['codex mcp add', SERVER, ...env.map(([k, v]) => `--env ${k}=${v}`), '--', quote(runner.command), quote(file)].join(' ');
 }
 
-export type Outcome = { ok: boolean; said: string; line: string; removed: string[] };
+/** `copy`: a line for the modder to copy and run, when the right step is theirs to take. */
+export type Outcome = { ok: boolean; said: string; line: string; removed: string[]; copy?: string };
+
+/**
+ * The lines that take away an assistant's own entries for the server, beside a plugin that carries it: never run by
+ * EDGEfx, since some keep their own on purpose (a newer server than the plugin's, while developing it).
+ */
+export function removeLines(a: Assistant): string[] {
+  if (a.id !== 'claude') return a.connected.user ? [`codex mcp remove ${SERVER}`] : [];
+  return [...(a.connected.user ? [`claude mcp remove --scope user ${SERVER}`] : []), ...(a.connected.here ? [`claude mcp remove --scope local ${SERVER}`] : [])];
+}
 
 /**
  * Connects one assistant: takes away EDGEfx's earlier registrations (Claude Code's in this folder too), then adds it
@@ -89,7 +100,14 @@ export type Outcome = { ok: boolean; said: string; line: string; removed: string
  */
 export async function connect(a: Assistant, run: Run, runner: { command: string; env: Record<string, string> }, file: string, folder?: string): Promise<Outcome> {
   const line = addLine(a.id, runner, file);
-  if (a.connected.plugin) return { ok: false, line, removed: [], said: `The EDGE plugin already connects EDGEfx to ${a.name} (${a.connected.plugin}). A registration of EDGEfx's own beside it would run every tool twice, so none was added.` };
+  if (a.connected.plugin) {
+    const extra = removeLines(a);
+    if (!extra.length) return { ok: false, line, removed: [], said: `The EDGE plugin already connects EDGEfx to ${a.name} (${a.connected.plugin}). A registration of EDGEfx's own beside it would run every tool twice, so none was added.` };
+    return {
+      ok: false, line, removed: [], copy: extra.join(' && '),
+      said: `EDGEfx is connected to ${a.name} twice: by the EDGE plugin (${a.connected.plugin}) and by an entry of its own${a.connected.user ? '' : ' in this folder'}, so every tool runs twice. Nothing was changed. To keep only the plugin's, run: ${extra.join(' && ')}${a.connected.here ? ' (in this folder)' : ''}. Keep your own only if you mean to, such as a newer server than the plugin's.`,
+    };
+  }
   if (/%[^%\s]+%/.test(file) || /%[^%\s]+%/.test(runner.command)) return { ok: false, line, removed: [], said: `The server's path has an unexpanded variable in it (${file}), which ${a.name} could not run. Copy the command and put the real path in.` };
   if (!a.cli) return { ok: false, line, removed: [], said: `${a.name}'s ${a.id} command isn't on the PATH${a.id === 'claude' ? " (Claude Code's VS Code extension keeps its own)" : ''}. Copy the command and run it where ${a.name} works.` };
   const removed: string[] = [];

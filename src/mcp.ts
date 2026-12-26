@@ -102,7 +102,9 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
     ...found.map((a): Row => ({
       label: `$(plug) Connect ${a.name}`,
       description: stateOf(a),
-      detail: a.connected.plugin
+      detail: a.connected.plugin && (a.connected.user || a.connected.here)
+        ? `Every tool runs twice. Pick it for the line that removes EDGEfx's own entry, leaving the plugin's.`
+        : a.connected.plugin
         ? `Nothing to do: the plugin brings EDGEfx's tools to ${a.name}. A second registration would run every tool twice.`
         : `Registers EDGEfx for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session${a.id === "claude" ? ", in your WolvenKit project's folder for its effects" : ""}.`,
       act: "connect", who: a,
@@ -142,7 +144,12 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
     return;
   }
   if (a.connected.plugin) {
-    void vscode.window.showInformationMessage(result.said);
+    if (!result.copy) {
+      void vscode.window.showInformationMessage(result.said);
+      return;
+    }
+    // Connected twice: the modder's own entry is theirs to remove, so the line is only copied.
+    if ((await vscode.window.showWarningMessage(`EDGEfx: ${result.said}`, "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
     return;
   }
   const choice = await vscode.window.showWarningMessage(`EDGEfx: ${result.said}`, "Copy the Command", "Show Log");
