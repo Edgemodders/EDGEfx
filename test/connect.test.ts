@@ -162,6 +162,28 @@ test('a settings file that is not plain JSON is left as it is, with the entry to
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
+test('a settings file that cannot be written is left as it was, said in words, with no backup or temporary file left', async () => {
+  const home = scratch();
+  const file = path.join(home, '.cursor', 'mcp.json');
+  try {
+    write(file, { mcpServers: { pencil: {} } });
+    fs.chmodSync(file, 0o444); // read-only: the rename over it fails (EPERM on Windows)
+    const [cursor] = await findAssistants(home, commands([]).run);
+    const r = await connect(cursor, commands([]).run, NODE, FILE, undefined, 's');
+    assert.ok(!r.ok && /was not changed/.test(r.said) && /"mcpServers"/.test(r.copy ?? ''), r.said);
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { mcpServers: { pencil: {} } });
+    assert.deepEqual(fs.readdirSync(path.dirname(file)), ['mcp.json']);
+    fs.chmodSync(file, 0o644);
+
+    // A folder in the file's place: refused in words too.
+    const gemini = path.join(home, '.gemini', 'settings.json');
+    fs.mkdirSync(gemini, { recursive: true });
+    const g = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'gemini')!;
+    const r2 = await connect(g, commands([]).run, NODE, FILE, undefined, 's');
+    assert.ok(!r2.ok && /was not changed/.test(r2.said), r2.said);
+  } finally { try { fs.chmodSync(file, 0o644); } catch { /* gone */ } fs.rmSync(home, { recursive: true, force: true }); }
+});
+
 test("the tool's name in front of a message, once", () => {
   assert.equal(titled('EDGEfx is connected to Claude Code twice.'), 'EDGEfx is connected to Claude Code twice.');
   assert.equal(titled("Codex didn't take the server."), "EDGEfx: Codex didn't take the server.");

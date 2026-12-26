@@ -152,6 +152,21 @@ export function addLine(id: Assistant['id'], runner: { command: string; env: Rec
  */
 function writeEntry(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string): Outcome {
   const config = a.config!;
+  const temp = `${config}.edgefx-${process.pid}.tmp`;
+  let backup: string | undefined;
+  try {
+    return writeEntryIn(a, entry, copy, stamp, temp, (b) => { backup = b; });
+  } catch (e) {
+    // Read-only, held by the app or a virus scanner (EPERM, EBUSY), or a folder in its place: the file stays as it was.
+    fs.rmSync(temp, { force: true });
+    if (backup) fs.rmSync(backup, { force: true });
+    const why = e instanceof Error ? e.message.replace(/^[A-Z]+: /, '') : String(e);
+    return { ok: false, line: copy, removed: [], copy, said: `${config} was not changed: ${why}. If ${a.name} is open, close it and try again, or copy EDGEfx's entry and add it there yourself.` };
+  }
+}
+
+function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string, temp: string, keptAt: (backup: string) => void): Outcome {
+  const config = a.config!;
   const app = fileApp(a.id)!;
   let json: Record<string, any> = {};
   if (fs.existsSync(config)) {
@@ -167,10 +182,9 @@ function writeEntry(a: Assistant, entry: Record<string, unknown>, copy: string, 
   }
   const had = !!json[key]?.[SERVER];
   let backup: string | undefined;
-  if (fs.existsSync(config)) { backup = `${config}.${stamp}.edgefx-backup`; fs.copyFileSync(config, backup); }
+  if (fs.existsSync(config)) { backup = `${config}.${stamp}.edgefx-backup`; fs.copyFileSync(config, backup); keptAt(backup); }
   json[key] = { ...(json[key] ?? {}), [SERVER]: entry };
   fs.mkdirSync(path.dirname(config), { recursive: true });
-  const temp = `${config}.edgefx-${process.pid}.tmp`;
   fs.writeFileSync(temp, `${JSON.stringify(json, null, 2)}\n`);
   fs.renameSync(temp, config);
   return {
