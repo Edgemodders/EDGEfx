@@ -29,5 +29,22 @@
   <span>EDGEFX &middot; AN EDGE TOOL FOR VS CODE &middot; MIT</span>
 </footer>
 
+<script>
+  // The bar's height, for scroll-padding-top (hud.css): it wraps to more lines in a narrow tab, such as the editor's.
+  // Then the heading the address names is shown again, since the first jump came before the height was known.
+  (() => {
+    const bar = document.querySelector('.bar');
+    if (!bar) return;
+    const measure = () => document.documentElement.style.setProperty('--bar', `${bar.offsetHeight}px`);
+    measure();
+    new ResizeObserver(measure).observe(bar);
+    const go = () => {
+      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+    };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  })();
+</script>
+
 </body>
 </html>
