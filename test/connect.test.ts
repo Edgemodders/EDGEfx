@@ -105,6 +105,63 @@ test('claude and codex are found where their installers put them when the PATH d
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
+test('the apps are found by their settings folder, and connected by an entry written into their own file', async () => {
+  const home = scratch();
+  try {
+    fs.mkdirSync(path.join(home, 'AppData', 'Roaming', 'Claude'), { recursive: true });
+    write(path.join(home, 'AppData', 'Roaming', 'Claude', 'claude_desktop_config.json'), { mcpServers: {}, preferences: { x: 1 } });
+    write(path.join(home, '.gemini', 'settings.json'), { mcpServers: { pencil: { command: 'p', args: [], env: {} } }, theme: 'dark' });
+    fs.mkdirSync(path.join(home, '.cursor'));
+    write(path.join(home, '.codeium', 'windsurf', 'mcp_config.json'), { mcpServers: { edgefx: { command: 'old', args: ['old.cjs'] } } });
+    write(path.join(home, '.config', 'opencode', 'opencode.json'), { $schema: 'https://opencode.ai/config.json', mcp: { pencil: { type: 'local', command: ['p'], enabled: true } } });
+    const found = await findAssistants(home, commands([]).run);
+    assert.deepEqual(found.map((a) => [a.id, stateOf(a)]), [['desktop', ''], ['gemini', ''], ['cursor', ''], ['windsurf', 'connected'], ['opencode', '']]);
+
+    const by = (id: string) => found.find((a) => a.id === id)!;
+    const c = commands([]);
+    const desktop = await connect(by('desktop'), c.run, NODE, FILE, undefined, '20261226120000');
+    assert.ok(desktop.ok && /Quit Claude Desktop/.test(desktop.said) && /claude_desktop_config\.json\.20261226120000\.edgefx-backup/.test(desktop.said));
+    const desktopFile = path.join(home, 'AppData', 'Roaming', 'Claude', 'claude_desktop_config.json');
+    assert.deepEqual(JSON.parse(fs.readFileSync(desktopFile, 'utf8')), { mcpServers: { edgefx: { command: 'node', args: [FILE] } }, preferences: { x: 1 } });
+    assert.deepEqual(JSON.parse(fs.readFileSync(`${desktopFile}.20261226120000.edgefx-backup`, 'utf8')), { mcpServers: {}, preferences: { x: 1 } }, 'the file as it was, kept');
+
+    await connect(by('gemini'), c.run, { command: 'C:\\Code\\Code.exe', env: { ELECTRON_RUN_AS_NODE: '1' } }, FILE, undefined, 's');
+    const gemini = JSON.parse(fs.readFileSync(path.join(home, '.gemini', 'settings.json'), 'utf8'));
+    assert.deepEqual(gemini.mcpServers.edgefx, { command: 'C:\\Code\\Code.exe', args: [FILE], env: { ELECTRON_RUN_AS_NODE: '1' } });
+    assert.ok(gemini.mcpServers.pencil && gemini.theme === 'dark', 'every other entry stays');
+
+    const cursor = await connect(by('cursor'), c.run, NODE, FILE, undefined, 's');
+    assert.ok(cursor.ok && !/kept beside it/.test(cursor.said), 'a new file: nothing to keep');
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.cursor', 'mcp.json'), 'utf8')), { mcpServers: { edgefx: { command: 'node', args: [FILE] } } });
+
+    const windsurf = await connect(by('windsurf'), c.run, NODE, FILE, undefined, 's');
+    assert.deepEqual(windsurf.removed, ['its earlier entry, replaced']);
+
+    await connect(by('opencode'), c.run, NODE, FILE, undefined, 's');
+    const open = JSON.parse(fs.readFileSync(path.join(home, '.config', 'opencode', 'opencode.json'), 'utf8'));
+    assert.deepEqual(open.mcp.edgefx, { type: 'local', command: ['node', FILE], enabled: true }, "OpenCode's own shape: the command as a list");
+    assert.ok(open.mcp.pencil && open.$schema);
+    assert.deepEqual(c.ran, [], 'no command was run for any app');
+    assert.equal(stateOf((await findAssistants(home, commands([]).run)).find((a) => a.id === 'opencode')!), 'connected');
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('a settings file that is not plain JSON is left as it is, with the entry to copy', async () => {
+  const home = scratch();
+  try {
+    const file = path.join(home, '.config', 'opencode', 'opencode.jsonc');
+    write(file, '{\n  // mine\n  "mcp": {}\n}\n');
+    const [open] = await findAssistants(home, commands([]).run);
+    assert.equal(open.config, file, 'opencode.jsonc when there is no opencode.json');
+    const r = await connect(open, commands([]).run, NODE, FILE, undefined, 's');
+    assert.ok(!r.ok && /not plain JSON/.test(r.said) && /"mcp"/.test(r.copy ?? ''));
+    assert.equal(fs.readFileSync(file, 'utf8'), '{\n  // mine\n  "mcp": {}\n}\n');
+    assert.deepEqual(fs.readdirSync(path.dirname(file)), ['opencode.jsonc'], 'no backup, no temporary file');
+    const percent = await connect(open, commands([]).run, NODE, '%LOCALAPPDATA%\\x.cjs', undefined, 's');
+    assert.ok(!percent.ok && /unexpanded variable/.test(percent.said));
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
 test("the tool's name in front of a message, once", () => {
   assert.equal(titled('EDGEfx is connected to Claude Code twice.'), 'EDGEfx is connected to Claude Code twice.');
   assert.equal(titled("Codex didn't take the server."), "EDGEfx: Codex didn't take the server.");

@@ -1,9 +1,11 @@
 // Which assistants this PC has, and whether each already reaches EDGEfx's MCP server: for "Connect an Assistant
 // (MCP)...", one "Connect ..." row for each assistant found (the owner's yes, 2026-12-26, for every EDGE tool; EDGEfx is
-// the pattern). Claude Code and Codex for now, each through its own command. EDGEchat's point: when an installed,
-// enabled Claude Code plugin already carries the server, a registration of our own beside it runs every tool twice, so
-// we say so and add none. No VS Code imports: the home folder and the way a command runs are given, so the tests use a
-// scratch home and stand-in commands, never the owner's real settings.
+// the pattern). Claude Code and Codex through their own commands; Claude Desktop, Gemini CLI, Cursor, Windsurf and
+// OpenCode by an entry written into their own settings file, after a backup, every other entry kept (the owner's yes,
+// 2026-12-26). EDGEchat's point: when an installed, enabled Claude Code plugin already carries the server, a
+// registration of our own beside it runs every tool twice, so we say so and add none. No VS Code imports: the home
+// folder and the way a command runs are given, so the tests use a scratch home and stand-in commands, never the
+// owner's real settings.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -12,14 +14,29 @@ export type Run = (line: string, cwd?: string) => Promise<{ ok: boolean; out: st
 
 export const SERVER = 'edgefx';
 
+type CommandId = 'claude' | 'codex';
+type FileId = 'desktop' | 'gemini' | 'cursor' | 'windsurf' | 'opencode';
+
 export type Assistant = {
-  id: 'claude' | 'codex';
+  id: CommandId | FileId;
   name: string;
-  /** Its command answered on the PATH. Without it the row can only copy the command. */
+  /** Its command answered on the PATH. Without it the row can only copy the command. An app by its file: true. */
   cli: boolean;
   /** How EDGEfx reaches it now. */
   connected: { user: boolean; here: boolean; plugin?: string };
+  /** For an app connected by its settings file: that file. */
+  config?: string;
 };
+
+/** The apps connected through their own settings file: where it is, its shape, and how the app takes a new entry. */
+const FILE_APPS: { id: FileId; name: string; folder: (home: string) => string; file: string; next: string }[] = [
+  { id: 'desktop', name: 'Claude Desktop', folder: (h) => path.join(h, 'AppData', 'Roaming', 'Claude'), file: 'claude_desktop_config.json', next: 'Quit Claude Desktop from its icon by the clock and start it again, then ask it to find an effect, such as blue sparks.' },
+  { id: 'gemini', name: 'Gemini CLI', folder: (h) => path.join(h, '.gemini'), file: 'settings.json', next: 'Start a new Gemini CLI session and ask it to find an effect, such as blue sparks.' },
+  { id: 'cursor', name: 'Cursor', folder: (h) => path.join(h, '.cursor'), file: 'mcp.json', next: "Cursor takes it at its next start, or in its settings' MCP list. Then ask its agent to find an effect, such as blue sparks." },
+  { id: 'windsurf', name: 'Windsurf', folder: (h) => path.join(h, '.codeium', 'windsurf'), file: 'mcp_config.json', next: "Refresh the list in Windsurf's MCP settings, or start it again. Then ask it to find an effect, such as blue sparks." },
+  { id: 'opencode', name: 'OpenCode', folder: (h) => path.join(h, '.config', 'opencode'), file: 'opencode.json', next: 'Start a new OpenCode session and ask it to find an effect, such as blue sparks.' },
+];
+const fileApp = (id: Assistant['id']) => FILE_APPS.find((f) => f.id === id);
 
 const readJson = (file: string): any => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return undefined; } };
 const samePath = (a: string, b: string) => a.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase() === b.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
@@ -44,7 +61,7 @@ export function pluginWith(home: string, server: string): string | undefined {
 }
 
 /** Where each assistant's installers put its command: the native installer, then npm's. */
-export const spotsOf = (home: string): Record<Assistant['id'], string[]> => ({
+export const spotsOf = (home: string): Record<CommandId, string[]> => ({
   claude: [path.join(home, '.local', 'bin', 'claude.exe'), path.join(home, 'AppData', 'Roaming', 'npm', 'claude.cmd')],
   codex: [path.join(home, '.local', 'bin', 'codex.exe'), path.join(home, 'AppData', 'Roaming', 'npm', 'codex.cmd')],
 });
@@ -84,8 +101,30 @@ export async function findAssistants(home: string, run: Run, folder?: string): P
     try { toml = fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8'); } catch { /* none yet */ }
     found.push({ id: 'codex', name: 'Codex', cli: codexCli.ok, connected: { user: new RegExp(`^\\s*\\[mcp_servers\\.("?)${SERVER}\\1\\]`, 'm').test(toml), here: false } });
   }
+  // The apps, by their settings folder alone: their commands open windows, so none is run.
+  for (const app of FILE_APPS) {
+    const dir = app.folder(home);
+    if (!fs.existsSync(dir)) continue;
+    const jsonc = path.join(dir, app.file.replace(/\.json$/, '.jsonc'));
+    const config = app.id === 'opencode' && !fs.existsSync(path.join(dir, app.file)) && fs.existsSync(jsonc) ? jsonc : path.join(dir, app.file);
+    found.push({ id: app.id, name: app.name, cli: true, config, connected: { user: !!readJson(config)?.[keyOf(app.id)]?.[SERVER], here: false } });
+  }
   return found;
 }
+
+/** Where the servers are in an app's settings file. */
+const keyOf = (id: Assistant['id']) => (id === 'opencode' ? 'mcp' : 'mcpServers');
+
+/** EDGEfx's entry in an app's settings file: OpenCode's has the command as a list, the others the shape Claude Desktop set. */
+export function entryFor(id: Assistant['id'], runner: { command: string; env: Record<string, string> }, file: string): Record<string, unknown> {
+  const env = Object.keys(runner.env).length ? runner.env : undefined;
+  if (id === 'opencode') return { type: 'local', command: [runner.command, file], enabled: true, ...(env ? { environment: env } : {}) };
+  return { command: runner.command, args: [file], ...(env ? { env } : {}) };
+}
+
+/** The entry as text, to paste into the app's settings file by hand. */
+export const entryText = (id: Assistant['id'], runner: { command: string; env: Record<string, string> }, file: string): string =>
+  JSON.stringify({ [keyOf(id)]: { [SERVER]: entryFor(id, runner, file) } }, null, 2);
 
 /** What a row says of how EDGEfx reaches the assistant now. */
 export function stateOf(a: Assistant): string {
@@ -98,11 +137,46 @@ export function stateOf(a: Assistant): string {
 
 const quote = (s: string) => `"${s}"`;
 
-/** The one line that registers the server with an assistant, for every session of it. */
+/** The one line that registers the server with an assistant, for every session of it; for an app, its entry as text. */
 export function addLine(id: Assistant['id'], runner: { command: string; env: Record<string, string> }, file: string): string {
+  if (fileApp(id)) return entryText(id, runner, file);
   const env = Object.entries(runner.env);
   if (id === 'claude') return ['claude mcp add --scope user', SERVER, ...env.map(([k, v]) => `-e ${k}=${v}`), '--', quote(runner.command), quote(file)].join(' ');
   return ['codex mcp add', SERVER, ...env.map(([k, v]) => `--env ${k}=${v}`), '--', quote(runner.command), quote(file)].join(' ');
+}
+
+/**
+ * Writes EDGEfx's entry into an app's settings file: read whole, a copy kept beside it first, every other entry kept,
+ * written through a temporary file. A file that is not plain JSON (comments, trailing commas) is left as it is, with the
+ * entry to copy. `stamp` names the backup.
+ */
+function writeEntry(a: Assistant, entry: Record<string, unknown>, copy: string, stamp: string): Outcome {
+  const config = a.config!;
+  const app = fileApp(a.id)!;
+  let json: Record<string, any> = {};
+  if (fs.existsSync(config)) {
+    const text = fs.readFileSync(config, 'utf8');
+    try { json = text.trim() ? JSON.parse(text) : {}; } catch { json = undefined as never; }
+    if (!json || typeof json !== 'object' || Array.isArray(json)) {
+      return { ok: false, line: copy, removed: [], copy, said: `${config} is not plain JSON (it may have comments in it), so EDGEfx left it as it is. Copy EDGEfx's entry and add it there yourself.` };
+    }
+  }
+  const key = keyOf(a.id);
+  if (json[key] !== undefined && (typeof json[key] !== 'object' || Array.isArray(json[key]))) {
+    return { ok: false, line: copy, removed: [], copy, said: `${config} has "${key}" in a shape EDGEfx does not know, so it was left as it is. Copy EDGEfx's entry and add it there yourself.` };
+  }
+  const had = !!json[key]?.[SERVER];
+  let backup: string | undefined;
+  if (fs.existsSync(config)) { backup = `${config}.${stamp}.edgefx-backup`; fs.copyFileSync(config, backup); }
+  json[key] = { ...(json[key] ?? {}), [SERVER]: entry };
+  fs.mkdirSync(path.dirname(config), { recursive: true });
+  const temp = `${config}.edgefx-${process.pid}.tmp`;
+  fs.writeFileSync(temp, `${JSON.stringify(json, null, 2)}\n`);
+  fs.renameSync(temp, config);
+  return {
+    ok: true, line: copy, removed: had ? ['its earlier entry, replaced'] : [],
+    said: `EDGEfx is connected to ${a.name}: its entry is in ${config}${backup ? `, and the file as it was is kept beside it (${path.basename(backup)})` : ''}. ${app.next}`,
+  };
 }
 
 /** `copy`: a line for the modder to copy and run, when the right step is theirs to take. */
@@ -122,8 +196,12 @@ export function removeLines(a: Assistant): string[] {
  * for every session. Adds nothing when a plugin already carries the server, and refuses a server path with an
  * unexpanded %VARIABLE%, which the assistant could not run.
  */
-export async function connect(a: Assistant, run: Run, runner: { command: string; env: Record<string, string> }, file: string, folder?: string): Promise<Outcome> {
+export async function connect(a: Assistant, run: Run, runner: { command: string; env: Record<string, string> }, file: string, folder?: string, stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)): Promise<Outcome> {
   const line = addLine(a.id, runner, file);
+  if (a.config) {
+    if (/%[^%\s]+%/.test(file) || /%[^%\s]+%/.test(runner.command)) return { ok: false, line, removed: [], copy: line, said: `The server's path has an unexpanded variable in it (${file}), which ${a.name} could not run. Copy the entry and put the real path in.` };
+    return writeEntry(a, entryFor(a.id, runner, file), line, stamp);
+  }
   if (a.connected.plugin) {
     const extra = removeLines(a);
     if (!extra.length) return { ok: false, line, removed: [], said: `The EDGE plugin already connects EDGEfx to ${a.name} (${a.connected.plugin}). A registration of EDGEfx's own beside it would run every tool twice, so none was added.` };

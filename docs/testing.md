@@ -195,7 +195,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 ## Connect an Assistant, a row for each assistant found
 
-**Build:** EDGEfx 0.1.1. The owner's yes of 2026-12-26 for every EDGE tool, with EDGEfx as the pattern (EDGEweb's question n1220-q10): a **Connect ...** row for each assistant found on the PC, then the rows for any client; and EDGEchat's point, that a plugin already carrying the server is said and nothing is added beside it. Claude Code and Codex, each through its own command (`src/connect.ts`). Gemini CLI, Claude Desktop, Cursor and Windsurf were not in the question: asked of the owner.
+**Build:** EDGEfx 0.1.1. The owner's yes of 2026-12-26 for every EDGE tool, with EDGEfx as the pattern (EDGEweb's question n1220-q10): a **Connect ...** row for each assistant found on the PC, then the rows for any client; and EDGEchat's point, that a plugin already carrying the server is said and nothing is added beside it. Claude Code and Codex, each through its own command (`src/connect.ts`). Then, at the owner's yes of the same day: Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode, by an entry written into their own settings file after a backup, every other entry kept; a file that is not plain JSON is left as it is, with the entry to copy. Unit tests write a scratch home's files for all five.
 
 **By script, 2026-12-26:** unit tests with a scratch home folder and stand-in commands: what is found, connected for every session, in this folder only, or through a plugin (installed, enabled and carrying `edgefx`), what each connect runs and in what order, and each refusal (a plugin has it, a `%VARIABLE%` path, no command, an add that failed after a remove). `npm run smoke` opens the list with a scratch home (Claude Code with the plugin carrying `edgefx`, Codex without) and reads its five rows; it never picks a **Connect** row. Steps 2 and 4 write the owner's real settings, so they are the owner's.
 
@@ -203,11 +203,14 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 | | Do | Should see |
 |---|---|---|
-| 1 | **...** menu of Effects, **Connect an Assistant (MCP)...** | Six rows: **Connect Claude Code** (connected), **Connect Codex**, **Copy the Claude Code command**, **Copy the Codex command**, **Copy a JSON entry**, **Reveal the server file** |
+| 1 | **...** menu of Effects, **Connect an Assistant (MCP)...** | A **Connect** row for Claude Code (connected), Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode; a copy row for each; then **Copy a JSON entry** and **Reveal the server file** |
 | 2 | **Connect Codex** | "EDGEfx is connected to Codex." In a terminal, `codex mcp list` lists `edgefx` |
 | 3 | Open the list again | **Connect Codex** says connected |
 | 4 | **Connect Claude Code** | "EDGEfx is connected to Claude Code." EDGEfx's output names the earlier registration it removed first |
 | 5 | Start a new Codex session in your project's folder and ask "Find blue sparks in the game's effects" | **Look:** does it list effects from EDGEfx's tools? |
+| 6 | **Connect Claude Desktop**; quit it from its icon by the clock and start it again; ask it "Find blue sparks in the game's effects" | It says where the entry went and names the copy it kept. **Look:** does Claude Desktop list effects from EDGEfx's tools? |
+| 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
+| 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
 ## Play Live, lit in any theme
 

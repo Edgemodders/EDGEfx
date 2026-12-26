@@ -19,7 +19,7 @@ The server can also run without VS Code. It reads the game's files from your own
 ## Connect an assistant
 
 1. In EDGEfx's side bar, open the **...** menu of the **Effects** view or the **Desk** view, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too, as **EDGEfx: Connect an Assistant (MCP)...**.
-2. The list has a **Connect ...** row for each assistant EDGEfx finds on your PC: **Connect Claude Code** and **Connect Codex**. Pick yours. EDGEfx registers itself for every session of it, through its own command, in place of an older registration. It says "EDGEfx is connected to Claude Code" (or Codex).
+2. The list has a **Connect ...** row for each assistant EDGEfx finds on your PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Pick yours. EDGEfx registers itself for every session of it, in place of an older registration: through Claude Code's and Codex's own commands, and for the others by writing its entry into their own settings file. It says "EDGEfx is connected to ...".
 3. Start a new session of it. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
 4. In Claude Code, type `/mcp`: it lists `edgefx` with twelve tools.
 
@@ -27,11 +27,18 @@ The server can also run without VS Code. It reads the game's files from your own
 |---|---|---|
 | **Connect Claude Code** | Claude Code is on the PC: its `claude` command, or its settings in your user folder | Runs `claude mcp add --scope user edgefx ...`, after removing EDGEfx's earlier registration, also one made for the open folder only |
 | **Connect Codex** | Codex is on the PC: its `codex` command, or its `.codex` folder | Runs `codex mcp add edgefx ...`, after removing EDGEfx's earlier one |
-| **Copy the Claude Code command**, **Copy the Codex command** | With each assistant found | Copies the same registration as one line, to paste in a terminal yourself |
+| **Connect Claude Desktop** | `%APPDATA%\Claude` is there | Writes EDGEfx's entry into `claude_desktop_config.json`. Quit Claude Desktop from its icon by the clock and start it again |
+| **Connect Gemini CLI** | `.gemini` in your user folder | Writes it into `.gemini\settings.json`. Start a new session |
+| **Connect Cursor** | `.cursor` in your user folder | Writes it into `.cursor\mcp.json`. Cursor takes it at its next start, or in its settings' MCP list |
+| **Connect Windsurf** | `.codeium\windsurf` in your user folder | Writes it into `mcp_config.json` there. Refresh Windsurf's MCP list, or start it again |
+| **Connect OpenCode** | `.config\opencode` in your user folder | Writes it into `opencode.json` there, in OpenCode's own shape. Start a new session |
+| **Copy the ... command**, **Copy the ... entry** | With each assistant found | Copies the same registration: a line to paste in a terminal, or the entry to paste into the app's settings file yourself |
 | **Copy a JSON entry** | Always | Copies the server's entry for another MCP client's settings file |
 | **Reveal the server file** | Always | Shows `edgefx-mcp.cjs` in Explorer |
 
 Each **Connect ...** row says how EDGEfx reaches that assistant now: **connected**, **connected in this folder only**, or **connected by the EDGE plugin**. In the last case the plugin already brings EDGEfx's tools to Claude Code, and EDGEfx adds nothing: a second registration beside it would run every tool twice. The row then has no copy row either. When the plugin carries EDGEfx and Claude Code has an entry of EDGEfx's own too, the row says **connected twice**: every tool runs twice. Picking it changes nothing and offers **Copy the Remove Command**, the line that takes away the entry of its own and leaves the plugin's. EDGEfx never removes it itself, since some keep their own on purpose, such as a newer server than the plugin's.
+
+Before EDGEfx writes into an app's settings file, it keeps the file as it was beside it (`<file>.<date and time>.edgefx-backup`), and every other entry in it stays. A file that is not plain JSON, such as one with comments, is left as it is: EDGEfx says so and offers **Copy the Entry**, to add it yourself. EDGEfx finds these apps by their settings folder alone, without starting them, so an app removed with its folder left behind still has a row.
 
 When an assistant's command is not on the PATH (Claude Code's VS Code extension keeps its own), EDGEfx says so and offers **Copy the Command**, to run it where the assistant works. When Node 20 or later is not on the PATH, the server runs with VS Code's own Node, and EDGEfx says so: connect again if VS Code moves. If an assistant refuses the new registration after the old one was removed, EDGEfx says that it has none now.
 
