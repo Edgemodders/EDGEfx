@@ -104,7 +104,17 @@ fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
 fs.mkdirSync(library);
 fs.mkdirSync(path.join(T, 'edge'));
 fs.writeFileSync(path.join(T, 'edge', 'library.json'), JSON.stringify({ root: library }));
-Object.assign(env, { LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, EDGEFX_REDNODE: path.join(T, 'REDnode'), EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
+// Connect an Assistant reads a scratch home of the test's, never the owner's: Claude Code with the EDGE plugin carrying
+// edgefx, and Codex with no EDGEfx yet. The test only reads the list; it never picks a Connect row.
+const home = path.join(T, 'home');
+const plugin = path.join(home, '.claude', 'plugins', 'cache', 'edgemodders', 'edge', '9.9.9');
+fs.mkdirSync(path.join(plugin, '.claude-plugin'), { recursive: true });
+fs.writeFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'edge', mcpServers: { edgefx: {} } }));
+fs.writeFileSync(path.join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: { 'edge@edgemodders': [{ scope: 'user', installPath: plugin }] } }));
+fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'edge@edgemodders': true } }));
+fs.mkdirSync(path.join(home, '.codex'), { recursive: true });
+fs.writeFileSync(path.join(home, '.codex', 'config.toml'), '[mcp_servers.pencil]\ncommand = "x"\n');
+Object.assign(env, { EDGEFX_CONNECT_HOME: home, LOCALAPPDATA: path.join(T, 'local'), EFX_BRIDGE: BRIDGE, EFX_GAME: GAME, EFX_PROJECT: mod, EDGEFX_IMAGES: `http://127.0.0.1:${images.address().port}`, EDGEFX_REDNODE: path.join(T, 'REDnode'), EDGE_LIBRARY_CONFIG: path.join(T, 'edge', 'library.json') });
 const dirs = ['--user-data-dir', path.join(T, 'ud'), '--extensions-dir', path.join(T, 'ex')];
 
 // A VS Code started from another folder registers itself as the vscode:// link handler of this
@@ -276,6 +286,15 @@ try {
   const server = path.join(T, 'local', 'EDGEfx', 'server', 'edgefx-mcp.cjs');
   for (let i = 0; i < 40 && !fs.existsSync(server); i++) await wait(250); // EDGEfx may still be starting
   check(fs.existsSync(server) && fs.readFileSync(server).equals(fs.readFileSync(path.join(T, 'ex', fs.readdirSync(path.join(T, 'ex')).find((d) => d.startsWith('edgemodders.edgefx-')), 'dist', 'mcp', 'edgefx-mcp.cjs'))), 'the MCP server is put in its place for assistants');
+  // Connect an Assistant: a row for each assistant found (the scratch home's), then the rows for any client. Only read.
+  await key('F1');
+  await type('>EDGEfx: Connect an Assistant (MCP)');
+  const connectRows = await until(`(() => { const r = [...document.querySelectorAll('.quick-input-widget .monaco-list-row')].map((e) => e.getAttribute('aria-label') ?? e.innerText); return r.some((x) => /Reveal the server file/.test(x)) ? r : null; })()`, 80);
+  if (SHOTS && connectRows) await shoot('assistant.png');
+  await key('Escape');
+  const said = (connectRows ?? []).map((r) => r.replace(/\s+/g, ' '));
+  check(said.length === 5 && /Connect Claude Code/.test(said[0]) && /connected by the EDGE plugin \(plugin:edge:edgefx\)/.test(said[0]) && /Connect Codex/.test(said[1]) && /Copy the Codex command/.test(said[2]) && /Copy a JSON entry/.test(said[3]) && /Reveal the server file/.test(said[4]),
+    `Connect an Assistant: Claude Code connected by the plugin (no copy row), Codex, then the rows for any client: ${said.map((r) => r.slice(0, 70)).join(' | ')}`);
   const t0 = Date.now();
   const kinds = await until(`(() => { const r = ${rows}; return r.includes('Explosions') ? r : null; })()`, 240);
   check(kinds, `the game's effects are listed by kind (${((Date.now() - t0) / 1000).toFixed(0)} s the first time): ${(kinds ?? []).slice(0, 4).join(', ')}`);

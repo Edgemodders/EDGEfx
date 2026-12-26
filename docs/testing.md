@@ -193,6 +193,22 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 5 | **Filter...** `nothing has this` | One line: no effect has those words in its name or path, and Clear the Filter shows them all |
 | 6 | Press Clear twice on Effects; then on the Desk, **Filter...** a word of one of its effects | The whole list again; on the Desk only that effect, inside its folder, which is open, and the Desk's Clear has the same icon |
 
+## Connect an Assistant, a row for each assistant found
+
+**Build:** EDGEfx 0.1.1. The owner's yes of 2026-12-26 for every EDGE tool, with EDGEfx as the pattern (EDGEweb's question n1220-q10): a **Connect ...** row for each assistant found on the PC, then the rows for any client; and EDGEchat's point, that a plugin already carrying the server is said and nothing is added beside it. Claude Code and Codex, each through its own command (`src/connect.ts`). Gemini CLI, Claude Desktop, Cursor and Windsurf were not in the question: asked of the owner.
+
+**By script, 2026-12-26:** unit tests with a scratch home folder and stand-in commands: what is found, connected for every session, in this folder only, or through a plugin (installed, enabled and carrying `edgefx`), what each connect runs and in what order, and each refusal (a plugin has it, a `%VARIABLE%` path, no command, an add that failed after a remove). `npm run smoke` opens the list with a scratch home (Claude Code with the plugin carrying `edgefx`, Codex without) and reads its five rows; it never picks a **Connect** row. Steps 2 and 4 write the owner's real settings, so they are the owner's.
+
+**Before:** the F5 window. On this PC Claude Code already has EDGEfx for every session, and Codex is installed without it.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | **...** menu of Effects, **Connect an Assistant (MCP)...** | Six rows: **Connect Claude Code** (connected), **Connect Codex**, **Copy the Claude Code command**, **Copy the Codex command**, **Copy a JSON entry**, **Reveal the server file** |
+| 2 | **Connect Codex** | "EDGEfx is connected to Codex." In a terminal, `codex mcp list` lists `edgefx` |
+| 3 | Open the list again | **Connect Codex** says connected |
+| 4 | **Connect Claude Code** | "EDGEfx is connected to Claude Code." EDGEfx's output names the earlier registration it removed first |
+| 5 | Start a new Codex session in your project's folder and ask "Find blue sparks in the game's effects" | **Look:** does it list effects from EDGEfx's tools? |
+
 ## Play Live, lit in any theme
 
 **Build:** EDGEfx 0.1.1. In the REDnode HUD theme the main buttons are already yellow, so a lit **Play Live** (a thin yellow ring) looked like an unlit one: seen in the docs' pictures on 2026-12-20. Now its ring is set off by a gap of the page's own colour (`media/buttons.css`). Agreed by the owner on 2026-12-20.

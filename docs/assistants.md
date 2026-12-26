@@ -16,22 +16,24 @@ It works on the same Desk as EDGEfx in VS Code. A copy the assistant makes shows
 
 The server can also run without VS Code. It reads the game's files from your own install, through REDbridge.
 
-## Connect Claude Code
+## Connect an assistant
 
 1. In EDGEfx's side bar, open the **...** menu of the **Effects** view or the **Desk** view, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too, as **EDGEfx: Connect an Assistant (MCP)...**.
-2. Pick **Connect Claude Code**. EDGEfx registers itself for every Claude Code session, in place of an older registration. It says "EDGEfx is connected to Claude Code."
-3. Start a new Claude Code session. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
-4. Type `/mcp`. It lists `edgefx` with twelve tools.
+2. The list has a **Connect ...** row for each assistant EDGEfx finds on your PC: **Connect Claude Code** and **Connect Codex**. Pick yours. EDGEfx registers itself for every session of it, through its own command, in place of an older registration. It says "EDGEfx is connected to Claude Code" (or Codex).
+3. Start a new session of it. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
+4. In Claude Code, type `/mcp`: it lists `edgefx` with twelve tools.
 
-The menu has three other choices:
+| Row | Shows when | What it does |
+|---|---|---|
+| **Connect Claude Code** | Claude Code is on the PC: its `claude` command, or its settings in your user folder | Runs `claude mcp add --scope user edgefx ...`, after removing EDGEfx's earlier registration, also one made for the open folder only |
+| **Connect Codex** | Codex is on the PC: its `codex` command, or its `.codex` folder | Runs `codex mcp add edgefx ...`, after removing EDGEfx's earlier one |
+| **Copy the Claude Code command**, **Copy the Codex command** | With each assistant found | Copies the same registration as one line, to paste in a terminal yourself |
+| **Copy a JSON entry** | Always | Copies the server's entry for another MCP client's settings file |
+| **Reveal the server file** | Always | Shows `edgefx-mcp.cjs` in Explorer |
 
-| Choice | What it does |
-|---|---|
-| **Copy the Claude Code command** | Copies the same registration as one line, to paste in a terminal yourself |
-| **Copy a JSON entry** | Copies the server's entry for another MCP client's settings file |
-| **Reveal the server file** | Shows `edgefx-mcp.cjs` in Explorer |
+Each **Connect ...** row says how EDGEfx reaches that assistant now: **connected**, **connected in this folder only**, or **connected by the EDGE plugin**. In the last case the plugin already brings EDGEfx's tools to Claude Code, and EDGEfx adds nothing: a second registration beside it would run every tool twice. The row then has no copy row either.
 
-If Claude Code's `claude` command is not on the PATH, EDGEfx says so and offers **Copy the Command**, to run it where Claude Code works.
+When an assistant's command is not on the PATH (Claude Code's VS Code extension keeps its own), EDGEfx says so and offers **Copy the Command**, to run it where the assistant works. When Node 20 or later is not on the PATH, the server runs with VS Code's own Node, and EDGEfx says so: connect again if VS Code moves. If an assistant refuses the new registration after the old one was removed, EDGEfx says that it has none now.
 
 VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified. Claude Code does not read what EDGEfx gives the editor, in any editor, so it needs **Connect Claude Code**. EDGEkit turns the editor's own chat off, so there **Connect Claude Code** is the way, and the list does not mention the editor's chat.
 
@@ -188,10 +190,11 @@ Only `fx_play` writes there, and only for a file of your own or one emitter alon
 
 The server is one file, `edgefx-mcp.cjs`. EDGEfx puts it in `%LOCALAPPDATA%\EDGEfx\server` each time it starts in VS Code, so the path stays the same for every version. Any MCP client runs it over stdio with Node 20 or later. It is not on npm.
 
-The command **Connect Claude Code** runs has this shape, with your own user folder:
+The commands **Connect Claude Code** and **Connect Codex** run have this shape, with your own user folder:
 
 ```
 claude mcp add --scope user edgefx -- "node" "C:\Users\<you>\AppData\Local\EDGEfx\server\edgefx-mcp.cjs"
+codex mcp add edgefx -- "node" "C:\Users\<you>\AppData\Local\EDGEfx\server\edgefx-mcp.cjs"
 ```
 
 Each of these can be given as an option or a variable. An option wins.
