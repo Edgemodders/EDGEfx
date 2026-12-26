@@ -970,13 +970,6 @@
           "command": "edgefx.library.clearFilter",
           "when": "false"
         }
-      ],
-      "viewContainer/title": [
-        {
-          "command": "edgefx.openWiki",
-          "when": "viewContainer == workbench.view.extension.edgefx",
-          "group": "navigation"
-        }
       ]
     },
     "viewsWelcome": [
@@ -1020,7 +1013,7 @@
     "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "vscode:prepublish": "node esbuild.mjs --production",
     "smoke": "node tools/smoke/smoke.mjs",
-    "package": "vsce package --no-dependencies --readme-path README.marketplace.md",
+    "package": "node tools/package-extension.mjs",
     "nexus-zip": "node tools/nexus-zip.mjs",
     "nexus:pull": "node ../EDGErepo/tools/nexus/nexus.mjs pull",
     "nexus:status": "node ../EDGErepo/tools/nexus/nexus.mjs status",

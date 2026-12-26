@@ -62,6 +62,8 @@ npm run package     # edgefx-<version>.vsix in the repo root (git-ignored)
 npm run nexus-zip   # dist/EDGEfx-<version>-nexus.zip from that .vsix
 ```
 
+`npm run package` makes the copy for EDGEkit (`tools/package-extension.mjs`): it writes the book in EDGEkit's side bar header (`viewContainer/title`, a proposed menu only EDGEkit offers) into `package.json`, packages, and puts the file back byte for byte. The entry is never in the source, since VS Code shows an error for it at every F5. EDGEkit's local builds run this script, and Open VSX gets this copy. The Release workflow packages the Marketplace's, GitHub's and Nexus's copy itself, without the entry. If a packaging run is killed midway, `package.json` can stay changed: look at `git status` before a commit.
+
 Releases are made by the **Release** workflow on GitHub (Actions > Release > Run workflow), never from a terminal, and only after every hand test of the release has passed ([Tests](testing.html)). Before a release run:
 
 1. Rename **Unreleased** in `CHANGELOG.md` to `## <version> (<date>)` and start a new empty one, with a short Nexus summary under the heading.

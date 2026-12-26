@@ -29,6 +29,18 @@ test('every command a menu uses is there, and the pictures are', () => {
   for (const file of [pkg.icon, pkg.contributes.viewsContainers.activitybar[0].icon]) assert.ok(fs.existsSync(file), file);
 });
 
+test("EDGEkit's side bar header: its proposed menu is put in when packaging, never in the source, where F5 shows an error for it", () => {
+  assert.ok(!('viewContainer/title' in pkg.contributes.menus), 'take viewContainer/title out of package.json');
+  assert.ok(!pkg.enabledApiProposals, 'the Marketplace refuses enabledApiProposals');
+  assert.ok(pkg.contributes.commands.some((c: { command: string }) => c.command === 'edgefx.openWiki'));
+  assert.equal(pkg.contributes.viewsContainers.activitybar[0].id, 'edgefx');
+  assert.match(fs.readFileSync('tools/package-extension.mjs', 'utf8'), /const HEADER_BOOK = 'edgefx\.openWiki'/);
+  assert.equal(pkg.scripts.package, 'node tools/package-extension.mjs', "EDGEkit's local builds run npm run package");
+  const flow = fs.readFileSync('.github/workflows/release.yml', 'utf8');
+  assert.match(flow, /vsce publish --packagePath "\$\{VSIX\}"/, 'the Marketplace gets the plain copy');
+  assert.match(flow, /ovsx publish "\$\{OPENVSX:-\$\{VSIX\}\}"/, "Open VSX gets EDGEkit's");
+});
+
 test("the app for the game has what the extension calls, and the version it says", () => {
   const manifest = JSON.parse(fs.readFileSync('rednode/rednode-app.json', 'utf8'));
   assert.deepEqual([manifest.id, manifest.version], [APP, APP_VERSION]);
