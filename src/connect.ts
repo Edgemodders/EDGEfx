@@ -104,8 +104,9 @@ export async function connect(a: Assistant, run: Run, runner: { command: string;
     const extra = removeLines(a);
     if (!extra.length) return { ok: false, line, removed: [], said: `The EDGE plugin already connects EDGEfx to ${a.name} (${a.connected.plugin}). A registration of EDGEfx's own beside it would run every tool twice, so none was added.` };
     return {
-      ok: false, line, removed: [], copy: extra.join(' && '),
-      said: `EDGEfx is connected to ${a.name} twice: by the EDGE plugin (${a.connected.plugin}) and by an entry of its own${a.connected.user ? '' : ' in this folder'}, so every tool runs twice. Nothing was changed. To keep only the plugin's, run: ${extra.join(' && ')}${a.connected.here ? ' (in this folder)' : ''}. Keep your own only if you mean to, such as a newer server than the plugin's.`,
+      // One line each, joined by a line break: Windows PowerShell 5.1 refuses && (EDGEweb's run).
+      ok: false, line, removed: [], copy: extra.join('\n'),
+      said: `EDGEfx is connected to ${a.name} twice: by the EDGE plugin (${a.connected.plugin}) and by an entry of its own${a.connected.user ? '' : ' in this folder'}, so every tool runs twice. Nothing was changed. To keep only the plugin's, run ${extra.length > 1 ? 'these two lines' : 'this'}: ${extra.join(', then ')}${a.connected.here ? ' (the local one in this folder)' : ''}. Keep your own only if you mean to, such as a newer server than the plugin's.`,
     };
   }
   if (/%[^%\s]+%/.test(file) || /%[^%\s]+%/.test(runner.command)) return { ok: false, line, removed: [], said: `The server's path has an unexpanded variable in it (${file}), which ${a.name} could not run. Copy the command and put the real path in.` };

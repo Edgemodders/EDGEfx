@@ -101,7 +101,9 @@ test('connecting refuses, and says why: a plugin has it, a %VARIABLE% path, no c
   assert.match(stateOf(hereToo), /and by an entry of its own in this folder$/);
   const local = await connect(hereToo, c.run, NODE, FILE, 'E:\\Mods\\Proj');
   assert.equal(local.copy, 'claude mcp remove --scope local edgefx');
-  assert.match(local.said, /\(in this folder\)/);
+  assert.match(local.said, /\(the local one in this folder\)/);
+  const bothScopes = await connect({ ...twice, connected: { user: true, here: true, plugin: 'plugin:edge:edgefx' } }, c.run, NODE, FILE, 'E:\\Mods\\Proj');
+  assert.equal(bothScopes.copy, 'claude mcp remove --scope user edgefx\nclaude mcp remove --scope local edgefx', 'two lines, no &&: PowerShell 5.1 refuses it');
   const percent = await connect({ id: 'codex', name: 'Codex', cli: true, connected: { user: false, here: false } }, c.run, NODE, '%LOCALAPPDATA%\\EDGEfx\\server\\edgefx-mcp.cjs');
   assert.ok(!percent.ok && /unexpanded variable/.test(percent.said));
   const none = await connect({ id: 'claude', name: 'Claude Code', cli: false, connected: { user: false, here: false } }, c.run, NODE, FILE);
