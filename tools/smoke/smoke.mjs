@@ -16,6 +16,7 @@ import * as http from 'node:http';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng } from '../../src/work/png.ts';
+import { freshOwnFolder } from '../own-folder.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8'));
@@ -34,7 +35,7 @@ const GAME = process.env.EFX_GAME ?? 'E:\\SteamLibrary\\steamapps\\common\\Cyber
 for (const [what, file] of [['REDbridge (EFX_BRIDGE)', BRIDGE], ['the game (EFX_GAME)', GAME]]) if (!file || !fs.existsSync(file)) throw new Error(`Not found: ${what}`);
 
 const T = path.join(repo, '.vscode-test', 'smoke');
-fs.rmSync(T, { recursive: true, force: true });
+freshOwnFolder(T, 'the smoke test'); // only one it made: the owner's rule for every EDGE tool
 fs.mkdirSync(path.join(T, 'ud', 'User'), { recursive: true });
 fs.mkdirSync(path.join(T, 'work'), { recursive: true });
 fs.writeFileSync(path.join(T, 'ud', 'User', 'settings.json'), JSON.stringify({

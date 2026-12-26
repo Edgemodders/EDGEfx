@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { freshOwnFolder, removeOwnFolder } from "./own-folder.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { name, version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -14,9 +15,8 @@ const stage = path.join(root, "dist", "nexus");
 const zip = path.join(root, "dist", `EDGEfx-${version}-nexus.zip`);
 
 if (!vsix) throw new Error(`${name}-${version}.vsix is missing: package the extension first (npm run package)`);
-fs.rmSync(stage, { recursive: true, force: true });
+freshOwnFolder(stage, "EDGEfx's nexus-zip"); // only one it made: the owner's rule for every EDGE tool
 fs.rmSync(zip, { force: true });
-fs.mkdirSync(stage, { recursive: true });
 
 fs.copyFileSync(vsix, path.join(stage, path.basename(vsix)));
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE.txt"));
@@ -49,7 +49,7 @@ fs.writeFileSync(
 
 // Windows' own tar writes zip files (-a picks the format from the name); Git's tar does not.
 const tar = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
-const packed = spawnSync(tar, ["-a", "-c", "-f", zip, ...fs.readdirSync(stage)], { cwd: stage, stdio: "inherit" });
+const packed = spawnSync(tar, ["-a", "-c", "-f", zip, ...fs.readdirSync(stage).filter((f) => f !== ".edgefx-own")], { cwd: stage, stdio: "inherit" });
 if (packed.status !== 0) throw new Error("Zipping failed");
-fs.rmSync(stage, { recursive: true, force: true });
+removeOwnFolder(stage);
 console.log(`${zip}: ${(fs.statSync(zip).size / 1024).toFixed(0)} KB`);

@@ -9,6 +9,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { freshOwnFolder } from '../own-folder.mjs';
 import * as http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { writePng } from '../../src/work/png.ts';
@@ -20,7 +21,7 @@ const BRIDGE = process.env.EFX_BRIDGE ?? ['edgemodders.edgedeck', 'edgemodders.r
 const GAME = process.env.EFX_GAME ?? 'E:\\SteamLibrary\\steamapps\\common\\Cyberpunk 2077';
 
 const T = path.join(repo, '.vscode-test', 'mcp');
-fs.rmSync(T, { recursive: true, force: true });
+freshOwnFolder(T, "the assistants' server test"); // only one it made: the owner's rule for every EDGE tool
 const mod = path.join(T, 'mod');
 fs.mkdirSync(path.join(mod, 'source', 'archive'), { recursive: true });
 fs.writeFileSync(path.join(mod, 'Smoke Mod.cpmodproj'), '<?xml version="1.0" encoding="utf-8"?><CP77Mod><Name>Smoke Mod</Name><ModName>Smoke Mod</ModName></CP77Mod>');
