@@ -45,7 +45,10 @@ export function activate(context: vscode.ExtensionContext): EdgefxApi {
     swap: (archive) => hub.swap(archive), play: (request) => hub.play(request), stop: () => hub.stop(),
   }, String(context.extension.packageJSON.version));
   const out = vscode.window.createOutputChannel('EDGEfx');
-  installServer(context.extensionPath, (l) => out.appendLine(l));
+  // The server the modder's assistants run is refreshed by an installed EDGEfx at each start, never by an F5 window,
+  // whose work in progress would then run in their assistant (EDGEfab's b90ce1d). Connect an Assistant puts it in place
+  // for a pick that uses it, in either.
+  if (context.extensionMode !== vscode.ExtensionMode.Development) installServer(context.extensionPath, (l) => out.appendLine(l));
   const appIn = installApp(context.extensionPath, (l) => out.appendLine(l));
   context.subscriptions.push(out, ...registerWithEditor(String(context.extension.packageJSON.version), (l) => out.appendLine(l)));
   const effects = new EffectsView(hub);

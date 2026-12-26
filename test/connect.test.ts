@@ -5,7 +5,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { type Run, addLine, connect, findAssistants, pluginWith, stateOf } from '../src/connect.ts';
+import { type Run, addLine, connect, findAssistants, pluginWith, stateOf, titled, withCommands } from '../src/connect.ts';
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'edgefx-connect-'));
 const write = (file: string, body: unknown) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body)); };
@@ -85,6 +85,29 @@ test("connecting runs each assistant's own command, after taking the earlier reg
   const x = commands(['codex']);
   assert.ok((await connect(codex, x.run, NODE, FILE)).ok);
   assert.deepEqual(x.ran.map((r) => r.line), [`codex mcp add edgefx -- "node" "${FILE}"`], 'nothing to remove first');
+});
+
+test('claude and codex are found where their installers put them when the PATH does not have them', async () => {
+  const home = scratch();
+  try {
+    const c = commands([]); // nothing on the PATH answers
+    assert.equal(await withCommands(home, c.run), c.run, 'neither anywhere: the lines stay as they are');
+    const claude = path.join(home, '.local', 'bin', 'claude.exe');
+    const codex = path.join(home, 'AppData', 'Roaming', 'npm', 'codex.cmd');
+    write(claude, '');
+    write(codex, '');
+    const ran: string[] = [];
+    const run = await withCommands(home, async (line) => { ran.push(line); return { ok: line.startsWith('"'), out: '' }; });
+    assert.ok((await run('claude --version')).ok);
+    await run('codex mcp add edgefx -- "node" "x"');
+    await run('node --version');
+    assert.deepEqual(ran.slice(-3), [`"${claude}" --version`, `"${codex}" mcp add edgefx -- "node" "x"`, 'node --version'], 'only a line that begins with one of them is changed');
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test("the tool's name in front of a message, once", () => {
+  assert.equal(titled('EDGEfx is connected to Claude Code twice.'), 'EDGEfx is connected to Claude Code twice.');
+  assert.equal(titled("Codex didn't take the server."), "EDGEfx: Codex didn't take the server.");
 });
 
 test('connecting refuses, and says why: a plugin has it, a %VARIABLE% path, no command, or the add failed after a remove', async () => {

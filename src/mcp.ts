@@ -1,6 +1,7 @@
 // EDGEfx's MCP server for assistants ships inside the extension (dist/mcp/edgefx-mcp.cjs, built by
-// esbuild.mjs from packages/edgefx-mcp). On start the extension copies it to a fixed path in EDGEfx's own
-// folder, so a Claude Code registration survives updates and each update refreshes the file. It also
+// esbuild.mjs from packages/edgefx-mcp). On start an installed EDGEfx copies it to a fixed path in EDGEfx's own
+// folder, so a Claude Code registration survives updates and each update refreshes the file; an F5 window copies it
+// only for a pick in Connect an Assistant. It also
 // registers the server with VS Code's own MCP support where the editor has it (1.101 and later). "Connect an
 // Assistant (MCP)..." registers it with Claude Code, or copies the command or a JSON entry for other
 // clients. Taken from EDGEhack's src/mcp.ts (MIT, Edgemodders), which follows EDGEmat's. No keys are passed.
@@ -10,7 +11,7 @@ import { exec, execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { type Assistant, type Run, SERVER, addLine, connect, findAssistants, stateOf } from './connect.ts';
+import { type Assistant, type Run, SERVER, addLine, connect, findAssistants, stateOf, titled, withCommands } from './connect.ts';
 
 type Log = (line: string) => void;
 
@@ -81,16 +82,16 @@ function runner(): Promise<{ command: string; env: Record<string, string> }> {
  */
 export async function connectAssistant(context: vscode.ExtensionContext, out: vscode.OutputChannel): Promise<void> {
   const log: Log = (line) => out.appendLine(line);
-  installServer(context.extensionPath, log);
-  const file = serverFile();
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(path.join(context.extensionPath, "dist", "mcp", "edgefx-mcp.cjs"))) {
     void vscode.window.showErrorMessage("EDGEfx: the MCP server file is missing. Reinstall EDGEfx, then try again.");
     return;
   }
+  const file = serverFile();
   const home = process.env.EDGEFX_CONNECT_HOME || os.homedir();
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-  const shell: Run = (line, cwd) =>
+  const plain: Run = (line, cwd) =>
     new Promise((resolve) => exec(line, { windowsHide: true, timeout: 60000, ...(cwd ? { cwd } : {}) }, (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout}${stderr}`.trim() })));
+  const shell = await withCommands(home, plain);
   const [run, found] = await Promise.all([runner(), findAssistants(home, shell, folder)]);
   const editorsNode = run.command === process.execPath;
   // What the editor's own registration gives, said only where it is true: VS Code's own chat reads it, and only with
@@ -115,6 +116,13 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   ];
   const picked = await vscode.window.showQuickPick(rows, { title: "EDGEfx: Connect an Assistant (MCP)", placeHolder: inEditor });
   if (!picked) return;
+  // Put in place only now, for the pick that uses it: an F5 window opening the list does not change the server the
+  // modder's assistant runs (EDGEfab's b90ce1d).
+  installServer(context.extensionPath, log);
+  if (!fs.existsSync(file)) {
+    void vscode.window.showErrorMessage(`EDGEfx: the MCP server could not be put at ${file}. The output says why.`);
+    return;
+  }
   const node = editorsNode ? " It runs with VS Code's own Node, since Node 20 or later isn't on the PATH: connect again if VS Code moves." : "";
 
   if (picked.act === "reveal") {
@@ -149,10 +157,10 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
       return;
     }
     // Connected twice: the modder's own entry is theirs to remove, so the line is only copied.
-    if ((await vscode.window.showWarningMessage(`EDGEfx: ${result.said}`, "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
+    if ((await vscode.window.showWarningMessage(titled(result.said), "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
     return;
   }
-  const choice = await vscode.window.showWarningMessage(`EDGEfx: ${result.said}`, "Copy the Command", "Show Log");
+  const choice = await vscode.window.showWarningMessage(titled(result.said), "Copy the Command", "Show Log");
   if (choice === "Copy the Command") await vscode.env.clipboard.writeText(line);
   if (choice === "Show Log") out.show();
 }

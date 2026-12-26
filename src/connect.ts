@@ -43,6 +43,30 @@ export function pluginWith(home: string, server: string): string | undefined {
   return undefined;
 }
 
+/** Where each assistant's installers put its command: the native installer, then npm's. */
+export const spotsOf = (home: string): Record<Assistant['id'], string[]> => ({
+  claude: [path.join(home, '.local', 'bin', 'claude.exe'), path.join(home, 'AppData', 'Roaming', 'npm', 'claude.cmd')],
+  codex: [path.join(home, '.local', 'bin', 'codex.exe'), path.join(home, 'AppData', 'Roaming', 'npm', 'codex.cmd')],
+});
+
+/**
+ * The way commands run, with `claude` and `codex` found where their installers put them when the PATH does not have
+ * them, so more modders get a Connect that works instead of a line to copy (REDcode's 7e14725, EDGEmat's 50c7b03).
+ */
+export async function withCommands(home: string, run: Run): Promise<Run> {
+  const found: [string, string][] = [];
+  for (const [id, spots] of Object.entries(spotsOf(home))) {
+    if ((await run(`${id} --version`)).ok) continue;
+    const spot = spots.find((p) => fs.existsSync(p));
+    if (spot) found.push([id, spot]);
+  }
+  if (!found.length) return run;
+  return (line, cwd) => run(found.reduce((l, [id, spot]) => l.replace(new RegExp(`^${id}(?= )`), () => `"${spot}"`), line), cwd);
+}
+
+/** A message with the tool's name in front, once: "EDGEfx: EDGEfx is connected" reads badly (EDGEmat's 50c7b03). */
+export const titled = (said: string): string => (said.startsWith('EDGEfx') ? said : `EDGEfx: ${said}`);
+
 /** The assistants found on this PC: by their command, or by their settings folder when the command is not on the PATH. */
 export async function findAssistants(home: string, run: Run, folder?: string): Promise<Assistant[]> {
   const found: Assistant[] = [];
