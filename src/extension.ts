@@ -22,6 +22,7 @@ import { applyChanges, colour, said } from './work/changeIt.ts';
 import type { Change } from './particles/change.ts';
 import { deskItems } from './work/items.ts';
 import { game } from './redcode.ts';
+import { type EdgefxApi, type Needs, makeApi } from './api.ts';
 import { DeskView, LibraryView, type DeskNode, type LibraryNode, type ProjectNode, ProjectView, shownFile, shownItem } from './workViews.ts';
 
 /**
@@ -36,8 +37,13 @@ async function openPage(url: string): Promise<void> {
   await vscode.env.openExternal(vscode.Uri.parse(url));
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): EdgefxApi {
   const hub = new Hub(context);
+  const api = makeApi({
+    game: async () => { const g = await game(); return { bridge: g.bridge as unknown as Awaited<ReturnType<Needs['game']>>['bridge'], dir: g.dir }; },
+    get staging() { return hub.staging; },
+    swap: (archive) => hub.swap(archive), play: (request) => hub.play(request), stop: () => hub.stop(),
+  }, String(context.extension.packageJSON.version));
   const out = vscode.window.createOutputChannel('EDGEfx');
   installServer(context.extensionPath, (l) => out.appendLine(l));
   const appIn = installApp(context.extensionPath, (l) => out.appendLine(l));
@@ -330,6 +336,7 @@ export function activate(context: vscode.ExtensionContext): void {
     command('edgefx.docs.project', () => openPage(`${WORK_URL}#the-project`)),
     command('edgefx.docs.library', () => openPage(LIBRARY_URL)),
   );
+  return api; // for other extensions, such as EDGEfactory's blocks (src/api.ts, docs/api.md)
 }
 
 /** Checks a file's packed copies and shows what it found, in a report a modder can read or pass on. */

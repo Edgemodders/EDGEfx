@@ -36,5 +36,7 @@ nav:
     url: /testing.html
   - title: Dev setup
     url: /dev-setup.html
+  - title: API
+    url: /api.html
   - title: Changelog
     url: /changelog.html

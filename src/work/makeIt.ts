@@ -31,19 +31,22 @@ export interface NewEffect {
   draw?: () => Promise<Image>;
 }
 
-/** Makes a new effect on the Desk. `note`: something the modder should know, such as a colour that could not be taken. */
-export async function createOnDesk(bridge: Bridge, w: NewEffect, staging: string, gameDir?: string): Promise<{ item: Item; image?: Image; note?: string }> {
+/**
+ * Makes a new effect on the Desk, or in another folder laid out as the Desk is (`root`: EDGEfx's API writes into the
+ * caller's own). `note`: something the modder should know, such as a colour that could not be taken.
+ */
+export async function createOnDesk(bridge: Bridge, w: NewEffect, staging: string, gameDir?: string, root?: string): Promise<{ item: Item; image?: Image; note?: string }> {
   const start = STARTS.find((s) => s.id === w.start);
   if (!start) throw new Error(`There is no start ${w.start}. It can be: ${STARTS.map((s) => s.id).join(', ')}.`);
   const given = w.name?.trim();
-  const name = given || freeName(w.words?.trim() ? nameFrom(w.words) : start.path ? start.label.replace(',', '') : 'New Effect');
-  const wrong = nameProblem(name);
+  const name = given || freeName(w.words?.trim() ? nameFrom(w.words) : start.path ? start.label.replace(',', '') : 'New Effect', root);
+  const wrong = nameProblem(name, root);
   if (wrong) throw new Error(wrong);
   const gamePath = deskPath(name);
 
   if (start.path) {
     if (w.draw) throw new Error("A copy of the game's effect comes with its own pictures. Make it first, then give one of its emitters another picture.");
-    const item = await newOnDesk(name, start.path, (file) => copyEffect(bridge, { path: start.path! }, gamePath, file));
+    const item = await newOnDesk(name, start.path, (file) => copyEffect(bridge, { path: start.path! }, gamePath, file), root);
     if (!w.rgb) return { item };
     const r = await applyChanges(bridge, item.file, [{ what: 'colour', rgb: w.rgb }], undefined, gameDir);
     return { item, ...(r.saved ? {} : { note: `${name} keeps its colour: ${said(r.changed)}` }) };
@@ -62,7 +65,7 @@ export async function createOnDesk(bridge: Bridge, w: NewEffect, staging: string
       await writeTexture(bridge, await readPicture(bridge, image.file, staging), 'Diffuse', root, sheet.path, staging);
     }
     await bridge.fromJson(file, { json: print(build(sheet)) });
-  }).catch((e) => { throw image ? new Error(`${e instanceof Error ? e.message : String(e)} The picture is kept, at ${image.file}`) : e; });
+  }, root).catch((e) => { throw image ? new Error(`${e instanceof Error ? e.message : String(e)} The picture is kept, at ${image.file}`) : e; });
   return { item, image };
 }
 
