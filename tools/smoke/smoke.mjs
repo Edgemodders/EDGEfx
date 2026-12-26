@@ -293,20 +293,32 @@ try {
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   const found = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') ? r : null; })()`);
   check(found, `and leaves the ones with those words: ${(found ?? []).join(', ')}`);
-  // Filter narrows the search's hits in place, both show in the header, and clearing one keeps the other.
+  // Filter narrows the search's hits in place, both show above the rows, and clearing one keeps the other.
+  // The state in full on the line above the rows, a short word in the header (the owner's word for every tool, 2026-12-26).
   const described = (view) => `${pane(view)}?.querySelector('.pane-header .description')?.innerText ?? ''`;
+  const stateLine = (view) => `${pane(view)}?.querySelector('.message')?.innerText ?? ''`;
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
   await wait(300);
   check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')`), 'Filter... opens');
   await type('badlands');
   const narrowed = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium_badlands') && !r.includes('lib_fire_medium') ? r : null; })()`);
-  const both = await run(described('Effects'));
-  check(narrowed && /with "lib fire medium"/.test(both) && /filter "badlands": 1/.test(both), `and narrows the hits, both in the header: ${both} | ${(narrowed ?? []).join(', ')}`);
+  const both = await run(stateLine('Effects'));
+  const short = await run(described('Effects'));
+  check(narrowed && /Search "lib fire medium": 4 found/.test(both) && /Filter "badlands": 1 of 4/.test(both) && short === 'search · filter', `and narrows the hits, both in full above the rows, short in the header: ${both} | ${short} | ${(narrowed ?? []).join(', ')}`);
+  // The funnel is filled while a filter is on, and empty again after (the owner's rule for every EDGE tool, 2026-12-25).
+  const funnel = `${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')?.className ?? ''`;
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
   await wait(300);
+  const filled = await run(funnel);
+  check(/codicon-filter-filled/.test(filled), `the funnel is filled while the filter is on: ${filled}`);
   check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`), 'Clear the Filter');
   const back = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') && r.includes('lib_fire_medium_badlands') ? r : null; })()`);
-  check(back && !/filter/.test(await run(described('Effects'))), `and the search's hits are back: ${(back ?? []).join(', ')}`);
+  const left = await run(stateLine('Effects'));
+  check(back && !/filter/.test(await run(described('Effects'))) && /^Search "lib fire medium": 4 found$/.test(left.trim()), `and the search's hits are back, the line says the search alone: ${left} | ${(back ?? []).join(', ')}`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  const empty = await run(funnel);
+  check(/codicon-filter\b/.test(empty) && !/codicon-filter-filled/.test(empty), `and empty again after: ${empty}`);
 
   check(await click("[...document.querySelectorAll('.sidebar .monaco-list-row')].find((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium')"), 'a click on one');
   // The page is a frame in a webview, which is a target of its own.
@@ -546,7 +558,20 @@ try {
     check(await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`), "the Desk's Filter... opens");
     await type('stronger');
     const onDesk = await until(`(() => { const r = ${deskRows}; return r.includes('lib_fire_medium_stronger') && !r.includes('My Blue Fire') ? r : null; })()`);
-    check(onDesk && onDesk.includes('Recoloured green') && onDesk.length === 2 && /filter "stronger"/.test(await run(`${pane('Desk')}?.querySelector('.pane-header .description')?.innerText ?? ''`)), `and keeps the folder with the one it holds: ${(onDesk ?? []).join(', ')}`);
+    check(onDesk && onDesk.includes('Recoloured green') && onDesk.length === 2 && /Filter "stronger": 1 of \d+/.test(await run(stateLine('Desk'))) && /filter/.test(await run(described('Desk'))), `and keeps the folder with the one it holds, and says so above the rows: ${(onDesk ?? []).join(', ')} | ${await run(stateLine('Desk'))}`);
+    // A row folded by hand while filtering stays folded as the words change and after the Clear, until a new filter finds
+    // something in it (the owner's rule for every EDGE tool, 2026-12-25). The folder was open before this filter.
+    const greenRow = `${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'Recoloured green')`;
+    const greenOpen = `${greenRow}?.getAttribute('aria-expanded')`;
+    await click(`${greenRow}?.querySelector('.monaco-tl-twistie')`);
+    check(await until(`${greenOpen} === 'false' || null`), 'a folder folded by hand under the filter');
+    await overDesk();
+    await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+    await type('stronger green');
+    await until(`/Filter "stronger green"/.test(${stateLine('Desk')}) || null`);
+    await wait(600);
+    const folds = await run(`[${greenOpen}, ${deskRows}.join()]`);
+    check(folds?.[0] === 'false' && !folds[1].includes('lib_fire_medium_stronger'), `stays folded when the words change: ${JSON.stringify(folds)}`);
     await overDesk();
     await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
     await type('nothing has this');
@@ -554,14 +579,24 @@ try {
     check(none, `and says so when it leaves nothing: ${(none ?? []).join(' | ')}`);
     await overDesk();
     check(await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`) && await until(`${deskRows}.includes('My Blue Fire') || null`), 'and Clear the Filter shows them all');
+    await wait(400);
+    check(await run(greenOpen) === 'false', 'the folder folded under the filter, hidden by other words, is still folded after the Clear');
+    await overDesk();
+    await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+    await type('stronger');
+    check(await until(`(${greenOpen} === 'true' && ${deskRows}.includes('lib_fire_medium_stronger')) || null`), 'a new filter that finds something in it opens it');
+    await overDesk();
+    await click(`${pane('Desk')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`);
+    await until(`${deskRows}.includes('My Blue Fire') || null`);
+    await wait(400);
+    check(await run(greenOpen) === 'false', 'and after its Clear it is folded again, as before that filter');
     check(await menuItem('Desk', 'Recoloured green', "Replace the Game's Own"), "Replace the Game's Own, on the folder");
     check(await dialog("Replace the Game's Own"), 'asks once for all');
     for (let i = 0; i < 40 && fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length < 4; i++) await wait(250);
     check(fs.readdirSync(taken2).filter((f) => f.endsWith('.effect')).length === 4, 'and all four are in the project');
     check(await rowButton('Desk', 'Recoloured green', 'Remove from the Desk') && await dialog('Cancel') && fs.existsSync(folder), 'removing the folder asks, and Cancel leaves it');
 
-    await click(`${rowsOf('Desk')}.find((e) => e.querySelector('.label-name')?.innerText === 'Recoloured green')?.querySelector('.monaco-tl-twistie')`); // closed, or it hides the rows below it
-    await wait(400);
+    if (await run(greenOpen) === 'true') { await click(`${greenRow}?.querySelector('.monaco-tl-twistie')`); await wait(400); } // closed, or it hides the rows below it
     check(await rowButton('Desk', 'My Blue Fire', 'Add to Library'), 'Add to Library, on the Desk');
     await type(null); // the top folder
     await type(null); // right in it

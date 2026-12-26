@@ -29,7 +29,7 @@ Only recipes 5 and 10 cost money: OpenAI draws their pictures, on a key of your 
 
 **To find an effect**, press the magnifying glass on top of **Effects**, **Search...**, type some words and press Enter. It leaves the effects that have every word, such as `lib fire medium`. **Clear the Search**, beside it, brings the whole list back.
 
-**To narrow what a view shows**, press the funnel, **Filter...**, on top of any of the views. It keeps the rows with every word as you typed it in their name or path, such as `badlands`, and keeps the folders and kinds they are in. It never adds a row: in **Effects** it narrows the search's hits, or the whole list. The view's header says what is on, and **Clear the Filter** takes it off; clearing one of the two keeps the other.
+**To narrow what a view shows**, press the funnel, **Filter...**, on top of any of the views. It keeps the rows with every word as you typed it in their name or path, such as `badlands`, and keeps the folders and kinds they are in. It never adds a row: in **Effects** it narrows the search's hits, or the whole list. While a filter is on, the funnel is filled and a line above the rows says what the search and the filter keep, such as `Search "lib fire medium": 4 found · Filter "badlands": 1 of 4`. **Clear the Filter** takes it off; clearing one of the two keeps the other.
 
 ![The Search box with lib fire medium typed](assets/shots/find.webp)
 

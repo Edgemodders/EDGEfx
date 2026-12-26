@@ -112,6 +112,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgefx.effects.filterChange",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgefx.effects.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
@@ -122,6 +128,12 @@
         "title": "Filter...",
         "category": "EDGEfx",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.desk.filterChange",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgefx.desk.clearFilter",
@@ -136,6 +148,12 @@
         "icon": "$(filter)"
       },
       {
+        "command": "edgefx.project.filterChange",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
+      },
+      {
         "command": "edgefx.project.clearFilter",
         "title": "Clear the Filter",
         "category": "EDGEfx",
@@ -146,6 +164,12 @@
         "title": "Filter...",
         "category": "EDGEfx",
         "icon": "$(filter)"
+      },
+      {
+        "command": "edgefx.library.filterChange",
+        "title": "Filter...",
+        "category": "EDGEfx",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "edgefx.library.clearFilter",
@@ -495,7 +519,12 @@
         },
         {
           "command": "edgefx.effects.filter",
-          "when": "view == edgefx.effects",
+          "when": "view == edgefx.effects && !edgefx.filtering.effects",
+          "group": "navigation@1.5"
+        },
+        {
+          "command": "edgefx.effects.filterChange",
+          "when": "view == edgefx.effects && edgefx.filtering.effects",
           "group": "navigation@1.5"
         },
         {
@@ -505,7 +534,12 @@
         },
         {
           "command": "edgefx.desk.filter",
-          "when": "view == edgefx.desk",
+          "when": "view == edgefx.desk && !edgefx.filtering.desk",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.desk.filterChange",
+          "when": "view == edgefx.desk && edgefx.filtering.desk",
           "group": "navigation@0.5"
         },
         {
@@ -515,7 +549,12 @@
         },
         {
           "command": "edgefx.project.filter",
-          "when": "view == edgefx.project",
+          "when": "view == edgefx.project && !edgefx.filtering.project",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.project.filterChange",
+          "when": "view == edgefx.project && edgefx.filtering.project",
           "group": "navigation@0.5"
         },
         {
@@ -525,7 +564,12 @@
         },
         {
           "command": "edgefx.library.filter",
-          "when": "view == edgefx.library",
+          "when": "view == edgefx.library && !edgefx.filtering.library",
+          "group": "navigation@0.5"
+        },
+        {
+          "command": "edgefx.library.filterChange",
+          "when": "view == edgefx.library && edgefx.filtering.library",
           "group": "navigation@0.5"
         },
         {
@@ -943,11 +987,19 @@
           "when": "false"
         },
         {
+          "command": "edgefx.effects.filterChange",
+          "when": "false"
+        },
+        {
           "command": "edgefx.effects.clearFilter",
           "when": "false"
         },
         {
           "command": "edgefx.desk.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.desk.filterChange",
           "when": "false"
         },
         {
@@ -959,11 +1011,19 @@
           "when": "false"
         },
         {
+          "command": "edgefx.project.filterChange",
+          "when": "false"
+        },
+        {
           "command": "edgefx.project.clearFilter",
           "when": "false"
         },
         {
           "command": "edgefx.library.filter",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.library.filterChange",
           "when": "false"
         },
         {

@@ -20,7 +20,7 @@ code { font-family: var(--vscode-editor-font-family); font-size: .95em; overflow
 .summary { font-size: 1.1em; margin: 8px 0; }
 .none, .loading { color: var(--dim); }
 .error { color: var(--vscode-errorForeground); }
-button, select { font: inherit; color: var(--vscode-button-secondaryForeground, inherit); background: var(--vscode-button-secondaryBackground, transparent); border: 1px solid var(--line); padding: 4px 12px; border-radius: 2px; cursor: pointer; }
+button, select { font: inherit; color: var(--vscode-button-secondaryForeground, inherit); background: var(--vscode-button-secondaryBackground, transparent); border: 1px solid var(--line); padding: 4px 12px; border-radius: 0; cursor: pointer; } /* square, as in the other EDGE tools: the keyboard's cyan ring follows the corners */
 button.main { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 nav { display: flex; gap: 8px; flex-wrap: wrap; }
 .play { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 460px; }

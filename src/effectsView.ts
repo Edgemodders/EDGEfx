@@ -1,10 +1,11 @@
 // The Effects view: every effect of the game, by kind and by where it belongs. A click opens its page,
 // the button on a row plays it. Search decides which effects are in the view, by loose words that may begin any of an
 // effect's words (its path, kind, emitters, loops, light, sound); Filter narrows what is there to those with every word
-// as typed in their name or path. Both show in the view's header, each with its own Clear.
+// as typed in their name or path. Both show in full on a line above the rows, with a short word in the header, and one
+// Clear button takes the filter off first, then the search.
 import * as vscode from 'vscode';
 import { type Entry, KIND_ORDER, matches, wanted } from './effects/catalog.ts';
-import { Filter } from './filter.ts';
+import { Filter, viewState } from './filter.ts';
 import type { Hub } from './hub.ts';
 
 export type Node = { kind: string; entries: Entry[] } | { kind: string; place: string; entries: Entry[] } | { entry: Entry } | { note: string };
@@ -67,8 +68,9 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       const hits = all.filter((e) => matches(e, this.words));
       const found = hits.filter((e) => this.filter.keeps(e.name, e.path));
       this.few = (this.words.length > 0 || this.filter.on) && found.length <= 60;
-      this.tell([this.words.length ? `${hits.length} with "${this.text}"` : `${all.length}`, this.filter.on ? `${this.filter.label()}: ${found.length}` : ''].filter(Boolean).join(' · '));
-      if (!hits.length) return [{ note: 'No effect has all those words. Search with fewer, such as "steam", or Clear the Search.' }];
+      const state = viewState({ search: this.words.length ? this.text : undefined, hits: hits.length, filter: this.filter.on ? this.filter.text : undefined, shown: found.length, of: hits.length });
+      this.tell(state.short ?? `${all.length}`, state.message);
+      if (!hits.length) return [{ note: 'Clear the Search: no effect has all those words. Or search with fewer, such as "steam".' }];
       if (!found.length) return [{ note: this.filter.emptied(this.words.length ? 'effect the search found' : 'effect') }];
       const kinds = group(found, (e) => e.kind);
       return KIND_ORDER.filter((k) => kinds.has(k)).map((kind) => ({ kind, entries: kinds.get(kind)! }));
@@ -79,8 +81,11 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
     return [...group(node.entries, (e) => e.place)].sort((a, b) => a[0].localeCompare(b[0])).map(([place, entries]) => ({ kind: node.kind, place, entries }));
   }
 
-  private tell(text: string | undefined): void {
-    if (this.view) this.view.description = text;
+  /** The header (the count, or a short word for what is on) and the line above the rows (the search and the filter in full). */
+  private tell(text: string | undefined, message?: string): void {
+    if (!this.view) return;
+    this.view.description = text;
+    this.view.message = message;
   }
 
   getTreeItem(node: Node): vscode.TreeItem {

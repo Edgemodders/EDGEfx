@@ -16,7 +16,7 @@ How to keep it (the Edgemodders convention):
 - The assistants' server has a twelfth tool, `fx_parts`, which does the same.
 - In EDGEkit, a book at the top of EDGEfx's side bar opens EDGEfx's wiki: https://edgemodders.ai/wiki/edgefx/
 - Every book, that one and each view's, opens its page in a tab of the editor, which has its own **Open in External Browser**. An editor without a browser of its own opens the system browser, as before.
-- **Filter...**, the funnel on top of every view (Effects, Desk, Project, Library), narrows what it shows to the rows with your words as typed in their name or path, and keeps their folders. It stays on until **Clear the Filter**, and the view's header says so.
+- **Filter...**, the funnel on top of every view (Effects, Desk, Project, Library), narrows what it shows to the rows with your words as typed in their name or path, and keeps their folders. It stays on until **Clear the Filter**; while it is on, the funnel is filled, a line above the rows says what the search and the filter keep (such as `Search "lib fire medium": 4 found · Filter "badlands": 1 of 4`), and the view's header says `search · filter`. A folder you fold while filtering stays folded until a new filter finds something in it.
 
 **Changed**
 
@@ -25,7 +25,7 @@ How to keep it (the Edgemodders convention):
 **Fixed**
 
 - **Play Live** shows that it plays in every colour theme, with a ring set off by a gap. In the REDnode HUD theme, a lit **Play Live** looked like an unlit one.
-- The keyboard's ring on a button is cyan: in the REDnode HUD theme its yellow read like a button switched on.
+- The keyboard's ring on a button is cyan, with square corners as in the other EDGE tools: in the REDnode HUD theme its yellow read like a button switched on.
 
 ## 0.1.0 (2026-12-20)
 

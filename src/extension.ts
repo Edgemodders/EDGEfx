@@ -56,6 +56,10 @@ export function activate(context: vscode.ExtensionContext): void {
     const text = await vscode.window.showInputBox({ title: `Filter ${name}`, prompt: 'Keeps the rows with every word, as typed, in their name or path. It adds none, and stays until cleared.', value: now });
     if (text !== undefined) narrow(text);
   };
+  const filterEffects = () => askFilter('the Effects', effects.filter.text, (t) => effects.narrow(t));
+  const filterDesk = () => askFilter('the Desk', desk.filter.text, (t) => desk.narrow(t, 'edgefx.filtering.desk'));
+  const filterProject = () => askFilter('the Project', project.filter.text, (t) => project.narrow(t, 'edgefx.filtering.project'));
+  const filterLibrary = () => askFilter('the Library', library.filter.text, (t) => library.narrow(t, 'edgefx.filtering.library'));
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
   const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {
@@ -240,13 +244,19 @@ export function activate(context: vscode.ExtensionContext): void {
       if (text !== undefined) effects.find(text);
     }),
     command('edgefx.showAll', () => effects.find('')),
-    command('edgefx.effects.filter', () => askFilter('the Effects', effects.filter.text, (t) => effects.narrow(t))),
+    // Each Filter... has a second command, the same but with the funnel filled, shown while that view's filter is on
+    // (the owner's rule for every EDGE tool, 2026-12-25; EDGEdeck's filterChange).
+    command('edgefx.effects.filter', filterEffects),
+    command('edgefx.effects.filterChange', filterEffects),
     command('edgefx.effects.clearFilter', () => effects.narrow('')),
-    command('edgefx.desk.filter', () => askFilter('the Desk', desk.filter.text, (t) => desk.narrow(t, 'edgefx.filtering.desk'))),
+    command('edgefx.desk.filter', filterDesk),
+    command('edgefx.desk.filterChange', filterDesk),
     command('edgefx.desk.clearFilter', () => desk.narrow('', 'edgefx.filtering.desk')),
-    command('edgefx.project.filter', () => askFilter('the Project', project.filter.text, (t) => project.narrow(t, 'edgefx.filtering.project'))),
+    command('edgefx.project.filter', filterProject),
+    command('edgefx.project.filterChange', filterProject),
     command('edgefx.project.clearFilter', () => project.narrow('', 'edgefx.filtering.project')),
-    command('edgefx.library.filter', () => askFilter('the Library', library.filter.text, (t) => library.narrow(t, 'edgefx.filtering.library'))),
+    command('edgefx.library.filter', filterLibrary),
+    command('edgefx.library.filterChange', filterLibrary),
     command('edgefx.library.clearFilter', () => library.narrow('', 'edgefx.filtering.library')),
     command('edgefx.refresh', () => hub.refresh()),
     command('edgefx.copyPath', async (from) => { const e = await chosen(from); if (e) { await vscode.env.clipboard.writeText(e.path); EffectPage.say('The path is on the clipboard.'); } }),

@@ -107,7 +107,7 @@ On the Desk an effect's path in the game's files is `edgefx\<name>.effect`, or `
 
 | Button | What it does |
 |---|---|
-| The funnel | **Filter...**: keeps the effects with every word, as typed, in their name, game path, the effect they came from, or their folder, and the folders that hold them. The header says what is on; **Clear the Filter** (the clear-all icon, as every Clear in the EDGE tools) takes it off. The **Project** and the **Library** have it too |
+| The funnel | **Filter...**: keeps the effects with every word, as typed, in their name, game path, the effect they came from, or their folder, and the folders that hold them. While a filter is on, the funnel is filled and a line above the rows says what it keeps, such as `Filter "badlands": 1 of 5`; a folder you fold then stays folded until a new filter finds something in it; **Clear the Filter** (the clear-all icon, as every Clear in the EDGE tools) takes it off. The **Project** and the **Library** have it too |
 | The plus | **Clone to the Desk...**: asks which of the game's effects |
 | **Run Game in a Tab** | Shows when your REDcode can run the game in a tab ([Play it in the game](play.html)) |
 | **Stop What Plays in the Game** | Shows while something plays |
