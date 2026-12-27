@@ -120,7 +120,7 @@ test('the apps are found by their settings folder, and connected by an entry wri
     const by = (id: string) => found.find((a) => a.id === id)!;
     const c = commands([]);
     const desktop = await connect(by('desktop'), c.run, NODE, FILE, undefined, '20261226120000');
-    assert.ok(desktop.ok && /Quit Claude Desktop/.test(desktop.said) && /claude_desktop_config\.json\.20261226120000\.edgefx-backup/.test(desktop.said));
+    assert.ok(desktop.ok && /Start Claude Desktop again \(it should have been closed first/.test(desktop.said) && /claude_desktop_config\.json\.20261226120000\.edgefx-backup/.test(desktop.said));
     const desktopFile = path.join(home, 'AppData', 'Roaming', 'Claude', 'claude_desktop_config.json');
     assert.deepEqual(JSON.parse(fs.readFileSync(desktopFile, 'utf8')), { mcpServers: { edgefx: { command: 'node', args: [FILE] } }, preferences: { x: 1 } });
     assert.deepEqual(JSON.parse(fs.readFileSync(`${desktopFile}.20261226120000.edgefx-backup`, 'utf8')), { mcpServers: {}, preferences: { x: 1 } }, 'the file as it was, kept');
@@ -182,6 +182,34 @@ test('a settings file that cannot be written is left as it was, said in words, w
     const r2 = await connect(g, commands([]).run, NODE, FILE, undefined, 's');
     assert.ok(!r2.ok && /was not changed/.test(r2.said), r2.said);
   } finally { try { fs.chmodSync(file, 0o644); } catch { /* gone */ } fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test("Claude Desktop's package folder is used when it holds the file, and a settings file that is a link stays a link", async () => {
+  const home = scratch();
+  try {
+    const roaming = path.join(home, 'AppData', 'Roaming', 'Claude');
+    const pkg = path.join(home, 'AppData', 'Local', 'Packages', 'Claude_pzs8sxrjxfjjc', 'LocalCache', 'Roaming', 'Claude');
+    write(path.join(roaming, 'claude_desktop_config.json'), {});
+    fs.mkdirSync(pkg, { recursive: true }); // the package's folder without the file: not used
+    assert.equal((await findAssistants(home, commands([]).run))[0].config, path.join(roaming, 'claude_desktop_config.json'));
+    write(path.join(pkg, 'claude_desktop_config.json'), {});
+    assert.equal((await findAssistants(home, commands([]).run))[0].config, path.join(pkg, 'claude_desktop_config.json'));
+
+    // A link: the entry goes into the file it points at, and the link stays.
+    const dotfiles = path.join(home, 'dotfiles', 'mcp.json');
+    write(dotfiles, { mcpServers: { pencil: {} } });
+    const link = path.join(home, '.cursor', 'mcp.json');
+    fs.mkdirSync(path.dirname(link), { recursive: true });
+    let linked = true;
+    try { fs.symlinkSync(dotfiles, link, 'file'); } catch { linked = false; } // Windows may refuse links without its developer mode
+    if (linked) {
+      const cursor = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'cursor')!;
+      assert.ok((await connect(cursor, commands([]).run, NODE, FILE, undefined, 's')).ok);
+      assert.ok(fs.lstatSync(link).isSymbolicLink(), 'still a link');
+      assert.ok(JSON.parse(fs.readFileSync(dotfiles, 'utf8')).mcpServers.edgefx, 'the entry is in the real file');
+      assert.ok(fs.existsSync(`${dotfiles}.s.edgefx-backup`), 'its backup beside the real file');
+    }
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
 test("the tool's name in front of a message, once", () => {

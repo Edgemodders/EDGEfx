@@ -208,7 +208,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 3 | Open the list again | **Connect Codex** says connected |
 | 4 | **Connect Claude Code** | "EDGEfx is connected to Claude Code." EDGEfx's output names the earlier registration it removed first |
 | 5 | Start a new Codex session in your project's folder and ask "Find blue sparks in the game's effects" | **Look:** does it list effects from EDGEfx's tools? |
-| 6 | **Connect Claude Desktop**; quit it from its icon by the clock and start it again; ask it "Find blue sparks in the game's effects" | It says where the entry went and names the copy it kept. **Look:** does Claude Desktop list effects from EDGEfx's tools? |
+| 6 | Quit Claude Desktop from its icon by the clock. Then **Connect Claude Desktop**, start Claude Desktop, and ask it "Find blue sparks in the game's effects". Quit it again, and open the list once more | It says where the entry went and names the copy it kept. **Look:** does Claude Desktop list effects from EDGEfx's tools? After it quit, does **Connect Claude Desktop** still say connected? (Claude Desktop keeps its preferences in the same file; this says whether it writes the file back without EDGEfx's entry) |
 | 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
 | 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
