@@ -212,6 +212,29 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
 | 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
+## Sound in an effect, the probe
+
+**Build:** the probe, 2026-12-27, for the owner's ask of the same day: an effect that plays an EDGEwave sound or a sound file of the modder's own, from where the effect plays. The game has it already: an effect's `events` can hold sound parts (`effectTrackItemSound`: a sound event's name, a start, `positionName`), as 911 of the game's 4,382 effects do. A looping sound is three events, as in `lib_gas_flames_01`: a start, the loop, and a stop just after the effect's loop ends. `tools/build-sound.mjs` in the probe's folder (never in a repo) put four effects in the Desk folder **Sound probe**: game effects with no sound of their own (`lib_sparks_impact_small_02`, `lib_fire_medium`) and sound parts added, read back whole. Effect 4's sound is the modder's own: a 1.6 s chirp (three rising beeps, then a falling sweep) made into the event `edgewave_edgefx_chirp` by EDGEwave's `sound_custom`, a REDmod custom sound of the kind `mod_sfx_low_occlusion`, in the probe's project `Projects\EDGEfx_Probe\EDGEfx Sound Probe`. REDmod reads custom sounds when the game starts, so test 2 needs a restart. **Not known:** whether an effect's sound plays from its place, whether a looping one stops with the effect, and whether a custom sound plays from an effect at all.
+
+**Before:** the F5 window with the Desk folder **Sound probe**; the game with EDGEfx's app and a save, V outside with room to walk.
+
+**Test 1, the game's own sounds (no restart):**
+
+| | Do | Should see |
+|---|---|---|
+| 1 | **1 Sparks with a bang**: turn on **Where V looks**, look at a spot about 15 m away, **Play Live** | **Look:** is the bang heard from where the sparks are, not inside V's head? |
+| 2 | **2 Fire with its roar**, **Play Live** where V looks, about 10 m away; walk up to it, past it, and away, turning around | **Look:** is the roar louder near it, quieter away, and from its side when V turns? |
+| 3 | **Stop** | **Look:** does the roar stop with the fire? |
+| 4 | **3 Fire, its roar without the stop**, **Play Live**, then **Stop** | **Look:** does the roar stop too, or go on? |
+
+**Test 2, your own sound (Pack and Install, then a restart):**
+
+| | Do | Should see |
+|---|---|---|
+| 5 | In VS Code's settings, turn on `redcode.pack.redmod`. Open the folder `E:\Modding\Cyberpunk 2077\Projects\EDGEfx_Probe\EDGEfx Sound Probe`, **Pack and Install** it, and start the game with REDcode's **Run Game** (it starts with `-modded`, so REDmod deploys the sound); load a save | The game starts |
+| 6 | **4 Sparks with your own chirp**, **Play Live** where V looks, about 10 m away | **Look:** is the chirp heard, from where the sparks are? |
+| 7 | Walk about 30 m away and **Play Live** again at the same spot | **Look:** is it quieter with distance? |
+
 ## Play Live, lit in any theme
 
 **Build:** EDGEfx 0.1.1. In the REDnode HUD theme the main buttons are already yellow, so a lit **Play Live** (a thin yellow ring) looked like an unlit one: seen in the docs' pictures on 2026-12-20. Now its ring is set off by a gap of the page's own colour (`media/buttons.css`). Agreed by the owner on 2026-12-20.
