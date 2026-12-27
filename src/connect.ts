@@ -198,7 +198,7 @@ function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string
     }
   }
   const key = keyOf(a.id);
-  if (json[key] !== undefined && (typeof json[key] !== 'object' || Array.isArray(json[key]))) {
+  if (json[key] !== undefined && (json[key] === null || typeof json[key] !== 'object' || Array.isArray(json[key]))) { // null too (EDGEmat's 9ec1c08)
     return { ok: false, line: copy, removed: [], copy, said: `${config} has "${key}" in a shape EDGEfx does not know, so it was left as it is. Copy EDGEfx's entry and add it there yourself.` };
   }
   const had = !!json[key]?.[SERVER];

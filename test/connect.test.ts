@@ -164,6 +164,15 @@ test('a settings file that is not plain JSON is left as it is, with the entry to
     assert.ok(!r.ok && /not plain JSON/.test(r.said) && /"mcp"/.test(r.copy ?? ''));
     assert.equal(fs.readFileSync(file, 'utf8'), '{\n  // mine\n  "mcp": {}\n}\n');
     assert.deepEqual(fs.readdirSync(path.dirname(file)), ['opencode.jsonc'], 'no backup, no temporary file');
+    // A servers key that is null, or a list: a shape EDGEfx does not know, left as it is.
+    for (const odd of [null, []]) {
+      const gem = path.join(home, '.gemini', 'settings.json');
+      write(gem, { mcpServers: odd });
+      const g = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'gemini')!;
+      const r2 = await connect(g, commands([]).run, NODE, FILE, undefined, 's');
+      assert.ok(!r2.ok && /in a shape EDGEfx does not know/.test(r2.said), `${JSON.stringify(odd)}: ${r2.said}`);
+      assert.deepEqual(JSON.parse(fs.readFileSync(gem, 'utf8')), { mcpServers: odd });
+    }
     const percent = await connect(open, commands([]).run, NODE, '%LOCALAPPDATA%\\x.cjs', undefined, 's');
     assert.ok(!percent.ok && /unexpanded variable/.test(percent.said));
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
