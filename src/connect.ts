@@ -202,6 +202,10 @@ function writeEntryIn(a: Assistant, entry: Record<string, unknown>, copy: string
     return { ok: false, line: copy, removed: [], copy, said: `${config} has "${key}" in a shape EDGEfx does not know, so it was left as it is. Copy EDGEfx's entry and add it there yourself.` };
   }
   const had = !!json[key]?.[SERVER];
+  // An env the modder put into EDGEfx's entry by hand stays when connecting again; EDGEfx's own names win (EDGEfab's ea2165b).
+  const envKey = a.id === 'opencode' ? 'environment' : 'env';
+  const kept = json[key]?.[SERVER]?.[envKey];
+  if (kept && typeof kept === 'object' && !Array.isArray(kept) && Object.keys(kept).length) entry = { ...entry, [envKey]: { ...kept, ...((entry[envKey] as object | undefined) ?? {}) } };
   let backup: string | undefined;
   if (fs.existsSync(real)) { backup = `${real}.${stamp}.edgefx-backup`; fs.copyFileSync(real, backup); keptAt(backup); }
   json[key] = { ...(json[key] ?? {}), [SERVER]: entry };

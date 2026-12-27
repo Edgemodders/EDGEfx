@@ -136,6 +136,13 @@ test('the apps are found by their settings folder, and connected by an entry wri
 
     const windsurf = await connect(by('windsurf'), c.run, NODE, FILE, undefined, 's');
     assert.deepEqual(windsurf.removed, ['its earlier entry, replaced']);
+    // An env put into EDGEfx's entry by hand stays when connecting again; EDGEfx's own names win.
+    const wfile = path.join(home, '.codeium', 'windsurf', 'mcp_config.json');
+    const w = JSON.parse(fs.readFileSync(wfile, 'utf8'));
+    w.mcpServers.edgefx.env = { EDGEFX_GAME: 'D:\\Games\\Cyberpunk 2077', ELECTRON_RUN_AS_NODE: '0' };
+    fs.writeFileSync(wfile, JSON.stringify(w));
+    await connect(by('windsurf'), c.run, { command: 'C:\\Code\\Code.exe', env: { ELECTRON_RUN_AS_NODE: '1' } }, FILE, undefined, 's2');
+    assert.deepEqual(JSON.parse(fs.readFileSync(wfile, 'utf8')).mcpServers.edgefx.env, { EDGEFX_GAME: 'D:\\Games\\Cyberpunk 2077', ELECTRON_RUN_AS_NODE: '1' });
 
     await connect(by('opencode'), c.run, NODE, FILE, undefined, 's');
     const open = JSON.parse(fs.readFileSync(path.join(home, '.config', 'opencode', 'opencode.json'), 'utf8'));
@@ -167,13 +174,16 @@ test('a settings file that cannot be written is left as it was, said in words, w
   const file = path.join(home, '.cursor', 'mcp.json');
   try {
     write(file, { mcpServers: { pencil: {} } });
-    fs.chmodSync(file, 0o444); // read-only: the rename over it fails (EPERM on Windows)
+    // Read-only: Windows refuses a rename over a read-only file (EPERM); Linux, where GitHub runs this, allows it, so
+    // there the folder is made read-only instead (EDGEfactory's 22d5cb0).
+    const locked = process.platform === 'win32' ? file : path.dirname(file);
+    fs.chmodSync(locked, process.platform === 'win32' ? 0o444 : 0o555);
     const [cursor] = await findAssistants(home, commands([]).run);
     const r = await connect(cursor, commands([]).run, NODE, FILE, undefined, 's');
+    fs.chmodSync(locked, process.platform === 'win32' ? 0o644 : 0o755);
     assert.ok(!r.ok && /was not changed/.test(r.said) && /"mcpServers"/.test(r.copy ?? ''), r.said);
     assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { mcpServers: { pencil: {} } });
     assert.deepEqual(fs.readdirSync(path.dirname(file)), ['mcp.json']);
-    fs.chmodSync(file, 0o644);
 
     // A folder in the file's place: refused in words too.
     const gemini = path.join(home, '.gemini', 'settings.json');
@@ -181,10 +191,10 @@ test('a settings file that cannot be written is left as it was, said in words, w
     const g = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'gemini')!;
     const r2 = await connect(g, commands([]).run, NODE, FILE, undefined, 's');
     assert.ok(!r2.ok && /was not changed/.test(r2.said), r2.said);
-  } finally { try { fs.chmodSync(file, 0o644); } catch { /* gone */ } fs.rmSync(home, { recursive: true, force: true }); }
+  } finally { try { fs.chmodSync(path.dirname(file), 0o755); fs.chmodSync(file, 0o644); } catch { /* gone */ } fs.rmSync(home, { recursive: true, force: true }); }
 });
 
-test("Claude Desktop's package folder is used when it holds the file, and a settings file that is a link stays a link", async () => {
+test("Claude Desktop's package folder is used when it holds the file", async () => {
   const home = scratch();
   try {
     const roaming = path.join(home, 'AppData', 'Roaming', 'Claude');
@@ -194,21 +204,23 @@ test("Claude Desktop's package folder is used when it holds the file, and a sett
     assert.equal((await findAssistants(home, commands([]).run))[0].config, path.join(roaming, 'claude_desktop_config.json'));
     write(path.join(pkg, 'claude_desktop_config.json'), {});
     assert.equal((await findAssistants(home, commands([]).run))[0].config, path.join(pkg, 'claude_desktop_config.json'));
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
 
-    // A link: the entry goes into the file it points at, and the link stays.
+test('a settings file that is a link stays a link, the entry in the file it points at', async (t) => {
+  const home = scratch();
+  try {
     const dotfiles = path.join(home, 'dotfiles', 'mcp.json');
     write(dotfiles, { mcpServers: { pencil: {} } });
     const link = path.join(home, '.cursor', 'mcp.json');
     fs.mkdirSync(path.dirname(link), { recursive: true });
-    let linked = true;
-    try { fs.symlinkSync(dotfiles, link, 'file'); } catch { linked = false; } // Windows may refuse links without its developer mode
-    if (linked) {
-      const cursor = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'cursor')!;
-      assert.ok((await connect(cursor, commands([]).run, NODE, FILE, undefined, 's')).ok);
-      assert.ok(fs.lstatSync(link).isSymbolicLink(), 'still a link');
-      assert.ok(JSON.parse(fs.readFileSync(dotfiles, 'utf8')).mcpServers.edgefx, 'the entry is in the real file');
-      assert.ok(fs.existsSync(`${dotfiles}.s.edgefx-backup`), 'its backup beside the real file');
-    }
+    // Windows refuses links without its developer mode; GitHub's Linux runner makes them, so the test runs there.
+    try { fs.symlinkSync(dotfiles, link, 'file'); } catch (e) { t.skip(`this system makes no links: ${(e as NodeJS.ErrnoException).code}`); return; }
+    const cursor = (await findAssistants(home, commands([]).run)).find((a) => a.id === 'cursor')!;
+    assert.ok((await connect(cursor, commands([]).run, NODE, FILE, undefined, 's')).ok);
+    assert.ok(fs.lstatSync(link).isSymbolicLink(), 'still a link');
+    assert.ok(JSON.parse(fs.readFileSync(dotfiles, 'utf8')).mcpServers.edgefx, 'the entry is in the real file');
+    assert.ok(fs.existsSync(`${dotfiles}.s.edgefx-backup`), 'its backup beside the real file');
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });
 
