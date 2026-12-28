@@ -143,6 +143,8 @@ Six more rounds reviewed the fixes themselves, until one found nothing (the seve
 
 Then, on the merged code: 128 unit tests; the probe over 626 of the game's effects, 6,095 steps right, none wrong, 60 written and read back the same (moves that would run past a loop are refused, with the range that would do); `npm run smoke`, 103 of 103; the MCP server's test.
 
+**On screen, 2026-12-28, EDGEweb's run** on a74091b in EDGEkit 1.143.4, no game: the editor half of test 1, without Play Live: steps 1 to 3 and 5 (a part from the game's sparks at 0, a rising part at 1, a purple light, Starts at moved to 1.5) as expected; step 6, Remove asks first, Cancel keeps it, Remove takes it away, the other Remove buttons grey out, as expected; **not as expected, 3 times of 3:** the Starts at boxes were off while it asked but did not look it. Fixed after (a box that cannot be used is faded as a button is), not yet seen on screen. Step 4 (From Words, about $0.11) waits for EDGEweb's nightly run. The looks in the game, step 7 and test 2 stay the owner's.
+
 **Before:** the F5 window with EDGEfx 0.1.1, and the game with EDGEfx's app. Step 4 costs about $0.11 at OpenAI.
 
 | | Do | Should see |
@@ -184,11 +186,13 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **The owner's answers of 2026-12-26 (through EDGEweb), built after, not seen on screen:** the full state on a line above the rows in every view (`Search "lib fire medium": 4 found · Filter "badlands": 1 of 4`), and a short word in the header (`search · filter`), in EDGEhack's words. `npm run smoke` checks the line and the header on Effects and the Desk; all passed on the first run, 131 unit tests. And the keyboard's cyan ring has square corners, as in the other tools: EDGEfx's buttons had a 2 px radius, which the ring followed; they are square now (not checked by script).
 
+**On screen, 2026-12-28, EDGEweb's run** on a74091b in EDGEkit 1.143.4 (REDcode 9616ed3, no game): the eight steps sent on 12-27 (filled funnel, state line, folds on the Desk, the empty search's line, the square ring, the Desk's book) all as expected. Not as expected, the rule's other views: in the **Library**, a folder folded before a filter stayed folded when the filter found something in it, so the hit was hidden (the fold handling was the Desk's only); in **Effects**, a kind folded under a filter opened again when the words changed (each word gave it new rows); **Clear the Filter** was not in the Command Palette, which the rule keeps; steps 2 and 3 here still quoted the header's old words. The Desk's book in a tab about 380 px wide opened its heading partly under the docs site's bar (the jump came before the fonts, which wrap the bar once more). Fixed after, not yet seen on screen: the Library keeps its own folds and a filter opens the folded folders its matches are in, as on the Desk; Effects gives each filter its own rows from when it comes on to its Clear, so a fold under it holds as the words change and after the Clear; **Clear the Filter** shows in the Command Palette while its view's filter is on (each view's has the same name); the docs page measures and goes to its heading again once the fonts are in.
+
 | | Do | Should see |
 |---|---|---|
 | 1 | Point at the Effects view | Its title has the magnifier, **Search...**, and the funnel, **Filter...** |
-| 2 | **Search...** `lib fire medium` | 4 effects; the header says `4 with "lib fire medium"`, and one Clear button shows (the clear-all icon): **Clear the Search** |
-| 3 | **Filter...** `badlands` | Only `lib_fire_medium_badlands`, still under Fire; the header adds `filter "badlands": 1`; the funnel is filled; still one Clear button, the same icon, now **Clear the Filter** |
+| 2 | **Search...** `lib fire medium` | 4 effects; the line above the rows says `Search "lib fire medium": 4 found` and the header `search`; one Clear button shows (the clear-all icon): **Clear the Search** |
+| 3 | **Filter...** `badlands` | Only `lib_fire_medium_badlands`, still under Fire; the line adds `Filter "badlands": 1 of 4` and the header says `search · filter`; the funnel is filled; still one Clear button, the same icon, now **Clear the Filter** (in the Command Palette too, as **EDGEfx: Clear the Filter**) |
 | 4 | Press that Clear | The filter goes and the search's 4 are back; the funnel is empty again, and the Clear button is **Clear the Search** again. (**EDGEfx: Clear the Search** in the Command Palette clears the search alone, the filter staying) |
 | 5 | **Filter...** `nothing has this` | One line: no effect has those words in its name or path, and Clear the Filter shows them all |
 | 6 | Press Clear twice on Effects; then on the Desk, **Filter...** a word of one of its effects | The whole list again; on the Desk only that effect, inside its folder, which is open, and the Desk's Clear has the same icon |
@@ -215,6 +219,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 ## Sound in an effect, the probe
 
 **Build:** the probe, 2026-12-27, for the owner's ask of the same day: an effect that plays an EDGEwave sound or a sound file of the modder's own, from where the effect plays. The game has it already: an effect's `events` can hold sound parts (`effectTrackItemSound`: a sound event's name, a start, `positionName`), as 911 of the game's 4,382 effects do. A looping sound is three events, as in `lib_gas_flames_01`: a start, the loop, and a stop just after the effect's loop ends. `tools/build-sound.mjs` in the probe's folder (never in a repo) put four effects in the Desk folder **Sound probe**: game effects with no sound of their own (`lib_sparks_impact_small_02`, `lib_fire_medium`) and sound parts added, read back whole. Effect 4's sound is the modder's own: a 1.6 s chirp (three rising beeps, then a falling sweep) made into the event `edgewave_edgefx_chirp` by EDGEwave's `sound_custom`, a REDmod custom sound of the kind `mod_sfx_low_occlusion`, in the probe's project `Projects\EDGEfx_Probe\EDGEfx Sound Probe`. REDmod reads custom sounds when the game starts, so test 2 needs a restart. **Not known:** whether an effect's sound plays from its place, whether a looping one stops with the effect, and whether a custom sound plays from an effect at all.
+
+**By script, 2026-12-28, EDGEweb's run** on a74091b, on a copy of the folder: the four effects' pages say what was built: 1 and 4 with 8 emitters, a light and one sound (`w_expl_small`, `edgewave_edgefx_chirp`), 2 with 7 emitters, a light and three sounds (start, loop, stop), 3 with two. What they sound like in the game is the owner's.
 
 **Before:** the F5 window with the Desk folder **Sound probe**; the game with EDGEfx's app and a save, V outside with room to walk.
 
