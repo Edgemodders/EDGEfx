@@ -192,6 +192,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **EDGEweb's run on 5302040**, the same day: every case of the rule as expected (folds under one filter, a new filter and its Clear, rows nobody touched, with and without a search, a new search; the header's word, the line, the funnel, one Clear; the Library's and the Desk's folds). Found beside it, 3 of 3: a filter that leaves many starts its kinds folded, and when its words then leave few, the kinds already in the view stayed folded over their hits (`medium`, 79, to `medium badlands`, 1). The row's id did not change with whether the words leave few, so VS Code kept its own state. Fixed after: it does; `npm run smoke` checks `medium` to `medium badlands` (Fire opens over the match), passed.
 
+**Passed, on screen, EDGEweb's run on 7dcf6df**, the same day, in the REDnode HUD theme, the pictures compared with its report: broad to narrow (`medium` 79 to `medium badlands` 1, 3 of 3; `trail` 222 to `badlands` 8, all six kinds open, 2 of 2); narrow to broad (all nine kinds fold, and after the Clear the kind opened by hand before the filter is open again, the rest folded, 2 of 2); folded by hand while narrow or broad holds through few, many and the Clear (2 of 2 each); with the search `fire` on, every kind with a match opens and the Clear goes back to the search's own folds (2 of 2); Fire folded under one filter, opened by a new one, folded again at its Clear (once). Meant so: going from few matches to many folds the kinds the narrow filter had opened by itself, since nobody opened them; one opened by hand stays open.
+
 | | Do | Should see |
 |---|---|---|
 | 1 | Point at the Effects view | Its title has the magnifier, **Search...**, and the funnel, **Filter...** |
