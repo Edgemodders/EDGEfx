@@ -32,12 +32,36 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
   text = '';
   readonly filter = new Filter();
   view: vscode.TreeView<Node> | undefined;
+  /**
+   * Folds under a filter (the owner's rule of 2026-12-25): a kind or place folded by hand while a filter is on stays
+   * folded as its words change and after the Clear, until a new filter finds something in it. Each filter, from when it
+   * comes on to its Clear, has rows of its own (`filterRun`), so VS Code keeps their folds as the words change; one a
+   * word change hid comes back folded from `foldedUnder`. After the Clear, `afterClear` keeps them folded.
+   */
+  private filterRun = 0;
+  private readonly foldedUnder = new Set<string>();
+  private afterClear = new Set<string>();
 
   private readonly hub: Hub;
 
   constructor(hub: Hub) {
     this.hub = hub;
     hub.onDidChange(() => this.changed.fire());
+  }
+
+  private static keyOf(node: Node): string | undefined {
+    return 'entries' in node ? `${node.kind}|${'place' in node ? node.place : ''}` : undefined;
+  }
+
+  /** Notes the rows folded and opened by hand. */
+  follow(): vscode.Disposable {
+    if (!this.view) return new vscode.Disposable(() => undefined);
+    const keep = (open: boolean) => (e: vscode.TreeViewExpansionEvent<Node>) => {
+      const key = EffectsView.keyOf(e.element);
+      if (!key) return;
+      if (open) { this.foldedUnder.delete(key); this.afterClear.delete(key); } else if (this.filter.on) this.foldedUnder.add(key);
+    };
+    return vscode.Disposable.from(this.view.onDidExpandElement(keep(true)), this.view.onDidCollapseElement(keep(false)));
   }
 
   /** Searches: the view then has the effects with every word of a text; an empty text clears the search, and the filter stays. */
@@ -50,7 +74,10 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
 
   /** Narrows what the view has; an empty text clears the filter, and the search stays. */
   narrow(text: string): void {
+    const was = this.filter.on;
     this.filter.set(text);
+    if (!was && this.filter.on) { this.filterRun++; this.afterClear.clear(); } // a new filter opens what it finds
+    if (was && !this.filter.on) { this.afterClear = new Set(this.foldedUnder); this.foldedUnder.clear(); } // folded stays folded
     void vscode.commands.executeCommand('setContext', 'edgefx.filtering.effects', this.filter.on);
     this.changed.fire();
   }
@@ -101,9 +128,13 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       item.command = { command: 'edgefx.openEffect', title: 'Open', arguments: [e] };
       return item;
     }
-    const item = new vscode.TreeItem('place' in node ? node.place : node.kind, this.few ? Expanded : Collapsed);
-    // Opened or closed by hand is kept apart for each search and filter.
-    item.id = `${this.words.join(' ')}|${this.filter.text}|${node.kind}|${'place' in node ? node.place : ''}`;
+    const key = EffectsView.keyOf(node)!;
+    // Under a filter: one filter's rows, the same as its words change, so a fold made under it holds. Without one:
+    // opened or closed by hand is kept apart for each search, and a row folded under the last filter stays folded.
+    const folded = this.filter.on ? this.foldedUnder.has(key) : this.afterClear.has(key);
+    const id = this.filter.on ? `filter${this.filterRun}|${key}` : `${this.words.join(' ')}|${key}${folded ? `|cleared${this.filterRun}` : ''}`;
+    const item = new vscode.TreeItem('place' in node ? node.place : node.kind, !folded && this.few ? Expanded : Collapsed);
+    item.id = id;
     item.description = String(node.entries.length);
     item.iconPath = 'place' in node ? vscode.ThemeIcon.Folder : iconOf(node.kind);
     return item;

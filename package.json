@@ -992,7 +992,7 @@
         },
         {
           "command": "edgefx.effects.clearFilter",
-          "when": "false"
+          "when": "edgefx.filtering.effects"
         },
         {
           "command": "edgefx.desk.filter",
@@ -1004,7 +1004,7 @@
         },
         {
           "command": "edgefx.desk.clearFilter",
-          "when": "false"
+          "when": "edgefx.filtering.desk"
         },
         {
           "command": "edgefx.project.filter",
@@ -1016,7 +1016,7 @@
         },
         {
           "command": "edgefx.project.clearFilter",
-          "when": "false"
+          "when": "edgefx.filtering.project"
         },
         {
           "command": "edgefx.library.filter",
@@ -1028,7 +1028,7 @@
         },
         {
           "command": "edgefx.library.clearFilter",
-          "when": "false"
+          "when": "edgefx.filtering.library"
         }
       ]
     },

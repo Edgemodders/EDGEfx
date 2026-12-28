@@ -22,6 +22,8 @@ code { font-family: var(--vscode-editor-font-family); font-size: .95em; overflow
 .error { color: var(--vscode-errorForeground); }
 button, select { font: inherit; color: var(--vscode-button-secondaryForeground, inherit); background: var(--vscode-button-secondaryBackground, transparent); border: 1px solid var(--line); padding: 4px 12px; border-radius: 0; cursor: pointer; } /* square, as in the other EDGE tools: the keyboard's cyan ring follows the corners */
 button.main { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+/* A box that cannot be used looks it, as a button does (buttons.css): Starts at while Remove asks (EDGEweb's run, 2026-12-28). */
+input:disabled, select:disabled { opacity: .45; cursor: default; }
 nav { display: flex; gap: 8px; flex-wrap: wrap; }
 .play { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 460px; }
 .play label { color: var(--dim); }

@@ -109,7 +109,7 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
         ? `Nothing to do: the plugin brings EDGEfx's tools to ${a.name}. A second registration would run every tool twice.`
         : a.config
         // The short words first: a long path at the front cut off the part a careful modder reads (EDGEmat's 9ec1c08).
-        ? `${a.id === "desktop" ? "Close Claude Desktop first. " : ""}Keeps a copy of ${path.basename(a.config)}, then adds EDGEfx to it. Nothing else changes. (${a.config})`
+        ? `${a.id === "desktop" ? "Close Claude Desktop first. " : ""}${fs.existsSync(a.config) ? `Keeps a copy of ${path.basename(a.config)}, then adds EDGEfx to it. Nothing else changes.` : `Makes ${path.basename(a.config)} with EDGEfx's entry in it.`} (${a.config})`
         : `Registers EDGEfx for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session${a.id === "claude" ? ", in your WolvenKit project's folder for its effects" : ""}.`,
       act: "connect", who: a,
     })),

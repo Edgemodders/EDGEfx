@@ -180,7 +180,7 @@ export function activate(context: vscode.ExtensionContext): EdgefxApi {
     vscode.window.registerWebviewViewProvider('edgefx.create', create, { webviewOptions: { retainContextWhenHidden: true } }),
     command('edgefx.create', () => create.focus()),
     desk.view, project.view, library.view,
-    desk.watch(), project.watch(), library.watch(),
+    desk.watch(), project.watch(), library.watch(), effects.follow(),
     ...registerParts(hub, command),
     ...registerWork(context, hub, command, { desk, project, library }, chosen as (from: unknown) => Promise<Shown | undefined>),
     command('edgefx.openEffect', async (from) => { const e = await chosen(from); if (e) await EffectPage.show(hub, e); }),

@@ -43,6 +43,8 @@
       if (target) target.scrollIntoView({ behavior: 'instant' });
     };
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+    // The fonts can come after that, and the bar wrap once more in a narrow tab: measure and go again (EDGEweb's run).
+    document.fonts?.ready.then(() => { measure(); go(); });
   })();
 </script>
 

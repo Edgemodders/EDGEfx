@@ -174,12 +174,48 @@ export class LibraryView extends View<LibraryNode> {
   private items: Item[] = [];
   private root: string | undefined;
   private followed: vscode.Disposable | undefined;
+  /**
+   * The Library's folders start open. Those folded by hand are kept here (VS Code forgets a row a filter hid), and a
+   * filter opens the folded ones its matches are in, with rows of their own, as on the Desk (the owner's rule of
+   * 2026-12-25; EDGEweb's run of 2026-12-28 found the Library had none of it).
+   */
+  private readonly folded = new Set<string>();
+  private readonly byFilter = new Set<string>();
+  private readonly foldedUnder = new Set<string>();
 
   /** Follows where the Library is, which any EDGE tool may set, and what is in it. */
   watch(): vscode.Disposable {
     const config = follow(path.dirname(libraryConfig()), path.basename(libraryConfig()), () => this.refresh());
+    const keep = (open: boolean) => (e: vscode.TreeViewExpansionEvent<LibraryNode | Note>) => {
+      if (!('folder' in e.element)) return;
+      const f = e.element.folder;
+      if (this.filter.on) {
+        if (open) this.foldedUnder.delete(f); else this.foldedUnder.add(f);
+        if (this.byFilter.has(f)) return; // the filter's own row: it was folded before the filter
+      }
+      if (open) this.folded.delete(f); else this.folded.add(f);
+    };
+    const rows = this.view ? [this.view.onDidExpandElement(keep(true)), this.view.onDidCollapseElement(keep(false))] : [];
     this.refresh();
-    return new vscode.Disposable(() => { config.dispose(); this.followed?.dispose(); });
+    return new vscode.Disposable(() => { config.dispose(); this.followed?.dispose(); rows.forEach((r) => r.dispose()); });
+  }
+
+  /** A filter opens the folded folders its matches are in, every one on the way down, but none folded under this filter. */
+  override narrow(text: string, context: string): void {
+    this.filter.set(text);
+    this.byFilter.clear();
+    if (!this.filter.on) this.foldedUnder.clear();
+    else if (this.root) {
+      for (const i of libraryItems(this.root)) {
+        if (!i.place || !keepsItem(this.filter, i)) continue;
+        const parts = i.place.split('/');
+        for (let k = 1; k <= parts.length; k++) {
+          const f = parts.slice(0, k).join('/');
+          if (this.folded.has(f) && !this.foldedUnder.has(f)) this.byFilter.add(f);
+        }
+      }
+    }
+    super.narrow(text, context);
   }
 
   override refresh(): void {
@@ -207,8 +243,9 @@ export class LibraryView extends View<LibraryNode> {
   getTreeItem(node: LibraryNode | Note): vscode.TreeItem {
     if ('note' in node) return noteRow(node.note);
     if ('library' in node) return itemRow(node.library, 'library');
-    const row = new vscode.TreeItem(node.folder.split('/').pop()!, vscode.TreeItemCollapsibleState.Expanded);
-    row.id = `folder:${node.folder}`;
+    const opened = this.filter.on && this.byFilter.has(node.folder);
+    const row = new vscode.TreeItem(node.folder.split('/').pop()!, opened || !this.folded.has(node.folder) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+    row.id = `folder:${node.folder}${opened ? ':filter' : ''}`;
     row.iconPath = vscode.ThemeIcon.Folder;
     return row;
   }

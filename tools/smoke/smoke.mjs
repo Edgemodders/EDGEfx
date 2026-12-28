@@ -331,7 +331,24 @@ try {
   await wait(300);
   const filled = await run(funnel);
   check(/codicon-filter-filled/.test(filled), `the funnel is filled while the filter is on: ${filled}`);
+  // A kind folded under the filter stays folded as the words change and after the Clear (the owner's rule of 2026-12-25;
+  // EDGEweb's run of 2026-12-28 found Effects opening it again).
+  const fireRow = `[...(${pane('Effects')}?.querySelectorAll('.monaco-list-row') ?? [])].find((e) => e.querySelector('.label-name')?.innerText === 'Fire')`;
+  await click(`${fireRow}?.querySelector('.monaco-tl-twistie')`);
+  await until(`${fireRow}?.getAttribute('aria-expanded') === 'false' || null`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+  await type('badlands medium');
+  await until(`/Filter "badlands medium"/.test(${stateLine('Effects')}) || null`);
+  await wait(600);
+  const fireNow = await run(`[${fireRow}?.getAttribute('aria-expanded'), ${rows}.includes('lib_fire_medium_badlands')]`);
+  check(fireNow?.[0] === 'false' && fireNow[1] === false, `Effects: a kind folded under the filter stays folded when the words change: ${JSON.stringify(fireNow)}`);
   check(await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`), 'Clear the Filter');
+  await until(`!/Filter/.test(${stateLine('Effects')}) || null`);
+  await wait(600);
+  check(await run(`${fireRow}?.getAttribute('aria-expanded')`) === 'false', 'and stays folded after the Clear');
+  await click(`${fireRow}?.querySelector('.monaco-tl-twistie')`); // opened again by hand, for what follows
   const back = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') && r.includes('lib_fire_medium_badlands') ? r : null; })()`);
   const left = await run(stateLine('Effects'));
   check(back && !/filter/.test(await run(described('Effects'))) && /^Search "lib fire medium": 4 found$/.test(left.trim()), `and the search's hits are back, the line says the search alone: ${left} | ${(back ?? []).join(', ')}`);
