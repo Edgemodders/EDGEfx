@@ -121,9 +121,11 @@ export class EffectsView implements vscode.TreeDataProvider<Node> {
       return item;
     }
     const key = EffectsView.keyOf(node)!;
-    // The state from the rule; the id changes with the rule's context, so VS Code takes it rather than its own memory.
+    // The state from the rule; the id changes with the rule's context, and with whether the words leave few (a broad
+    // filter narrowed to a few matches opens them: EDGEweb's run of 2026-12-28), so VS Code takes it rather than its own
+    // memory. A fold by hand is in the rule, so a new id keeps it.
     const item = new vscode.TreeItem('place' in node ? node.place : node.kind, this.rows.isOpen(key, this.few) ? Expanded : Collapsed);
-    item.id = `${this.rows.context}|${key}`;
+    item.id = `${this.rows.context}|${this.few ? 'few' : 'many'}|${key}`;
     item.description = String(node.entries.length);
     item.iconPath = 'place' in node ? vscode.ThemeIcon.Folder : iconOf(node.kind);
     return item;

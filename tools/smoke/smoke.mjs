@@ -357,6 +357,34 @@ try {
   const empty = await run(funnel);
   check(/codicon-filter\b/.test(empty) && !/codicon-filter-filled/.test(empty), `and empty again after: ${empty}`);
 
+  // A broad filter, its kinds folded since it leaves many, narrowed to one match: the match's kind opens, though the
+  // words changed under one filter (EDGEweb's run of 2026-12-28 found it staying folded). Without the search, then it back.
+  await key('F1');
+  await type('>EDGEfx: Clear the Search');
+  await until(`!/Search/.test(${stateLine('Effects')}) || null`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+  await type('medium');
+  const broad = await until(`(() => { const m = /Filter "medium": (\\d+)/.exec(${stateLine('Effects')}); return m && Number(m[1]) > 60 ? Number(m[1]) : null; })()`);
+  await wait(600);
+  const broadFire = await run(`${fireRow}?.getAttribute('aria-expanded')`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Filter..."]')`);
+  await type('medium badlands');
+  const narrowFire = await until(`(${fireRow}?.getAttribute('aria-expanded') === 'true' && ${rows}.includes('lib_fire_medium_badlands')) || null`);
+  check(broad && broadFire === 'false' && narrowFire, `a broad filter (${broad} found, Fire ${broadFire === 'false' ? 'folded' : broadFire}) narrowed to one: its kind opens over the match`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Clear the Filter"]')`);
+  await until(`!/Filter/.test(${stateLine('Effects')}) || null`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  await click(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Search..."]')`);
+  await type('lib fire medium');
+  await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') ? r : null; })()`);
+
   check(await click("[...document.querySelectorAll('.sidebar .monaco-list-row')].find((e) => e.querySelector('.label-name')?.innerText === 'lib_fire_medium')"), 'a click on one');
   // The page is a frame in a webview, which is a target of its own.
   let inner;
