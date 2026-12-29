@@ -103,7 +103,7 @@ test('a colour picked for a material whose colour comes from heat turns it there
   const blue = turnFor(fire, [40, 110, 255]);
   assert.ok(blue >= 0.62 && blue <= 0.63, `blue ${blue}`);
   // Each measured turn shows its own hue again, and back: the page's swatch and the turn agree.
-  for (const [t, h] of [[0.58, 192], [0.62, 208], [0.66, 286], [0.7, 305]]) {
+  for (const [t, h] of [[0.58, 192], [0.6, 199], [0.61, 203], [0.62, 208], [0.63, 229], [0.64, 268], [0.66, 286], [0.7, 305]]) {
     assert.ok(Math.abs(shownHue(fire, t) * 360 - h) < 0.5, `${t} shows ${h}`);
     assert.ok(Math.abs(turnFor(fire, ofHue(h / 360)) - t) < 0.006, `${h} turns ${t}`);
   }

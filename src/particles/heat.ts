@@ -32,11 +32,12 @@ export const turnTo = (from: number, rgb: Rgb): number => Number((((hueOf(rgb).h
 /**
  * A fire's turns, and the hue its flames show in the game for each, in degrees: it does not turn evenly. Measured in the
  * game by EDGEweb on 2026-12-29 (lib_fire_medium at each turn, the middle hue of its bright flames): 0.58 cyan, 192;
- * 0.62 blue, 208; 0.66 violet, 286; 0.70 purple, 305; 0.74 magenta, 311. Red at 0.96, from the game's own red fires
+ * 0.60, 199; 0.61 light blue, 203; 0.62 blue, 208; 0.63 blue, 229; 0.64 indigo, 268; 0.66 violet, 286; 0.70 purple,
+ * 305; 0.74 magenta, 311. Steep from 0.62 on. Red at 0.96, from the game's own red fires
  * (0.95 to 0.97) and played red at 0.967. No turn is orange (0.04 of the wheel). Green at 0.30 is a guess: green played
  * green at 0.299 on 2026-12-28, its hue not measured.
  */
-const FIRE: [turn: number, hue: number][] = [[0, 14], [0.3, 133], [0.58, 192], [0.62, 208], [0.66, 286], [0.7, 305], [0.74, 311], [0.96, 360], [1, 374]];
+const FIRE: [turn: number, hue: number][] = [[0, 14], [0.3, 133], [0.58, 192], [0.6, 199], [0.61, 203], [0.62, 208], [0.63, 229], [0.64, 268], [0.66, 286], [0.7, 305], [0.74, 311], [0.96, 360], [1, 374]];
 const fireMaterial = (material: string) => /blackbody/i.test(material);
 
 /** The hue a turn gives a material whose colour comes from heat, 0 to 1. */
