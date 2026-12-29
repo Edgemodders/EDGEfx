@@ -21,7 +21,9 @@ export function ofHue(hue: number, strength = 0.9): Rgb {
 
 /** The hue a material's heat gives with no turn: about orange for fire, about blue for lightning. Nothing for a material that is not of this kind. */
 export function heatHue(material: string): number | undefined {
-  return /blackbody/i.test(material) ? 0.07 : /lightning_plasma/i.test(material) ? 0.65 : undefined;
+  // Fire's 0.04 is from the game's own red fires, whose 0.95 to 0.97 takes it to red. With 0.07 (until 2026-12-29) a red
+  // picked for a fire played pink and a blue cyan, each 0.03 round the wheel too far (EDGEweb's run in the game).
+  return /blackbody/i.test(material) ? 0.04 : /lightning_plasma/i.test(material) ? 0.65 : undefined;
 }
 
 /** The turn that takes a material's heat nearest to a colour, 0 to 1. */

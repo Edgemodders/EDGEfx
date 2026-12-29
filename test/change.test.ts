@@ -9,7 +9,7 @@ import { changeFile } from '../src/particles/change.ts';
 import { checkFile } from '../src/particles/check.ts';
 import { packModules } from '../src/particles/packed.ts';
 import { applyChanges, colour, said } from '../src/work/changeIt.ts';
-import { type Rgb, hueOf, ofHue, turnTo } from '../src/particles/heat.ts';
+import { type Rgb, heatHue, hueOf, ofHue, turnTo } from '../src/particles/heat.ts';
 
 const fixed = (value: number) => ({ $type: 'CEvaluatorFloatConst', value });
 const range = (min: number, max: number) => ({ $type: 'CEvaluatorFloatRandomUniform', min, max });
@@ -94,8 +94,10 @@ test('a colour picked for a material whose colour comes from heat turns it there
   const r = changeFile(f, [{ what: 'colour', rgb: [40, 230, 80] }]);
   assert.deepEqual(r.map((x) => x.did), [['turned to about #28e650'], ['colour #28e650']]);
   const turn = emitters(f)[0].localMaterialInstance.values.at(-1).HueShift;
-  assert.ok(Math.abs(0.07 + turn - hueOf([40, 230, 80]).hue) < 0.002); // orange and the turn make green
-  assert.ok(turnTo(0.07, [255, 40, 30]) > 0.9); // to red it goes back a little, as the game's red fires do (0.95 to 0.97)
+  assert.ok(Math.abs(0.04 + turn - hueOf([40, 230, 80]).hue) < 0.002); // the fire's own hue and the turn make green
+  // To red it goes back a little, into the game's own red fires' 0.95 to 0.97 (0.07 gave 0.937: pink in the game).
+  const red = turnTo(heatHue('blackbodyradiation')!, [255, 40, 30]);
+  assert.ok(red >= 0.95 && red <= 0.97, `red ${red}`);
   assert.match(changeFile(system(), [{ what: 'colour', rgb: [255, 255, 255] }], 0)[0].skipped ?? '', /not to white/);
   for (const c of [[255, 40, 30], [20, 220, 255], [150, 60, 255]] as Rgb[]) assert.ok(Math.abs(hueOf(ofHue(hueOf(c).hue)).hue - hueOf(c).hue) < 0.01);
 });

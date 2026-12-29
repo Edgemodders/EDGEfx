@@ -4,7 +4,7 @@ title: Play in the game
 
 # Play in the game
 
-**Play Live** plays an effect in the running game, with no restart. It can be one of the game's effects, or a copy of your own (**Try in Game**). **Play This**, on each emitter of a page, plays that one part of the effect alone, so you can see what it adds. Neither button changes the effect.
+**Play Live** plays an effect in the running game, with no restart. It can be one of the game's effects, or a copy of your own (**Try in Game**). **Play This**, on each emitter of a page, plays that one part of the effect alone, so you can see what it adds; the effect's lights and sounds still play with it. Neither button changes the effect.
 
 ![A copy of your own, My Blue Fire, playing in the game: "Stop My Blue Fire" is in the status bar at the bottom, and Stop shows beside lib_fire_medium in the Effects view](assets/shots/play-controls.webp)
 
