@@ -778,6 +778,8 @@ The clip comes from the owner's project: REDcode's **Pack & Play** puts it in th
 
 **Run 2, EDGEweb's run in the game on 0.1.3**, the same night: the stray stroke is gone. A lag of 0.15 s starts the line right at the first corner (Neon, Fire, Lightning 2) and it ended just short of it; 0.25 s started a third down the first side and drew that side twice near its start. The triangle stays when V walks away. **0.1.4:** lag 0.15 s, and the lines draw until 3.40 s (`DRAWS` 1.40 in `build-finger.mjs`, the archive rebuilt). **EDGEweb's Neon play on 0.1.4:** the triangle closes, the end meeting the start with a step of about a line's width. Its top is a short flat edge, as in runs 1 and 2: the clip's own ease at its start and end, which only a change to the clip would sharpen. With a gun in V's hand it does not close (the grip changes the pose), so the steps now ask for her weapon put away. Run 3 on the page: the same steps, with only the choice of look left to the owner.
 
+**Passed by EDGEweb's run, 2026-12-28, on edgefx-finger 0.1.4** (run 3; the owner's rule of that day: EDGEweb's runs pass tests): steps 1, 2, 3 and 5 as expected, with V's weapon put away. Step 4, the look, needs no answer: the owner's word on 2026-12-29, "These are just experiments right now. I might make a new effect for my mod." What the mod would need next is in the design: the effect started from a frame of the clip (an animation event), with the line's timing from these runs (from 2.0 s, to 3.40 s, the clip about 0.15 s behind the call that starts it).
+
 | | Do | Should see |
 |---|---|---|
 | 1 | In the Mod Manager, switch **EDGEfx signs in the air** on and open it. Press **Add the test archive** | The log's first line says 0.3.0, then "Add: 1 swapped" |
