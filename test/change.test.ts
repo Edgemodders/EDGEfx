@@ -9,7 +9,7 @@ import { changeFile } from '../src/particles/change.ts';
 import { checkFile } from '../src/particles/check.ts';
 import { packModules } from '../src/particles/packed.ts';
 import { applyChanges, colour, said } from '../src/work/changeIt.ts';
-import { type Rgb, heatHue, hueOf, ofHue, turnTo } from '../src/particles/heat.ts';
+import { type Rgb, hueOf, ofHue, shownHue, turnFor, turnTo } from '../src/particles/heat.ts';
 
 const fixed = (value: number) => ({ $type: 'CEvaluatorFloatConst', value });
 const range = (min: number, max: number) => ({ $type: 'CEvaluatorFloatRandomUniform', min, max });
@@ -94,10 +94,20 @@ test('a colour picked for a material whose colour comes from heat turns it there
   const r = changeFile(f, [{ what: 'colour', rgb: [40, 230, 80] }]);
   assert.deepEqual(r.map((x) => x.did), [['turned to about #28e650'], ['colour #28e650']]);
   const turn = emitters(f)[0].localMaterialInstance.values.at(-1).HueShift;
-  assert.ok(Math.abs(0.04 + turn - hueOf([40, 230, 80]).hue) < 0.002); // the fire's own hue and the turn make green
+  assert.ok(turn > 0.25 && turn < 0.36, `green ${turn}`); // green: near 0.30, where it played green (a guess between)
   // To red it goes back a little, into the game's own red fires' 0.95 to 0.97 (0.07 gave 0.937: pink in the game).
-  const red = turnTo(heatHue('blackbodyradiation')!, [255, 40, 30]);
+  const fire = 'base\\fx\\_materials\\blackbodyradiation.mt';
+  const red = turnFor(fire, [255, 40, 30]);
   assert.ok(red >= 0.95 && red <= 0.97, `red ${red}`);
+  // Blue between 0.62 (blue, middle hue 208) and 0.63, before the violet of 0.66 (EDGEweb's look in the game, 2026-12-29).
+  const blue = turnFor(fire, [40, 110, 255]);
+  assert.ok(blue >= 0.62 && blue <= 0.63, `blue ${blue}`);
+  // Each measured turn shows its own hue again, and back: the page's swatch and the turn agree.
+  for (const [t, h] of [[0.58, 192], [0.62, 208], [0.66, 286], [0.7, 305]]) {
+    assert.ok(Math.abs(shownHue(fire, t) * 360 - h) < 0.5, `${t} shows ${h}`);
+    assert.ok(Math.abs(turnFor(fire, ofHue(h / 360)) - t) < 0.006, `${h} turns ${t}`);
+  }
+  assert.equal(turnTo(0.65, [255, 40, 30]), turnFor('base\\fx\\_materials\\lightning_plasma.mt', [255, 40, 30]), 'lightning turns evenly, as before');
   assert.match(changeFile(system(), [{ what: 'colour', rgb: [255, 255, 255] }], 0)[0].skipped ?? '', /not to white/);
   for (const c of [[255, 40, 30], [20, 220, 255], [150, 60, 255]] as Rgb[]) assert.ok(Math.abs(hueOf(ofHue(hueOf(c).hue)).hue - hueOf(c).hue) < 0.01);
 });

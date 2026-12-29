@@ -5,7 +5,7 @@
 import { particleSystems } from '../particles/effect.ts';
 import { samples } from '../particles/packed.ts';
 import { type Resolve, handles } from '../particles/renderData.ts';
-import { heatHue, ofHue } from '../particles/heat.ts';
+import { heatHue, ofHue, shownHue } from '../particles/heat.ts';
 import { type Materials, paints } from '../particles/paint.ts';
 import { type Play, playOf, sheetOf } from '../particles/sheet.ts';
 
@@ -286,7 +286,7 @@ export function describeEmitter(e: Json, resolve: Resolve, materials?: Materials
   if (typeof values.Temperature === 'number') facts.push({ label: 'Colour, in the material', value: `temperature ${num(values.Temperature)}${typeof values.HueShift === 'number' ? `, hue ${num(values.HueShift)}` : ''}` });
   const main = paints(own, materials)[0]?.colour;
   const heat = base ? heatHue(base) : undefined;
-  const paint: EmitterInfo['paint'] = heat !== undefined && own ? { rgb: ofHue((heat + (typeof values.HueShift === 'number' ? values.HueShift : 0)) % 1), heat: true } : main ? { rgb: [main.Red, main.Green, main.Blue], heat: false } : undefined;
+  const paint: EmitterInfo['paint'] = heat !== undefined && own && base ? { rgb: ofHue(shownHue(base, typeof values.HueShift === 'number' ? values.HueShift : 0)), heat: true } : main ? { rgb: [main.Red, main.Green, main.Blue], heat: false } : undefined;
   if (sheet) facts.push({ label: 'Picture', value: fileName(sheet.path) });
   const lod = e.lods?.[0];
   const delay = lod?.emitterDelaySettings?.emitterDelay;

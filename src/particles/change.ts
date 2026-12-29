@@ -3,7 +3,7 @@
 // copy, which the game plays (docs/packed-format.md). An emitter whose packed copy EDGEfx cannot first
 // reproduce is left as it is, and the answer says why. No VS Code imports.
 import { particleSystems, print } from './effect.ts';
-import { heatHue, hueOf, turnTo } from './heat.ts';
+import { heatHue, hueOf, turnFor } from './heat.ts';
 import { type Materials, paints, relight, repaint } from './paint.ts';
 import { type Play, type Sheet, setSheet } from './sheet.ts';
 import { type Resolve, handles, howMany, repack, sync } from './renderData.ts';
@@ -82,7 +82,7 @@ function changeEmitter(e: Json, resolve: Resolve, c: Change, materials: Material
       const from = heatHue(base);
       if (from !== undefined) { // its colour comes from heat: turned as near to the one picked as it goes
         if (hueOf(c.rgb).strength < 0.15) throw new Error('its colour comes from heat, so it can be turned to another colour but not to white or grey.');
-        turn(turnTo(from, c.rgb));
+        turn(turnFor(base, c.rgb));
         did.push(`turned to about ${hex(c.rgb)}`);
         return did;
       }
