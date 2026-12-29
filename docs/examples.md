@@ -181,19 +181,19 @@ Describe an effect, and have its picture drawn.
 
 Draw a part of a fire with an image of your own.
 
-**You need:** the game running, with EDGEfx's app allowed to swap archives. A picture file with a clear shape on black, or on nothing.
+**You need:** the game running, with EDGEfx's app allowed to swap archives. A picture file with a bold, filled shape on black, or on nothing, such as a heart: thin lines get lost on a lick only 25 to 50 cm across.
 
 1. Clone `lib_fire_medium` to the Desk as `Picture Fire`.
 2. On the sixth emitter, **fire_lick**, press **Picture...**. A page opens beside the effect's page: the picture it has now, playing, and a gallery of the game's sheets that fit.
 3. Press **Use an Image of Your Own...** and pick your file.
 4. Set **Plays** to **one picture, at random**, and press **Save**.
-5. Press **Play This** on **fire_lick**.
+5. Press **Play This** on **fire_lick**, stand about 2 m away, and wait a few seconds: a lick starts 2 to 5 s in.
 
 **You should see:** your picture, in the fire's colours.
 
 ![The Picture page for an emitter: the preview, Columns, Rows, Plays, Save and Play, Use an Image of Your Own..., From Words..., and the game's sheets that fit (blanked in this picture)](assets/shots/picture-page.webp)
 
-**Also try:** on the third emitter, **fire_area_sucked**, press **Picture...**, click `fx_smoke_puff_8x8` in the gallery, then **Save and Play**. There are puffs among the flames. **Play This** on that emitter shows the puffs alone.
+**Also try:** on the fourth emitter, **fire_main**, press **Picture...**, click `fx_smoke_puff_8x8` in the gallery, then **Save and Play**. There are puffs among the flames, in the fire's amber (a fire colours whatever it draws by its heat, so they are not grey). **Play This** on that emitter shows the puffs alone.
 
 **Good to know:**
 

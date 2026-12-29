@@ -132,18 +132,20 @@ So the game's fire sheets look odd in the gallery: they are data, not colours. T
 
 These are the steps the owner ran in the game, with what was seen. Each passed: [Another picture](testing.html#another-picture) and [Create, and From Words](testing.html#create-and-from-words) in the tests. [Things to try](examples.html) has more. You need the game running with REDnode and EDGEfx's app for **Save and Play** ([Play it live](play.html)).
 
-### Puffs of smoke in a fire
+### Puffs in a fire
 
 1. In **Effects**, find `lib fire medium`. Right-click `lib_fire_medium`, **Clone to the Desk...**, and call it `Picture Fire`.
-2. On its page, on the third emitter, **fire_area_sucked**, press **Picture...**. The gallery opens beside the page, with the sheet it has now playing on top.
-3. Click `fx_smoke_puff_8x8`, then **Save and Play**. There are puffs among the flames that were not there before.
+2. On its page, on the fourth emitter, **fire_main**, press **Picture...**. The gallery opens beside the page, with the sheet it has now playing on top.
+3. Click `fx_smoke_puff_8x8`, then **Save and Play**. Among the flames are puffs that were not there before, in the fire's amber: a fire's material colours whatever it draws by its heat, so the puffs are never grey.
 4. Press **Play This** on that emitter. It is the puffs alone.
+
+Use **fire_main**, not the third emitter, **fire_area_sucked**: that one draws its picture as streaks along their path, so its puffs are only a faint haze (seen in the game by EDGEweb, 2026-12-29).
 
 ### Your own picture in the flames
 
-1. On the sixth emitter of `Picture Fire`, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**. Pick any picture with a clear shape on black or on nothing.
+1. On the sixth emitter of `Picture Fire`, **fire_lick**, press **Picture...**, then **Use an Image of Your Own...**. Pick a bold, filled shape on black or on nothing, such as a heart: a lick is only 25 to 50 cm across, so thin lines get lost (a filled heart showed at once from 2 m; a thin lightning bolt could not be made out).
 2. Set **Plays** to **one picture, at random**, and press **Save**.
-3. Press **Play This** on **fire_lick**. You can make out your picture, in the fire's colours.
+3. Press **Play This** on **fire_lick**, stand about 2 m away, and wait a few seconds: a lick starts 2 to 5 s in. You can make out your picture, in the fire's colours.
 4. **Add to Project**, then open the mod's `fx` folder: `picture_fire.effect` and `picture_fire_picture.xbm` are there.
 
 Use **fire_lick**, not **fire_area_sucked**: that one draws its picture as streaks, at 5% strength, so a picture of your own is hard to see on it.
