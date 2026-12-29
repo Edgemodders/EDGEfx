@@ -238,6 +238,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **By script, 2026-12-28, EDGEweb's run** on a74091b, on a copy of the folder: the four effects' pages say what was built: 1 and 4 with 8 emitters, a light and one sound (`w_expl_small`, `edgewave_edgefx_chirp`), 2 with 7 emitters, a light and three sounds (start, loop, stop), 3 with two. What they sound like in the game is the owner's.
 
+**EDGEweb's run in the game, 2026-12-29** (7dcf6df, REDnode 0.106.1), reading the sound events the game posted: 1 posted `w_expl_small` once, with the sparks; 2 posted `amb_g_fx_fire_flames_stream_start_loop` at play, both times, but **Stop never posted `amb_g_fx_fire_flames_stream_stop_loop`** (two tries): the page said "Stopped." and the fire went; 3 posted `amb_g_fx_fire_flames_stream_loop` and no stop event, as built. So a sound part works as a start. Why the stop is not posted, read from EDGEfx's app (not tried): its Stop ends the effect with `Kill()` and removes the entity that owns it, so the timeline never reaches the stop event just after the loop. The game's `gameFxInstance` also has `BreakLoop()`, which lets an effect run out of its loop and on to the end of its timeline: a stop for Add Sound to use, in a new version of the app (the owner's deploy). Whether the roar ends anyway, with its emitter, cannot be told from outside: the owner's ears. All four steps marked unsure on the page.
+
 **Before:** the F5 window with the Desk folder **Sound probe**; the game with EDGEfx's app and a save, V outside with room to walk.
 
 **Test 1, the game's own sounds (no restart):**
