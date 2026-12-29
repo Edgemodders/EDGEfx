@@ -19,7 +19,7 @@ import { STARTS } from '../../../src/work/create.ts';
 import { SERVICE, price } from '../../../src/work/words.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
-import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, parts, playIt, stopIt } from '../../../src/mcp/tools.ts';
+import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, pack, parts, playIt, stopIt } from '../../../src/mcp/tools.ts';
 
 declare const __VERSION__: string;
 
@@ -254,6 +254,20 @@ server.registerTool('fx_play', {
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   _meta: ASK_FIRST,
 }, run((a) => playIt(host, a)));
+
+server.registerTool('fx_pack', {
+  title: 'Pack an effect for the game',
+  description: "fx_play's first half, which changes nothing in the game: packs a file of the modder's own (or one emitter alone) into EDGEfx's own archive, edgefx_try.archive, in EDGEfx's own folder, and answers the archive and the request that plays it. " +
+    "EDGEfx's app in the game then swaps the archive in and plays the request (its swap and play). A game effect needs no packing: its request alone. fx_play does all of it, and asks first.",
+  inputSchema: {
+    path: gamePath.optional(),
+    file: onDisk.optional(),
+    where: z.enum(['ahead', 'look']).optional().describe("'ahead' (the default): in front of V. 'look': where V looks"),
+    ahead: z.number().min(0).max(60).optional().describe("Metres in front of V, for 'ahead'; by default 4, or 12 for an explosion"),
+    solo: z.object({ particleSystem: z.number().int().min(1).optional().describe('Its particle system, as fx_describe lists them, 1 by default'), emitter: z.number().int().min(1).describe('The emitter, as fx_describe lists them, 1 for the first') }).optional().describe("Only this emitter makes particles"),
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+}, run((a) => pack(host, a)));
 
 server.registerTool('fx_stop', {
   title: 'Stop what plays',

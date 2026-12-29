@@ -178,6 +178,26 @@ export async function playIt(host: Host, a: { path?: string; file?: string; ahea
   return { playing: file ?? at, where: whereWords(request, played), ...(solo ? { onlyEmitter: solo } : {}), againEverySeconds: request.again ?? null, ...(file || a.solo ? { swappedIn: 'edgefx_try.archive, in the game\'s archive/pc/mod' } : {}), note: 'It plays until fx_stop.' };
 }
 
+/**
+ * fx_play's first half, which touches nothing in the game: packs a file of the modder's own (or one emitter alone) into
+ * EDGEfx's own archive in EDGEfx's own folder, and answers it with the request that plays it. The owner's yes of
+ * 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping then go through EDGEfx's app in the game, which a
+ * test session the owner granted there may call; fx_play itself goes on asking.
+ */
+export async function pack(host: Host, a: { path?: string; file?: string; ahead?: number; where?: 'ahead' | 'look'; solo?: { particleSystem?: number; emitter: number } }) {
+  const { path: at, file, json } = await read(host, a);
+  if (json.Data?.RootChunk?.$type !== 'worldEffect') throw new Error(`${file ?? at} is not an effect.`);
+  const request = { ...requestFor(entryOf(at, json), a.ahead), where: a.where ?? 'ahead' };
+  if (!file && !a.solo) return { archive: null, request, note: "A game effect plays as it is: nothing to pack. Give the request to EDGEfx's app's play." };
+  const keep = a.solo ? { system: (a.solo.particleSystem ?? 1) - 1, emitter: a.solo.emitter - 1 } : undefined;
+  const tried = await prepare(await host.bridge(), { path: at, file }, path.join(host.storage, 'try'), keep);
+  request.path = tried.path;
+  return {
+    archive: tried.archive, request, ...(tried.kept ? { onlyEmitter: tried.kept } : {}),
+    note: "Packed into EDGEfx's own folder; nothing in the game changed. EDGEfx's app in the game plays it: swap(archive), which puts edgefx_try.archive in the game's archive/pc/mod, then play(request). fx_play does both, after asking.",
+  };
+}
+
 export async function change(host: Host, a: { file: string; changes: { what: 'size' | 'count' | 'life' | 'speed' | 'colour' | 'hue' | 'fix'; times?: number; colour?: string; shift?: number }[]; emitter?: number }) {
   if (!a.changes?.length) throw new Error('Name at least one change.');
   const changes: Change[] = a.changes.map((c) => {

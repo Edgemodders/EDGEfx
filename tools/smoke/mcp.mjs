@@ -56,7 +56,8 @@ const call = async (name, args = {}) => {
 };
 try {
   const tools = (await client.listTools()).tools;
-  check(tools.length === 12, `12 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(tools.length === 13, `13 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(!tools.find((t) => t.name === 'fx_pack')?._meta?.['anthropic/requiresUserInteraction'], 'fx_pack asks nothing');
   check(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort().join() === 'fx_check,fx_describe,fx_desk,fx_find', 'the four that read are marked read only');
   check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_parts', 'fx_picture', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, picture and play ask the player first');
 
@@ -130,6 +131,12 @@ try {
   const inMod = await call('fx_add', { effect: 'Burst Magic Curling Sparks', to: 'project' });
   check(inMod.inProject && fs.existsSync(inMod.inProject.file.replace(/\.effect$/, '_picture2.xbm')), 'and it goes into a project with both its pictures');
   check(/does not change files in the game/.test((await call('fx_parts', { file: path.join(GAME, 'mods', 'source', 'archive', 'x.effect'), do: 'light' })).error ?? ''), "a file in the game's folder is refused");
+  // fx_pack: fx_play's first half, which asks nothing and changes nothing in the game (the owner's yes, 2026-12-29).
+  const packed = await call('fx_pack', { file: spell, where: 'look' });
+  check(packed.archive && fs.existsSync(packed.archive) && !packed.archive.startsWith(GAME) && packed.request?.path === 'edgefx\\try\\playing.effect' && packed.request.where === 'look',
+    `fx_pack packs a Desk file into EDGEfx's own folder, with the request that plays it: ${packed.archive} | ${JSON.stringify(packed.request)}`);
+  const asIs = await call('fx_pack', { path: fire });
+  check(asIs.archive === null && asIs.request?.path === fire, "and a game effect needs no packing, only its request");
   const played = await call('fx_play', { path: fire });
   check(/REDnode/.test(played.error ?? ''), `fx_play without the game says so: ${played.error}`);
 } catch (err) {

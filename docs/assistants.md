@@ -21,7 +21,7 @@ The server can also run without VS Code. It reads the game's files from your own
 1. In EDGEfx's side bar, open the **...** menu of the **Effects** view or the **Desk** view, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too, as **EDGEfx: Connect an Assistant (MCP)...**.
 2. The list has a **Connect ...** row for each assistant EDGEfx finds on your PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Pick yours. EDGEfx registers itself for every session of it, in place of an older registration: through Claude Code's and Codex's own commands, and for the others by writing its entry into their own settings file. It says "EDGEfx is connected to ...".
 3. Start a new session of it. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
-4. In Claude Code, type `/mcp`: it lists `edgefx` with twelve tools.
+4. In Claude Code, type `/mcp`: it lists `edgefx` with thirteen tools.
 
 | Row | Shows when | What it does |
 |---|---|---|
@@ -44,7 +44,7 @@ When an assistant's command is not on the PATH (Claude Code's VS Code extension 
 
 VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified. Claude Code does not read what EDGEfx gives the editor, in any editor, so it needs **Connect Claude Code**. EDGEkit turns the editor's own chat off, so there **Connect Claude Code** is the way, and the list does not mention the editor's chat.
 
-## The twelve tools
+## The thirteen tools
 
 | Tool | What it does | Asks first |
 |---|---|---|
@@ -59,6 +59,7 @@ VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given t
 | `fx_parts` | [Parts](parts.html) of an effect of yours: adds one (plain, one of the game's, or drawn from a description), adds a light, moves one to another start, or takes one away | Yes |
 | `fx_picture` | [Gives one emitter another picture](picture.html): a sheet of the game's, an image on disk, or one drawn from a description | Yes |
 | `fx_play` | [Plays an effect in the running game](play.html), in front of V or where V looks, until `fx_stop`: one of the game's, a file of your own, or one emitter alone | Yes |
+| `fx_pack` | `fx_play`'s first half, which changes nothing in the game: packs a file of your own, or one emitter alone, into EDGEfx's own archive in EDGEfx's own folder, and answers it with the request that plays it. EDGEfx's app in the game then swaps it in and plays it. For an assistant that plays effects in a test session you granted in the game, while you are away (your yes, 2026-12-29) | No |
 | `fx_stop` | Stops what `fx_play` started | No |
 
 ### Which ask first
