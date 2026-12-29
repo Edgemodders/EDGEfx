@@ -48,4 +48,4 @@ EDGEfx needs REDcode, which reads the game's files. `play` also needs the game r
 
 ## Tested
 
-`tools/probes/api-check.mjs` runs every call with the real REDbridge and the game's own files, and a stand-in for the game that only notes what it is given. Unit tests (`test/api.test.ts`) check the answers and refusals with no game.
+`tools/probes/api-check.mjs` runs every call with the real REDbridge and the game's own files, and a stand-in for the game that only notes what it is given. Unit tests (`test/api.test.ts`) check the answers and refusals with no game. In the game: EDGEfactory's three effect blocks (Effect, Change effect, Play in the game) passed their whole hand test on this API, steps 1 to 5 by the owner on 2026-12-27 and 6 to 8 by EDGEweb's runs on 2026-12-28 and 29 (EDGEfactory's `docs/testing.md`, "Effects in the game").
