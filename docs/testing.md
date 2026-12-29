@@ -151,6 +151,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **EDGEweb's run in the game on f911039**, the same night: **step 1 passed** with `sparks_long_lifetime` (bright orange sparks fly up and out of the burst each time). So steps 1 to 6 of test 1 are passed by EDGEweb's runs; step 7, with the owner's own Claude Code, is left. **Red on a fire now plays red** (EDGEfactory's Change effect, red and orange-red flames, a red light; pink on 589e164). **Blue still leans to turquoise and cyan** in the flames, though its light is blue: the game does not turn a fire's hue evenly, so one offset cannot fit red and blue. Five copies of `lib_fire_medium` at turns 0.58 to 0.74 (the probe's `tools/build-blue.mjs`, Desk folder Blue calibration) are for finding the turn that plays blue.
 
+**The turns measured in the game**, EDGEweb, 2026-12-29, the middle hue of the bright flames of `lib_fire_medium` at each turn, the same view each time: 0.58 cyan 192; 0.60 199; 0.61 light blue 203; 0.62 blue 208; 0.63 blue 229; 0.64 indigo 268; 0.66 violet 286; 0.70 purple 305; 0.74 magenta 311. Steep from 0.62 on. A fire's colour now takes its turn from these points, red's 0.96 and a guessed green (9739d52, bae0064). **Blue on a fire, as expected, EDGEweb's run on 9739d52:** EDGEfactory's Change effect, Blue, size 2, on `fire_medium`: blue flames (hue 199 / 207 / 219 at 10 % / middle / 90 %, 59 % between 205 and 240, 1 % over 250) and a blue light. The hottest parts show pale pink to violet in patches, like a flame's core: a matter of taste, left as it is.
+
 **Before:** the F5 window with EDGEfx 0.1.1, and the game with EDGEfx's app. Step 4 costs about $0.11 at OpenAI.
 
 | | Do | Should see |
