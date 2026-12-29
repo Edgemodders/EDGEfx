@@ -78,7 +78,7 @@ Each of these passed in [the tests](docs/testing.md): the last in VS Code, the r
 | A fire in your own colour | Clone it to the Desk as `My Blue Fire`, press **Colour...**, pick blue, **Save and Play**. The light on the ground turns blue too |
 | Bigger or faster sparks | Clone `lib_sparks_impact_small_02`, then **Change...**, **Bigger or smaller**, `3`, **Every emitter**, and **Play Live**. On another copy, **Faster or slower**, `3` |
 | Rising green smoke | In **Create**, pick **Rising, again and again** and **Green**, press **Create**, then **Play Live** |
-| Smoke puffs in a fire | On a copy of `lib_fire_medium`, press **Picture...** on `fire_area_sucked`, pick `fx_smoke_puff_8x8`, **Save and Play** |
+| Puffs in a fire | On a copy of `lib_fire_medium`, press **Picture...** on `fire_main`, pick `fx_smoke_puff_8x8`, **Save and Play**: amber puffs among the flames |
 | Green muzzle flashes | Find `w pistol muzzle`, press the palette on top of Effects, pick green, press **Recolour**, and pick your REDcode project, **in place of the game's own**. Pack and install it with REDcode, then fire a pistol in the game |
 | A file the game plays wrong | Find `q113 fake shoots`, right-click `q113_fake_shoots`, **Check the Packed Copy**. Clone it, check the copy, and press **Fix** |
 
