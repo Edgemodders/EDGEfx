@@ -47,6 +47,15 @@
     "edgemodders.redcode-cyberpunk"
   ],
   "contributes": {
+    "icons": {
+      "edgefx-search-filled": {
+        "description": "A search is on",
+        "default": {
+          "fontPath": "./media/edge-search-filled.ttf",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {
@@ -98,6 +107,12 @@
         "title": "Search...",
         "category": "EDGEfx",
         "icon": "$(search)"
+      },
+      {
+        "command": "edgefx.findChange",
+        "title": "Search...",
+        "category": "EDGEfx",
+        "icon": "$(edgefx-search-filled)"
       },
       {
         "command": "edgefx.showAll",
@@ -449,7 +464,12 @@
         },
         {
           "command": "edgefx.find",
-          "when": "view == edgefx.effects",
+          "when": "view == edgefx.effects && !edgefx.finding",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgefx.findChange",
+          "when": "view == edgefx.effects && edgefx.finding",
           "group": "navigation@1"
         },
         {
@@ -980,6 +1000,10 @@
         },
         {
           "command": "edgefx.part.start",
+          "when": "false"
+        },
+        {
+          "command": "edgefx.findChange",
           "when": "false"
         },
         {

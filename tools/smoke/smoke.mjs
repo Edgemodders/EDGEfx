@@ -154,6 +154,11 @@ const PORT = 9337;
 const code = spawn(CODE, ['--new-window', ...dirs, `--remote-debugging-port=${PORT}`, '--skip-welcome', '--skip-release-notes', '--disable-workspace-trust',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', // or its timers are slow while another window covers it, such as the game
   '--extensionDevelopmentPath', path.join(repo, 'tools', 'smoke', 'stub'), path.join(T, 'work')], { env, stdio: 'ignore' });
+// The test's window goes to Windows' desktop 2, off the owner's working desktop (the owner's word for every EDGE tool,
+// 2026-12-28; EDGEweb's desk2.ps1, which waits for the window). Not waited on; where the script is not there, or this
+// Windows build has no such interface, the window stays where it opened.
+const desk2 = path.join(repo, '..', 'EDGEweb', 'tools', 'dashboard', 'desk2.ps1');
+if (process.platform === 'win32' && fs.existsSync(desk2) && code.pid) spawn('powershell', ['-NoProfile', '-File', desk2, '-Id', String(code.pid)], { stdio: 'ignore', windowsHide: true }).on('error', () => undefined);
 let socket;
 try {
   let page;
@@ -313,6 +318,11 @@ try {
   for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   const found = await until(`(() => { const r = ${rows}; return r.includes('lib_fire_medium') ? r : null; })()`);
   check(found, `and leaves the ones with those words: ${(found ?? []).join(', ')}`);
+  // The magnifier is filled while a search is on (the owner's rule for every EDGE tool, 2026-12-28), from EDGEfx's own font.
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...over });
+  await wait(300);
+  const glass = await run(`${pane('Effects')}?.querySelector('.action-label[aria-label^="Search..."]')?.className ?? ''`);
+  check(/codicon-edgefx-search-filled/.test(glass), `the magnifier is filled while the search is on: ${glass}`);
   // Filter narrows the search's hits in place, both show above the rows, and clearing one keeps the other.
   // The state in full on the line above the rows, a short word in the header (the owner's word for every tool, 2026-12-26).
   const described = (view) => `${pane(view)}?.querySelector('.pane-header .description')?.innerText ?? ''`;

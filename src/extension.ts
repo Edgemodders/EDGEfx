@@ -65,6 +65,10 @@ export function activate(context: vscode.ExtensionContext): EdgefxApi {
     const text = await vscode.window.showInputBox({ title: `Filter ${name}`, prompt: 'Keeps the rows with every word, as typed, in their name or path. It adds none, and stays until cleared.', value: now });
     if (text !== undefined) narrow(text);
   };
+  const searchEffects = async () => {
+    const text = await vscode.window.showInputBox({ title: 'Search the Effects', prompt: 'Loose words an effect should have, such as: steam, blue sparks, looping fire with sound. A word may be the start of one.', value: effects.text });
+    if (text !== undefined) effects.find(text);
+  };
   const filterEffects = () => askFilter('the Effects', effects.filter.text, (t) => effects.narrow(t));
   const filterDesk = () => askFilter('the Desk', desk.filter.text, (t) => desk.narrow(t, 'edgefx.filtering.desk'));
   const filterProject = () => askFilter('the Project', project.filter.text, (t) => project.narrow(t, 'edgefx.filtering.project'));
@@ -248,10 +252,10 @@ export function activate(context: vscode.ExtensionContext): EdgefxApi {
       await tab.open({ beside: true });
     }),
     // Search decides what is in the Effects view; Filter narrows what a view shows (EDGEweb's conventions, "Search and Filter").
-    command('edgefx.find', async () => {
-      const text = await vscode.window.showInputBox({ title: 'Search the Effects', prompt: 'Loose words an effect should have, such as: steam, blue sparks, looping fire with sound. A word may be the start of one.', value: effects.text });
-      if (text !== undefined) effects.find(text);
-    }),
+    command('edgefx.find', searchEffects),
+    // The same, with the magnifier filled, shown while a search is on (the owner's rule for every EDGE tool, 2026-12-28;
+    // EDGEweb's font, media/edge-search-filled.ttf, since VS Code has no filled magnifier).
+    command('edgefx.findChange', searchEffects),
     command('edgefx.showAll', () => effects.find('')),
     // Each Filter... has a second command, the same but with the funnel filled, shown while that view's filter is on
     // (the owner's rule for every EDGE tool, 2026-12-25; EDGEdeck's filterChange).
