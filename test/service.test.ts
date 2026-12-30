@@ -116,7 +116,10 @@ test('swap puts an archive in the game, after taking what plays away, and says w
   await app.play({ path: 'a.effect' });
   assert.deepEqual(await app.swap('C:\\try\\edgefx_try.archive'), { swapped: ['x'], ms: 140 });
   assert.deepEqual(said.slice(-3), ['kill a.effect', 'remove object 1', 'swap C:\\try\\edgefx_try.archive']);
-  await assert.rejects(app.swap('C:\\a.mesh'), /needs an \.archive/);
+  await assert.rejects(app.swap('C:\\a.mesh'), /only EDGEfx's own edgefx_try\.archive/);
+  // An assistant may call swap (since 0.2.3): it takes no archive but EDGEfx's own, so no mod's file is touched.
+  await assert.rejects(app.swap('C:\\mods\\someone_else.archive'), /only EDGEfx's own edgefx_try\.archive/);
+  await assert.rejects(app.swap('C:\\mods\\not_edgefx_try.archive'), /only EDGEfx's own/);
   look.swap = { reloaded: [], failed: ['locked'] };
-  await assert.rejects(app.swap('C:\\b.archive'), /did not take the archive/);
+  await assert.rejects(app.swap('C:\\other\\edgefx_try.archive'), /did not take the archive/);
 });

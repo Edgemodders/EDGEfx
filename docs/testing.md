@@ -232,6 +232,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
 | 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
+## Plays in a granted test session (the split of fx_play)
+
+**Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
+
+**Before:** the game with REDnode, app 0.2.3 in it, a save, and a test session granted in the game with tools that may call mods. An assistant with REDnode's and EDGEfx's MCP servers.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | `fx_pack` a Desk copy, then REDnode's `edgefx__swap` with its archive and `edgefx__play` with its request | No ask at the desk; the copy plays in the game |
+| 2 | `edgefx__stop` | It stops |
+| 3 | `edgefx__swap` with any other archive | Refused in words |
+| 4 | Outside a test session, `edgefx__play` | REDnode asks first |
+
 ## Sound in an effect, the probe
 
 **Build:** the probe, 2026-12-27, for the owner's ask of the same day: an effect that plays an EDGEwave sound or a sound file of the modder's own, from where the effect plays. The game has it already: an effect's `events` can hold sound parts (`effectTrackItemSound`: a sound event's name, a start, `positionName`), as 911 of the game's 4,382 effects do. A looping sound is three events, as in `lib_gas_flames_01`: a start, the loop, and a stop just after the effect's loop ends. `tools/build-sound.mjs` in the probe's folder (never in a repo) put four effects in the Desk folder **Sound probe**: game effects with no sound of their own (`lib_sparks_impact_small_02`, `lib_fire_medium`) and sound parts added, read back whole. Effect 4's sound is the modder's own: a 1.6 s chirp (three rising beeps, then a falling sweep) made into the event `edgewave_edgefx_chirp` by EDGEwave's `sound_custom`, a REDmod custom sound of the kind `mod_sfx_low_occlusion`, in the probe's project `Projects\EDGEfx_Probe\EDGEfx Sound Probe`. REDmod reads custom sounds when the game starts, so test 2 needs a restart. **Not known:** whether an effect's sound plays from its place, whether a looping one stops with the effect, and whether a custom sound plays from an effect at all.

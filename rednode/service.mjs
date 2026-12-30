@@ -63,8 +63,14 @@ async function end() {
   return true;
 }
 
+// Since 0.2.3 (the owner's yes, 2026-12-29, EDGEweb's n1229-q1) these are tools for assistants too (@tool): through
+// REDnode a test session the owner granted in the game may play, stop and swap without a click at the desk; outside
+// one REDnode asks first. EDGEfx's MCP server's fx_pack packs a file of the modder's own for swap and play.
+
 /**
- * The app's version.
+ * EDGEfx's app's version, to check that it is there and new enough.
+ * @tool
+ * @readonly
  * @returns {object} The version.
  */
 export function hello() {
@@ -72,9 +78,12 @@ export function hello() {
 }
 
 /**
- * Plays an effect in front of V, in place of the one before.
- * @param {object} request The effect's game path, how many metres ahead of V and above V's feet, how far up a beam points, and after how many seconds one that ends starts again.
- * @returns {object} What plays.
+ * Plays a Cyberpunk 2077 effect (.effect) in the running game, in front of V or where V looks, in place of the one
+ * played before, until stop. A game effect plays by its own game path; a file of the modder's own first goes through
+ * swap, with the request EDGEfx's fx_pack answers (its path is edgefx\try\playing.effect).
+ * @tool
+ * @param {object} request { path: the effect's game path; where: 'ahead' (default) or 'look'; ahead: metres in front of V, 4 by default; up: metres above V's feet; target: how far up a beam points; again: seconds after which one that ends starts again }.
+ * @returns {object} What plays, and where.
  */
 export function play(request) {
   return inTurn(async () => {
@@ -117,13 +126,16 @@ export function play(request) {
 }
 
 /**
- * Puts EDGEfx's own archive into the running game, in place of the one swapped in before, for a copy of the modder's to play.
- * @param {string} file The archive, as EDGEfx packed it (an .archive file on this PC).
+ * Puts EDGEfx's own archive, edgefx_try.archive, into the running game (its archive/pc/mod), in place of the one
+ * swapped in before, for a copy of the modder's own to play. Only that archive: EDGEfx's fx_pack makes it, under
+ * edgefx\try\, so it never replaces a mod's file.
+ * @tool
+ * @param {string} file The archive as fx_pack answered it: an edgefx_try.archive file on this PC.
  * @returns {object} What was swapped, and in how many milliseconds.
  */
 export function swap(file) {
   return inTurn(async () => {
-    if (typeof file !== 'string' || !/\.archive$/i.test(file)) throw new Error('swap needs an .archive file');
+    if (typeof file !== 'string' || !/(^|[\\/])edgefx_try\.archive$/i.test(file)) throw new Error("swap takes only EDGEfx's own edgefx_try.archive, as fx_pack makes it");
     await end(); // the effect playing may be one the swap replaces
     const r = await archives.reload([file]);
     if (!r.reloaded.length || r.failed.length) throw new Error(`The game did not take the archive: ${JSON.stringify(r.failed)}`);
@@ -133,7 +145,8 @@ export function swap(file) {
 }
 
 /**
- * Stops what plays.
+ * Stops the effect EDGEfx's app plays in the running game.
+ * @tool
  * @returns {object} Whether anything played.
  */
 export function stop() {

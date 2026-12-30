@@ -12,6 +12,12 @@ import type { Entry } from './effects/catalog.ts';
 /** The app this EDGEfx was built with: an older one in the game is asked to be updated. */
 export const APP = manifest.id;
 export const APP_VERSION: string = manifest.version;
+/**
+ * The oldest app this EDGEfx plays through: its calls (hello, play, swap, stop) are the same since 0.2.2. 0.2.3 only
+ * offers them to assistants in a granted test session and takes no archive but EDGEfx's own, so an app in the game
+ * that is not yet 0.2.3 still plays.
+ */
+export const APP_NEEDS = '0.2.2';
 /** The REDnode whose channel can call a package's service. */
 const REDNODE = '0.70.0';
 /** The app that can swap an archive in, for Try in Game. */
@@ -93,7 +99,7 @@ async function ready(file: string): Promise<void> {
   if (older(String(info.version ?? '0'), REDNODE)) throw new NotPlayed('oldRednode', `REDnode ${info.version} is running; EDGEfx needs ${REDNODE} or later.`);
   if (info.connected !== true) throw new NotPlayed('noGame', 'The game is still starting.');
   const { version } = await callApp<{ version: string }>('hello', [], file);
-  if (older(version, APP_VERSION)) throw new NotPlayed('olderApp', `EDGEfx's app in the game is ${version}; this EDGEfx needs ${APP_VERSION}.`);
+  if (older(version, APP_NEEDS)) throw new NotPlayed('olderApp', `EDGEfx's app in the game is ${version}; this EDGEfx needs ${APP_NEEDS} or later (Install App puts ${APP_VERSION} in).`);
 }
 
 /** Where an effect went, when it was sent where V looks. */

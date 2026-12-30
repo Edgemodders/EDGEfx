@@ -62,6 +62,8 @@ VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given t
 | `fx_pack` | `fx_play`'s first half, which changes nothing in the game: packs a file of your own, or one emitter alone, into EDGEfx's own archive in EDGEfx's own folder, and answers it with the request that plays it. EDGEfx's app in the game then swaps it in and plays it. For an assistant that plays effects in a test session you granted in the game, while you are away (your yes, 2026-12-29) | No |
 | `fx_stop` | Stops what `fx_play` started | No |
 
+EDGEfx's app in the game (0.2.3 and later) offers its own `play`, `stop` and `swap` to assistants through REDnode, as `edgefx__play` and so on, with `hello` read only. REDnode asks before each, except in a test session you granted in the game. With `fx_pack` they play an effect of yours while you are away (your yes, 2026-12-29). `swap` takes no archive but EDGEfx's own `edgefx_try.archive`.
+
 ### Which ask first
 
 Seven tools write a file or touch the game: `fx_clone`, `fx_add`, `fx_change`, `fx_create`, `fx_parts`, `fx_picture` and `fx_play`. The server marks them so that Claude Code asks you before every call of these, and shows what the assistant asked for. You say yes or no each time. That it asks in every permission mode is from the code only, not tried by hand: unverified.
