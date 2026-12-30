@@ -296,10 +296,10 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **Test 2, your own sound:** the chirp went into the game through EDGEdeck instead of Pack and Install. The probe's folder `sound-mod` holds the REDmod (`mods\edgefx_sound_probe`, its `info.json` and the wav), in EDGEdeck as `edgefx-sound-probe-chirp`. EDGEweb deployed it with the owner's yes on 2026-12-30 at 03:42, and REDmod prepared it.
 
-| | Do | Should see |
-|---|---|---|
 **EDGEweb's run, 2026-12-30:** step 5 **passed by EDGEweb's run**. Step 6, the game's side: "4 Sparks with your own chirp" played at 4 m in front of V and at 11.8 m where V looks. Both times the sound trace showed one event as the effect began. It shows as `mod_sfx_low_occlusion`, the type `info.json` gives the chirp: REDmod posts the slot's name, not the sound's, so a trace that looks for "edgefx" finds nothing. Where the chirp is heard from (step 6) and whether it is quieter far away (step 7) are the owner's.
 
+| | Do | Should see |
+|---|---|---|
 | 5 | Start the game with REDmod's mods on (**Run Game**); load a save | The game starts |
 | 6 | **4 Sparks with your own chirp**, **Play Live** where V looks, about 10 m away | **Look:** is the chirp heard, from where the sparks are? |
 | 7 | Walk about 30 m away and **Play Live** again at the same spot | **Look:** is it quieter with distance? |
