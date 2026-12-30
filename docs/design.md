@@ -199,6 +199,54 @@ Agreed with the owner on 2026-12-20, in this order.
 - The 40 meshes thrown most carry 31 `metal_base` materials and 7 layered ones, the kind EDGEmat edits.
 - **Not tried:** an EDGEmat material on a particle, and what each of the three maps looks like in the game. What they do is read from their names.
 
+## 3D effects: pieces that carry a picture (draft, 2026-12-29)
+
+**The owner's idea, 2026-12-29:** a 3D shape whose parts move, with a flat effect drawn on its parts. For example, a low-poly sphere of triangles that explodes: its triangles come apart and spin off in different directions, worked out from the push of the explosion. The sphere and its triangles cannot be seen themselves. They are only places for the picture to sit on. The picture could be unwrapped from the shape, so that it fits the shape and its parts. The shape can come from anywhere, such as a simple shape made in EDGEfab. EDGEfx breaks it into some number of pieces, which then spin off into space, fall to the ground, or move in another way the modder picks.
+
+**What the game's files say** (all 10,011 effect and particle files, 44,804 emitters, read on 2026-12-29):
+
+| | Emitters | What it means |
+|---|---|---|
+| Draw each particle as a mesh, not a flat picture | 7,596 (17%) | Pieces flying in 3D are ordinary. EDGEfx already writes them (drawer type 7, [packed format](packed-format.md)) |
+| Mesh emitters drawn with a flat-picture material: fire (`blackbodyradiation`) 470, lightning 1,365, the generic particle 691, hologram 264 | about 2,800 | A flat effect on 3D pieces is something the game already does |
+| Mesh emitters that play a picture sheet (`TextureAnimation`) | 5,183 | The sheet's frames play on the mesh's own UVs |
+| Fire on a small curved plane that tumbles, with its sheet on it | 433 | The game's burning paper, confetti and scraps: the idea at a small size |
+| Spin in 3D (5,699), gravity (4,508), drag (2,073), collision (1,428) | | Spin off, fall and land are all there. Collision comes with gravity in 1,420 of 1,428 |
+| The most mesh emitters in one effect | 69 | One emitter for each piece, 20 to 70 of them, is within what the game ships |
+| Kinds of item on an effect's timeline | 20 | None plays a mesh or an animation of its own. An effect cannot play a baked, animated mesh: the pieces have to be particles |
+
+The emitter's material is drawn on the mesh in place of the mesh's own, so a piece's mesh needs no material that shows. REDbridge makes a `.mesh` from a GLB over a template (`project.import`), as EDGEfab does for props. The import keeps the GLB's x, puts its y on the game's z (up), and puts its −z on the game's y (measured by the probe, 2026-12-29).
+
+### How EDGEfx would do it
+
+| Step | What EDGEfx does |
+|---|---|
+| Shape | A GLB from EDGEfab's Desk or Library, a GLB file, or a plain shape: a low-poly sphere, cube, ring or plane |
+| Break | One piece for each triangle, or a number of chunks. A piece can be a thin shell, both sides, since it only carries the picture |
+| Motion | EDGEfx works out each piece's start: where it is, which way and how fast it flies, how it spins. The game's modules do the rest. **Burst:** a push from a point, slower farther away, with spin from a push off-centre, and drag. **Fall:** gravity and collision. **Into space:** no gravity, little drag. A hold at the start keeps the shape whole for a moment |
+| Picture | **On each piece:** each piece carries the whole frame, as the game's burning paper does. **Across the shape:** the shape is unwrapped, and each piece takes its part of one picture with it. For a picture from words, EDGEfx would make a guide of where the pieces sit and **Generate** draws on it (whether the drawing keeps to the guide is not known) |
+| Build | One emitter for each piece, one particle each, with fixed values, not random ones, so the shape breaks the same way each time. The pieces' meshes go beside the effect |
+
+### Not known, or not possible
+
+- **Pieces do not hit each other.** The game has no physics between particles. A path worked out in advance might be followed through the curves of speed and turn over each particle's life. Not tried.
+- **What collision hits:** the world's physics or only what is on screen. The module has a mass, a radius and a bounce, as physics does. A second kind, `DepthCollision`, is in 3 emitters.
+- **One emitter for many pieces:** an emitter can name up to 5 meshes, but how it picks one is not known.
+- **Adding a module:** EDGEfx keeps an emitter's count of modules as the game shipped it, since adding one is not tried in the game. The probe fits its modules into the counts the game's paper has.
+- **Try in Game** carries an effect's own pictures, not its meshes. The probe's meshes go in an archive of their own, through EDGEdeck.
+- **How many pieces** the game draws before it slows.
+
+### The probe (2026-12-29)
+
+Built by `tools/build-shatter.mjs` in the probe's folder (never in a repo). Four effects in the Desk folder **Shatter probe**, made from the game's burning paper, with the game's medium gas fire sheet (8 by 8) over each piece's life. The 120 piece meshes are in `edgefx_shatter_probe.archive`, in EDGEdeck as `edgefx-shatter-probe-meshes` for its next deploy. Its test: [3D effects, the probe](testing.md#3d-effects-the-probe).
+
+| | Effect | Pieces | What it asks |
+|---|---|---|---|
+| 1 | Sphere bursts, fire on each piece | 20 | Does it hold whole for 0.4 s, then burst into spinning burning pieces? |
+| 2 | One fire across the sphere | 20 | Does one fire sit across the whole sphere, and break with it? |
+| 3 | Pieces fall and land | 20 | Do the pieces fall and come to rest on the ground? |
+| 4 | Eighty pieces | 80 | Does the game slow? |
+
 ## Screen effects, later
 
 The owner wants them too, after particles in the world. At least some of them are in the same `.effect` files, as other kinds of entry on the timeline: chromatic aberration (86 effects), exposure (74), motion blur (59), colour grading (70 entries, in two kinds), bloom (13), vignette (11) and film grain (10). Some emitters (797) also draw on the screen rather than in the world. So the same reader and timeline may serve both. Whether quickhacks and cyberware use these was **not read yet**. They get their own section and their own probe when the first slice works.

@@ -232,6 +232,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
 | 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
+## 3D effects, the probe
+
+**The question:** can EDGEfx break a shape into pieces that carry a flat effect and fly apart ([design](design.md#3d-effects-pieces-that-carry-a-picture-draft-2026-12-29))? **Build:** the probe, 2026-12-29, `tools/build-shatter.mjs` in the probe's folder (never in a repo). It made four effects in the Desk folder **Shatter probe**, from the game's burning paper (`lib_explosion_grenade_trash_01`, `paper-2`): a 20-face sphere with a radius of 0.5 m, 1 m above the spot, each triangle a mesh of its own drawn by an emitter with one particle, with the game's medium gas fire sheet over its life. **By script:** each effect read back the same, and all 140 packed copies are the same as their readable side; 120 meshes packed with no warnings. **Waits on:** EDGEdeck's next deploy of `edgefx-shatter-probe-meshes`, which holds the meshes, since Try in Game carries only pictures.
+
+**Before:** the meshes deployed, the game with a save, and the F5 window. Somewhere open, with ground in front of V.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | On the Desk, **Shatter probe**, **1 Sphere bursts, fire on each piece**: **Try in Game**, Where V looks | **Look:** a sphere of fire that holds for a moment, then bursts into spinning burning triangles? |
+| 2 | **2 One fire across the sphere**, the same | **Look:** one fire across the whole sphere, which breaks with it? |
+| 3 | **3 Pieces fall and land**, the same | **Look:** do the pieces fall and come to rest on the ground, not through it? |
+| 4 | **4 Eighty pieces**, the same | **Look:** 80 smaller pieces, and does the game slow? |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
