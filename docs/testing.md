@@ -279,11 +279,11 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 3 | **Stop** | **Look:** does the roar stop with the fire? |
 | 4 | **3 Fire, its roar without the stop**, **Play Live**, then **Stop** | **Look:** does the roar stop too, or go on? |
 
-**Test 2, your own sound (Pack and Install, then a restart):**
+**Test 2, your own sound:** the chirp went into the game through EDGEdeck instead of Pack and Install. The probe's folder `sound-mod` holds the REDmod (`mods\edgefx_sound_probe`, its `info.json` and the wav), in EDGEdeck as `edgefx-sound-probe-chirp`. EDGEweb deployed it with the owner's yes on 2026-12-30 at 03:42, and REDmod prepared it.
 
 | | Do | Should see |
 |---|---|---|
-| 5 | In VS Code's settings, turn on `redcode.pack.redmod`. Open the folder `E:\Modding\Cyberpunk 2077\Projects\EDGEfx_Probe\EDGEfx Sound Probe`, **Pack and Install** it, and start the game with REDcode's **Run Game** (it starts with `-modded`, so REDmod deploys the sound); load a save | The game starts |
+| 5 | Start the game with REDmod's mods on (**Run Game**); load a save | The game starts |
 | 6 | **4 Sparks with your own chirp**, **Play Live** where V looks, about 10 m away | **Look:** is the chirp heard, from where the sparks are? |
 | 7 | Walk about 30 m away and **Play Live** again at the same spot | **Look:** is it quieter with distance? |
 
