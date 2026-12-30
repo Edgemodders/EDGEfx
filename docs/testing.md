@@ -247,6 +247,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 3 | **3 Pieces fall and land**, the same | **Look:** do the pieces fall and come to rest on the ground, not through it? |
 | 4 | **4 Eighty pieces**, the same | **Look:** 80 smaller pieces, and does the game slow? |
 
+**EDGEweb's run, 2026-12-30 at 14:25** (game 2.51, REDnode 0.106.3, EDGEfx 9739d52 in a trial editor, Play Live 4 m in front of V, Dogtown plaza): **step 1 crashed the game** as the effect began to play. The swap was clean (1 resource, 163 ms). Then an access violation reading `0xffffffffffffffff` at `Cyberpunk2077.exe+0xde7060`, on the worker thread `redDispatcher21`. Steps 2 to 4 were not run, since they are built the same way. **Not as expected.**
+
+**What differs from the game's own, read offline:** two things are new at once.
+- **The piece meshes.** Each mesh REDbridge's import writes has 9 vertex streams (slot mask 143), a layout hash of 0 and render masks of 0. EDGEfab's props and the Cyberspace meshes are the same, and they draw in the world. Both of the game's particle meshes looked at (`fx_curved_plane`, `fx_glass_piece_01`) have two streams more, `DestructionIndices` and `MultilayerPaint` (slot mask 159), a hash, and masks (4131, 4103). The mesh drawer may read those streams where a world mesh does not. Not known.
+- **The modules.** Each piece has a set the paper never had: Position in place of SpawnSphere, and RotationRate3DOverLife, VelocityOverLife and Drag on. The counts are the paper's, and the packed copies are the same as their readable side. But a changed set has never been tried in the game.
+
+**Next, one emitter each** (`tools/build-bisect.mjs`, the same Desk folder), played one at a time, **5 first**:
+
+| | Do | Should see |
+|---|---|---|
+| 5 | **5 One piece, new modules, the game mesh**: **Play Live** | No crash: one burning paper rises 3 m, holds 0.4 s, then spins up. If it crashes, the modules are the cause |
+| 6 | Only if 5 played: **6 The game paper, a piece mesh** | No crash: the game's 12 burning papers, each drawn as a triangle. If it crashes, the meshes are the cause |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
