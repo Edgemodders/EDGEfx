@@ -249,6 +249,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
 
+**EDGEweb's run, 2026-12-29 at 23:04** (REDnode 0.106.3, app 0.2.3, a test session with all six boxes): step 1's first half as expected, `fx_pack` with no ask, from the Desk copy "lib_fire_medium blue". Its second half could not run: `test_call` answered that no REDnode tool `edgefx__swap` is offered now. REDnode's `docs/mcp.md` says mods' own tools are outside `test_call`, and each that is not read-only always asks. So steps 1 (second half), 2 and 3 are not run. **Waits on REDnode** letting a test session run mods' tools (EDGEweb told REDnode's session). Not a fault in EDGEfx.
+
 **Before:** the game with REDnode, app 0.2.3 in it, a save, and a test session granted in the game with tools that may call mods. An assistant with REDnode's and EDGEfx's MCP servers.
 
 | | Do | Should see |
