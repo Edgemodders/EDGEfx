@@ -236,7 +236,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 ## 3D effects, the probe
 
-**The question:** can EDGEfx break a shape into pieces that carry a flat effect and fly apart ([design](design.md#3d-effects-pieces-that-carry-a-picture-draft-2026-12-29))? **Build:** the probe, 2026-12-29, `tools/build-shatter.mjs` in the probe's folder (never in a repo). It made four effects in the Desk folder **Shatter probe**, from the game's burning paper (`lib_explosion_grenade_trash_01`, `paper-2`): a 20-face sphere with a radius of 0.5 m, 1 m above the spot, each triangle a mesh of its own drawn by an emitter with one particle, with the game's medium gas fire sheet over its life. **By script:** each effect read back the same, and all 140 packed copies are the same as their readable side; 120 meshes packed with no warnings. **Waits on:** EDGEdeck's next deploy of `edgefx-shatter-probe-meshes`, which holds the meshes, since Try in Game carries only pictures.
+**The question:** can EDGEfx break a shape into pieces that carry a flat effect and fly apart ([design](design.md#3d-effects-pieces-that-carry-a-picture-draft-2026-12-29))? **Build:** the probe, 2026-12-29, `tools/build-shatter.mjs` in the probe's folder (never in a repo). It made four effects in the Desk folder **Shatter probe**, from the game's paper scrap (`lib_explosion_grenade_trash_01`, `paper-2`; drawn by the fire material at `Temperature 0`, so it does not glow): a 20-face sphere with a radius of 0.5 m, 1 m above the spot, each triangle a mesh of its own drawn by an emitter with one particle, with the game's medium gas fire sheet over its life. **By script:** each effect read back the same, and all 140 packed copies are the same as their readable side; 120 meshes packed with no warnings. **Waits on:** EDGEdeck's next deploy of `edgefx-shatter-probe-meshes`, which holds the meshes, since Try in Game carries only pictures.
 
 **Before:** the meshes deployed, the game with a save, and the F5 window. Somewhere open, with ground in front of V.
 
@@ -259,6 +259,16 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 |---|---|---|
 | 5 | **5 One piece, new modules, the game mesh**: **Play Live** | No crash: one burning paper rises 3 m, holds 0.4 s, then spins up. If it crashes, the modules are the cause |
 | 6 | Only if 5 played: **6 The game paper, a piece mesh** | No crash: the game's 12 burning papers, each drawn as a triangle. If it crashes, the meshes are the cause |
+
+**EDGEweb's run, 2026-12-30 at 18:19** (City Center plaza, Play Live in front of V, EDGEfx 9739d52): **neither crashed, and neither drew anything.** Step 5 played three times, at 8, 2 and 4 m, with nothing in 10 pictures. Step 6 played twice at 4 m, with nothing in 4 pictures. In the same spot, "2 Fire with its roar" showed plainly, and the app's log has a clean swap each time. **Not as expected.** Read afterwards: the game's `paper-2` is a paper scrap with `Temperature 0`, which does not glow, and its curved plane is 9.3 mm across. So step 5's piece, at size 1, was 9 mm wide and says nothing. Step 6, the paper at its own size on a 0.42 m piece, should have been 4 to 10 m across. That it drew nothing points at the piece meshes. Not proved.
+
+**The second round** (`tools/build-bisect2.mjs`, the same Desk folder), one at a time:
+
+| | Do | Should see |
+|---|---|---|
+| 7 | **7 The game paper, copied as it is**: **Play Live** | **Look:** a burst of 12 small paper scraps, as the game's grenade throws? If not, the copy itself does not draw, and 5 and 6 say nothing |
+| 8 | **8 One piece, new modules, the game mesh, 0.5 m, glowing**: **Play Live** | **Look:** one burning plane, half a metre, rises 3 m, holds, then spins? If so, the new modules draw |
+| 9 | **9 The game paper, a piece mesh, small**: **Play Live** | **Look:** 12 small triangles, 0.1 to 0.3 m? If not while 7 draws, a piece mesh does not draw, and REDbridge's import is asked for a particle mesh's streams |
 
 ## Plays in a granted test session (the split of fx_play)
 

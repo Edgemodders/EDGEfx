@@ -210,7 +210,7 @@ Agreed with the owner on 2026-12-20, in this order.
 | Draw each particle as a mesh, not a flat picture | 7,596 (17%) | Pieces flying in 3D are ordinary. EDGEfx already writes them (drawer type 7, [packed format](packed-format.md)) |
 | Mesh emitters drawn with a flat-picture material: fire (`blackbodyradiation`) 470, lightning 1,365, the generic particle 691, hologram 264 | about 2,800 | A flat effect on 3D pieces is something the game already does |
 | Mesh emitters that play a picture sheet (`TextureAnimation`) | 5,183 | The sheet's frames play on the mesh's own UVs |
-| Fire on a small curved plane that tumbles, with its sheet on it | 433 | The game's burning paper, confetti and scraps: the idea at a small size |
+| The fire material on a small curved plane that tumbles, with its sheet on it | 433 | The game's paper and cardboard scraps and confetti. **Not burning:** each of the 18 looked at has `Temperature 0`, so the fire material draws a scrap picture that does not glow; a fire that glows has 35 (`lib_fire_medium`). The plane is 9 mm across, and Size scales it up (corrected 2026-12-30) |
 | Spin in 3D (5,699), gravity (4,508), drag (2,073), collision (1,428) | | Spin off, fall and land are all there. Collision comes with gravity in 1,420 of 1,428 |
 | The most mesh emitters in one effect | 69 | One emitter for each piece, 20 to 70 of them, is within what the game ships |
 | Kinds of item on an effect's timeline | 20 | None plays a mesh or an animation of its own. An effect cannot play a baked, animated mesh: the pieces have to be particles |
@@ -224,7 +224,7 @@ The emitter's material is drawn on the mesh in place of the mesh's own, so a pie
 | Shape | A GLB from EDGEfab's Desk or Library, a GLB file, or a plain shape: a low-poly sphere, cube, ring or plane |
 | Break | One piece for each triangle, or a number of chunks. A piece can be a thin shell, both sides, since it only carries the picture |
 | Motion | EDGEfx works out each piece's start: where it is, which way and how fast it flies, how it spins. The game's modules do the rest. **Burst:** a push from a point, slower farther away, with spin from a push off-centre, and drag. **Fall:** gravity and collision. **Into space:** no gravity, little drag. A hold at the start keeps the shape whole for a moment |
-| Picture | **On each piece:** each piece carries the whole frame, as the game's burning paper does. **Across the shape:** the shape is unwrapped, and each piece takes its part of one picture with it. For a picture from words, EDGEfx would make a guide of where the pieces sit and **Generate** draws on it (whether the drawing keeps to the guide is not known) |
+| Picture | **On each piece:** each piece carries the whole frame, as the game's paper scraps do. **Across the shape:** the shape is unwrapped, and each piece takes its part of one picture with it. For a picture from words, EDGEfx would make a guide of where the pieces sit and **Generate** draws on it (whether the drawing keeps to the guide is not known) |
 | Build | One emitter for each piece, one particle each, with fixed values, not random ones, so the shape breaks the same way each time. The pieces' meshes go beside the effect |
 
 ### Not known, or not possible
@@ -238,7 +238,7 @@ The emitter's material is drawn on the mesh in place of the mesh's own, so a pie
 
 ### The probe (2026-12-29)
 
-Built by `tools/build-shatter.mjs` in the probe's folder (never in a repo). Four effects in the Desk folder **Shatter probe**, made from the game's burning paper, with the game's medium gas fire sheet (8 by 8) over each piece's life. The 120 piece meshes are in `edgefx_shatter_probe.archive`, in EDGEdeck as `edgefx-shatter-probe-meshes` for its next deploy. Its test: [3D effects, the probe](testing.md#3d-effects-the-probe).
+Built by `tools/build-shatter.mjs` in the probe's folder (never in a repo). Four effects in the Desk folder **Shatter probe**, made from the game's paper scrap (`paper-2`, which does not glow: see above), with the game's medium gas fire sheet (8 by 8) over each piece's life. The 120 piece meshes are in `edgefx_shatter_probe.archive`, in EDGEdeck as `edgefx-shatter-probe-meshes` for its next deploy. Its test: [3D effects, the probe](testing.md#3d-effects-the-probe).
 
 | | Effect | Pieces | What it asks |
 |---|---|---|---|
@@ -246,6 +246,8 @@ Built by `tools/build-shatter.mjs` in the probe's folder (never in a repo). Four
 | 2 | One fire across the sphere | 20 | Does one fire sit across the whole sphere, and break with it? |
 | 3 | Pieces fall and land | 20 | Do the pieces fall and come to rest on the ground? |
 | 4 | Eighty pieces | 80 | Does the game slow? |
+
+**In the game, 2026-12-30 (EDGEweb's runs):** effect 1 crashed the game as it began to play. Two effects of one emitter each, to tell the meshes from the modules, drew nothing and did not crash. One of them was 9 mm wide (the curved plane at size 1), so it says nothing. The other, the game's paper drawn with a piece mesh, should have been 4 to 10 m across. That it drew nothing points at the piece meshes: REDbridge's import leaves out two vertex streams the game's particle meshes have (`DestructionIndices`, `MultilayerPaint`). Not proved. A second round of three ([testing.md](testing.md#3d-effects-the-probe), steps 7 to 9) asks: does the copy of the paper itself draw, do the new modules draw at 0.5 m with a fire that glows, and does a piece mesh draw at a sane size?
 
 ## Screen effects, later
 
