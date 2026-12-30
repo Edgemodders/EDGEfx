@@ -270,6 +270,13 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 8 | **8 One piece, new modules, the game mesh, 0.5 m, glowing**: **Play Live** | **Look:** one burning plane, half a metre, rises 3 m, holds, then spins? If so, the new modules draw |
 | 9 | **9 The game paper, a piece mesh, small**: **Play Live** | **Look:** 12 small triangles, 0.1 to 0.3 m? If not while 7 draws, a piece mesh does not draw, and REDbridge's import is asked for a particle mesh's streams |
 
+**EDGEweb's run, 2026-12-30 at 18:26** (City Center plaza, in sun, 4 m in front of V), no crash:
+- **Step 7 passed by EDGEweb's run:** 7 or 8 small dark scraps, gone after about 2.8 s.
+- **Step 8:** one glowing piece of about half a metre, turning: **the new modules draw** on the game's mesh. **Unsure:** the piece stayed at chest height in every picture, and the 3 m rise and the hold were not seen. The pictures were 0.4 s apart. The drag of 1.2 should still have left a rise of about 2 m. Not known why.
+- **Step 9 not as expected:** nothing drawn in seven pictures from 0.3 s to 4 s.
+
+**So a mesh made by REDbridge's import is not drawn by a particle emitter**, and with the new modules in 20 emitters it crashed the game. Asked of REDbridge as [REDbridge #36](https://github.com/Edgemodders/REDbridge/issues/36): an import over a particle mesh that keeps the template's vertex layout (its two streams more, its hash and its render masks). Effects 1 to 4 and 6 wait on it, with meshes made again.
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
