@@ -235,7 +235,9 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 7 | **Connect OpenCode**, then a new OpenCode session, with the same question | **Look:** does it list effects? Its `opencode.json` still has its other entries (pencil) |
 | 8 | Any of Gemini CLI, Cursor or Windsurf you use: its **Connect** row, then the same question there | **Look:** does it list effects? |
 
-**Skipped, not tried (2026-12-30):** steps 2, 3, 5, 7 and 8. The owner uses none of Codex, Gemini CLI, Cursor, Windsurf and OpenCode ("I Don't have Codex, we can skip", "I don't have any of those, we can skip", on REDcode's Current Tests page, relayed by EDGEweb). Only the unit tests' scratch homes cover them. What is asked of the owner is steps 1, 4 and 6: Claude Code and Claude Desktop, three steps on the Current Tests page. In step 1 the list shows rows only for the assistants found on the PC.
+**Skipped, not tried (2026-12-30):** steps 2, 3, 5, 7 and 8. The owner uses none of Codex, Gemini CLI, Cursor, Windsurf and OpenCode ("I Don't have Codex, we can skip", "I don't have any of those, we can skip", on REDcode's Current Tests page, relayed by EDGEweb). Only the unit tests' scratch homes cover them. What is asked of the owner is steps 4 and 6: Claude Code and Claude Desktop, two steps on the Current Tests page.
+
+**Step 1 passed by EDGEweb's run** on 0.1.1, 2026-12-30, nothing pressed. Rows show for Codex, Gemini CLI, Cursor, Windsurf and OpenCode too, which the owner does not use, because their commands or folders are still on the PC, so the list is right.
 
 ## 3D effects, the probe
 
