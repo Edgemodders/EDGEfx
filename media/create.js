@@ -4,7 +4,7 @@
   const host = acquireVsCodeApi();
   const page = document.getElementById('create');
   const get = (s) => page.querySelector(s);
-  const FIELDS = ['words', 'start', 'colour', 'metres', 'seconds', 'name'];
+  const FIELDS = ['words', 'start', 'colour', 'metres', 'seconds', 'name', 'motion', 'strength', 'across', 'life'];
   const at = Object.fromEntries(FIELDS.map((n) => [n, get(`[name="${n}"]`)]));
   const kept = { picked: {}, ...(host.getState() ?? {}) };
   for (const n of FIELDS) if (kept[n] !== undefined) at[n].value = kept[n];
@@ -18,7 +18,9 @@
 
   function show() {
     const game = at.start.selectedOptions[0]?.hasAttribute('data-game') ?? false;
-    get('.plain').hidden = game;
+    const shatter = at.start.selectedOptions[0]?.hasAttribute('data-shatter') ?? false;
+    get('.plain').hidden = game || shatter;
+    get('.shatter').hidden = !shatter;
     get('[data-note="game"]').hidden = !game;
     const note = game ? undefined : notes[key];
     get('.notice').hidden = !note;
