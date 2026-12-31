@@ -280,6 +280,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **So a mesh made by REDbridge's import is not drawn by a particle emitter**, and with the new modules in 20 emitters it crashed the game. Asked of REDbridge as [REDbridge #36](https://github.com/Edgemodders/REDbridge/issues/36): an import over a particle mesh that keeps the template's vertex layout (its two streams more, its hash and its render masks). Effects 1 to 4 and 6 wait on it, with meshes made again.
 
+**The same evening, with REDbridge #36 built** (719e366, `layout: "template"`; EDGEweb's runs, 2026-12-30, 20:19 to 20:27, REDnode 0.107.0). Each test is the game's paper as it is, with only its mesh changed. Each was packed as `fx_pack` packs (`edgefx_try.archive`) and played through `edgefx__swap` and `edgefx__play` (`tools/build-template.mjs`, `build-half.mjs`, `build-half2.mjs`):
+
+| | Mesh | In the game |
+|---|---|---|
+| 10 | Step 9's piece again, imported with the template's layout (checked: 11 streams, slot mask 159, its hash and masks) | Nothing drawn |
+| 12 | The game's curved plane, byte for byte, at a new path in our archive | Draws |
+| 13 | The curved plane exported to GLB by REDbridge and imported back with the template's layout | Draws |
+| 14 | Our triangle, shrunk to the plane's 9 mm | Nothing drawn |
+| 15 | 14 with a white vertex colour | **Draws**: sharp-cornered dark scraps |
+| 16 | 14 with a white vertex colour, a second UV set and the node name `submesh_00_LOD_1`, as the plane's GLB has | Draws, as 15 |
+
+**The cause: the probe's GLBs had no vertex colour** (`COLOR_0`). The import then writes the colour stream as zeros, so alpha 0, and the particle material draws the piece fully transparent. Read offline: the stream is `00000000` for each corner in 14 and `ffffffff` in 15. EDGEfx's own GLBs, when it makes pieces, must carry a white vertex colour. Whether #36's layout is needed as well is step 18. The burst again, with coloured pieces, is step 17, the last of the session.
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
