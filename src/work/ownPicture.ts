@@ -17,15 +17,17 @@ export function rootOf(file: string, gamePath: string): string | undefined {
 }
 
 const PICTURE = /_picture\d*\.xbm$/i;
+/** A shattered shape's piece meshes (src/work/shatterIt.ts), beside it as its pictures are. */
+const PIECE = /_piece\d+\.mesh$/i;
 
-/** The textures an effect names that are beside it on disk, and so are the modder's own. */
+/** The textures and meshes an effect names that are beside it on disk, and so are the modder's own, in the order it names them. */
 export function ownTextures(json: Json, root: string | undefined): string[] {
   if (!root) return [];
   const found = new Set<string>();
   const walk = (x: any): void => {
     if (!x || typeof x !== 'object') return;
     const p = x.DepotPath?.$value;
-    if (typeof p === 'string' && /\.xbm$/i.test(p) && !found.has(p) && fs.existsSync(onDisk(root, p))) found.add(p);
+    if (typeof p === 'string' && /\.(xbm|mesh)$/i.test(p) && !found.has(p) && fs.existsSync(onDisk(root, p))) found.add(p);
     for (const v of Object.values(x)) walk(v);
   };
   walk(json.Data);
@@ -33,14 +35,19 @@ export function ownTextures(json: Json, root: string | undefined): string[] {
 }
 
 /**
- * Takes an effect's own textures along: copies each from `from` to `to`, under a name made from the effect's new game
- * path, and names it so in the effect (`json` is changed). Does nothing for an effect with none.
+ * Takes an effect's own textures and meshes along: copies each from `from` to `to`, under a name made from the effect's
+ * new game path, and names it so in the effect (`json` is changed). Does nothing for an effect with none.
  */
 export function carryTextures(json: Json, from: string | undefined, gamePath: string, to: string | undefined): void {
   const own = ownTextures(json, from);
   if (!own.length || !from || !to) return;
   const stem = cloneStem(gamePath);
-  const names = new Map(own.map((p, i) => [p, `${stem}_picture${i ? i + 1 : ''}.xbm`]));
+  const textures = own.filter((p) => /\.xbm$/i.test(p));
+  const meshes = own.filter((p) => /\.mesh$/i.test(p));
+  const names = new Map([
+    ...textures.map((p, i) => [p, `${stem}_picture${i ? i + 1 : ''}.xbm`] as const),
+    ...meshes.map((p, i) => [p, `${stem}_piece${String(i + 1).padStart(2, '0')}.mesh`] as const),
+  ]);
   for (const [was, now] of names) {
     const [source, target] = [onDisk(from, was), onDisk(to, now)];
     if (path.resolve(source) === path.resolve(target)) continue;
@@ -56,12 +63,12 @@ export function carryTextures(json: Json, from: string | undefined, gamePath: st
   walk(json.Data);
 }
 
-/** An effect's own pictures beside a file of it, by their names: what goes when the effect is removed from a project. */
+/** An effect's own pictures and piece meshes beside a file of it, by their names: what goes when the effect is removed from a project. */
 export function picturesBeside(file: string): string[] {
   const stem = path.basename(file).replace(/\.effect$/i, '').toLowerCase();
   let names: string[] = [];
   try { names = fs.readdirSync(path.dirname(file)); } catch { /* it is gone already */ }
-  return names.filter((n) => PICTURE.test(n) && n.toLowerCase().replace(PICTURE, '') === stem).map((n) => path.join(path.dirname(file), n));
+  return names.filter((n) => [PICTURE, PIECE].some((x) => x.test(n) && n.toLowerCase().replace(x, '') === stem)).map((n) => path.join(path.dirname(file), n));
 }
 
 /** A picture as a material of this role reads it. Fire, smoke and sparks read brightness, for the fire and for what light catches, and alpha, for the shape. */
