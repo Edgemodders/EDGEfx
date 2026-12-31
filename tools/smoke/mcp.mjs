@@ -56,10 +56,10 @@ const call = async (name, args = {}) => {
 };
 try {
   const tools = (await client.listTools()).tools;
-  check(tools.length === 13, `13 tools: ${tools.map((t) => t.name).join(', ')}`);
+  check(tools.length === 14, `14 tools: ${tools.map((t) => t.name).join(', ')}`);
   check(!tools.find((t) => t.name === 'fx_pack')?._meta?.['anthropic/requiresUserInteraction'], 'fx_pack asks nothing');
   check(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort().join() === 'fx_check,fx_describe,fx_desk,fx_find', 'the four that read are marked read only');
-  check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_parts', 'fx_picture', 'fx_play'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, picture and play ask the player first');
+  check(['fx_clone', 'fx_add', 'fx_change', 'fx_create', 'fx_parts', 'fx_picture', 'fx_play', 'fx_shatter'].every((n) => tools.find((t) => t.name === n)?._meta?.['anthropic/requiresUserInteraction']), 'clone, add, change, create, parts, picture, play and shatter ask the player first');
 
   const t0 = Date.now();
   const found = await call('fx_find', { query: 'lib fire medium' });
@@ -137,6 +137,16 @@ try {
     `fx_pack packs a Desk file into EDGEfx's own folder, with the request that plays it: ${packed.archive} | ${JSON.stringify(packed.request)}`);
   const asIs = await call('fx_pack', { path: fire });
   check(asIs.archive === null && asIs.request?.path === fire, "and a game effect needs no packing, only its request");
+  // fx_shatter: a shape broken into burning pieces, each with its mesh beside the effect; fx_pack takes them along.
+  const shattered = await call('fx_shatter', { shape: 'cube', motion: 'fall', name: 'Falling Cube' });
+  const pieceFiles = shattered.onDesk ? fs.readdirSync(path.dirname(shattered.onDesk.file)).filter((f) => /^falling_cube_piece\d\d\.mesh$/.test(f)) : [];
+  check(shattered.pieces === 12 && pieceFiles.length === 12, `fx_shatter makes a cube of 12 pieces, each mesh beside it: ${shattered.pieces ?? shattered.error} pieces, ${pieceFiles.length} meshes`);
+  const shatterPack = await call('fx_pack', { file: shattered.onDesk?.file });
+  const tryDir = shatterPack.archive ? path.join(path.dirname(shatterPack.archive), '..', 'archive', 'edgefx', 'try') : '';
+  const carried = tryDir && fs.existsSync(tryDir) ? fs.readdirSync(tryDir).filter((f) => /^playing_piece\d\d\.mesh$/.test(f)).length : 0;
+  check(carried === 12, `and fx_pack carries its 12 piece meshes into the archive: ${carried}`);
+  const missing = await call('fx_shatter', { glb: path.join(T, 'nothing.glb') });
+  check(/is not there/.test(missing.error ?? ''), `a missing GLB is refused in words: ${missing.error}`);
   const played = await call('fx_play', { path: fire });
   check(/REDnode/.test(played.error ?? ''), `fx_play without the game says so: ${played.error}`);
 } catch (err) {

@@ -19,7 +19,9 @@ import { STARTS } from '../../../src/work/create.ts';
 import { SERVICE, price } from '../../../src/work/words.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
-import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, pack, parts, playIt, stopIt } from '../../../src/mcp/tools.ts';
+import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, pack, parts, playIt, shatter, stopIt } from '../../../src/mcp/tools.ts';
+import { MOTIONS } from '../../../src/shatter/motion.ts';
+import { SHAPES } from '../../../src/shatter/shape.ts';
 
 declare const __VERSION__: string;
 
@@ -195,6 +197,27 @@ server.registerTool('fx_create', {
   annotations: { ...WRITE, destructiveHint: false, openWorldHint: true },
   _meta: ASK_FIRST,
 }, run((a) => create(host, a)));
+
+server.registerTool('fx_shatter', {
+  title: 'Shatter a shape into burning pieces',
+  description: "Makes a new effect on EDGEfx's Desk, as its Create view's Shatter does: a 3D shape breaks into pieces, one for each triangle (up to 90), and each piece carries a picture, the game's fire by default. " +
+    `shape is a plain one (${SHAPES.map((s) => `${s.id}: ${s.label}`).join('; ')}), or glb a file of the modder's whose triangles become the pieces. ` +
+    `motion: ${MOTIONS.map((m) => m.label).join('; ')}. It makes each piece's mesh through REDbridge, about half a second a piece. image or drawFrom gives the pieces another picture, as fx_create's. ` + PAID,
+  inputSchema: {
+    shape: z.enum(SHAPES.map((s) => s.id) as [string, ...string[]]).optional().describe('Default: sphere20'),
+    glb: z.string().optional().describe('In place of shape: a .glb file on disk, its triangles the pieces'),
+    motion: z.enum(MOTIONS.map((m) => m.id) as [string, ...string[]]).optional().describe('Default: burst'),
+    strength: z.number().min(0.1).max(50).optional().describe('How fast a burst pushes the pieces out, metres a second, 3 by default; a fall and a drift take less of it'),
+    metres: z.number().min(0.05).max(20).optional().describe('How wide the shape is, 1 by default'),
+    seconds: z.number().min(0.5).max(30).optional().describe('How long each piece lives, 4 by default'),
+    name: z.string().optional().describe('Its name on the Desk. Default: the shape and the motion'),
+    colour: z.string().optional().describe("Turns the fire's colour: red, orange, yellow, green, cyan, blue, purple, pink, white, or #rrggbb"),
+    image: image.describe('A picture on disk for the pieces, with its grid when it is a sheet'),
+    drawFrom: z.string().optional().describe('COSTS MONEY. What to draw for the pieces, one thing'),
+  },
+  annotations: { ...WRITE, destructiveHint: false, openWorldHint: true },
+  _meta: ASK_FIRST,
+}, run((a) => shatter(host, a)));
 
 server.registerTool('fx_picture', {
   title: "Change an emitter's picture",

@@ -16,6 +16,9 @@ import { type Image, createOnDesk, emitterSheet, gamePathOf, givePicture } from 
 import { type Kind, type Made, SIDE, draw, madeBefore, price } from '../work/words.ts';
 import type { Play, Sheet } from '../particles/sheet.ts';
 import { addFromGame, addFromStart, addOneLight, moveOne, removeOne } from '../work/partIt.ts';
+import { shatterOnDesk } from '../work/shatterIt.ts';
+import type { Motion } from '../shatter/motion.ts';
+import type { ShapeId } from '../shatter/shape.ts';
 import { type Project, fileInProject, noteOf, pathInProject, projectFiles, setNote } from '../work/project.ts';
 import type { BridgeClient } from './redbridge.ts';
 
@@ -233,6 +236,18 @@ export async function create(host: Host, a: { start?: string; name?: string; col
     ...(a.colour ? { rgb: colour(a.colour) } : {}), ...(make ? { draw: make } : {}),
   }, path.join(host.storage, 'making'), host.game());
   return { onDesk: shownItem(item), ...(image ? { picture: image } : {}), ...(a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), ...(note ? { note } : {}), next: 'fx_play with its file tries it in the game; fx_change and fx_picture change it.' };
+}
+
+/** fx_shatter: a shape broken into burning pieces, as the Create view's Shatter makes it. */
+export async function shatter(host: Host, a: { shape?: string; glb?: string; motion?: string; strength?: number; metres?: number; seconds?: number; name?: string; colour?: string; drawFrom?: string; image?: Given }) {
+  if (a.shape && a.glb) throw new Error('Give shape or glb, not both.');
+  const make = picture(host, 'sheet', a.drawFrom, a.image);
+  const bridge = await host.bridge();
+  const { item, pieces, image, note } = await shatterOnDesk(bridge, {
+    shape: a.glb ? { glb: a.glb } : (a.shape ?? 'sphere20') as ShapeId, motion: (a.motion ?? 'burst') as Motion, strength: a.strength ?? 3, metres: a.metres ?? 1, seconds: a.seconds ?? 4, name: a.name,
+    ...(a.colour ? { rgb: colour(a.colour) } : {}), ...(make ? { draw: make } : {}),
+  }, path.join(host.storage, 'making'), host.game());
+  return { onDesk: shownItem(item), pieces, ...(image ? { picture: image } : {}), ...(a.drawFrom ? { cost: `${price('sheet')}, on the modder's OpenAI key` } : {}), ...(note ? { note } : {}), next: 'fx_play with its file tries it in the game; its piece meshes go along.' };
 }
 
 export async function givePictureTo(host: Host, a: { file: string; emitter?: number; gameSheet?: string; image?: Given; drawFrom?: string; onePicture?: boolean; columns?: number; rows?: number; plays?: { how: 'life' | 'speed' | 'one'; number?: number } }) {
