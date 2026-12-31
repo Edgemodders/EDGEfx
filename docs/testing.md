@@ -316,6 +316,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **Order**, safest first, one play each, stopping at the first crash: 2, 5, 10, 15, then the split 20 (step 22), then 20 on one mesh (step 20) last, which is expected to crash if the limit is emitters to a system. Step 22 has the owner's own yes, given in EDGEfx's chat on 2026-12-31.
 
+**EDGEweb's run, 2026-12-31, 13:16 to 13:18** (REDnode 0.107.1, app 0.2.3, Little China in daylight, one play each, in that order):
+- **Step 21 passed by EDGEweb's run:** 2, 5, 10 and 15 emitters in one particle system, each its own mesh. The game held each time, and the pieces drew.
+- **Step 22, the crash half, passed by EDGEweb's run:** the 20 pieces in two particle systems of 10. The game held. All 20 drew as one sphere and burst, far apart about 1.5 s after the play.
+- **Step 20 crashed, as expected:** 20 emitters on one mesh, about 1 s after the play. Same fault as steps 1 and 17 (`+0xde7060`, the same 16 frames).
+
+**So the crash is emitters to one particle system:** 15 is safe, 20 crashes, and 16 to 19 were not tried. Many different meshes are not the cause. EDGEfx puts at most 15 pieces in a particle system, as the game's own effects do.
+
+**Step 22, the look, not as expected:** the pieces showed as dark, translucent, smoky scraps, not burning ones (the pictures looked at). They kept the game paper's fire settings (`Temperature 0`, which does not glow), where step 19's single piece had `lib_fire_medium`'s `fire_3` settings and burned bright. That was the build's doing, not the game's. The pictures were stills from 0.1 s to 3 s, so the spin and the shrinking were not seen.
+
+| | Archive | Should see |
+|---|---|---|
+| 23 | `shatter-split-fire` (`tools/build-split-fire.mjs`): step 22 with `fire_3`'s settings (`Temperature 35`) and the fire sheet over each piece's life | **Look:** a sphere of bright fire, about 1 m, bursts into 20 burning triangles that fly out, turn, and shrink away by about 4 s? Two systems of 10, the structure that held in step 22 |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.

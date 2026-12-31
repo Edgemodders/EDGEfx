@@ -261,6 +261,8 @@ Built by `tools/build-shatter.mjs` in the probe's folder (never in a repo). Four
 
 How many pieces an effect can have before it slows is still step 4's question, after the crash is solved.
 
+**Answered in the game on 2026-12-31** (EDGEweb's run): 2, 5, 10 and 15 emitters in one particle system play. The 20 pieces split into two systems of 10 play, and burst as one sphere. 20 in one system crash, with one mesh or twenty. **So the limit is emitters to a particle system:** 15 is safe, 16 to 19 are not tried. **EDGEfx puts at most 15 pieces in each particle system**, and as many systems in the effect as the shape needs. The split burst's pieces looked like dark smoke, since they still had the paper's fire settings (`Temperature 0`). Step 23 gives them a fire that glows.
+
 ## Screen effects, later
 
 The owner wants them too, after particles in the world. At least some of them are in the same `.effect` files, as other kinds of entry on the timeline: chromatic aberration (86 effects), exposure (74), motion blur (59), colour grading (70 entries, in two kinds), bloom (13), vignette (11) and film grain (10). Some emitters (797) also draw on the screen rather than in the world. So the same reader and timeline may serve both. Whether quickhacks and cyberware use these was **not read yet**. They get their own section and their own probe when the first slice works.
