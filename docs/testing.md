@@ -329,6 +329,10 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 |---|---|---|
 | 23 | `shatter-split-fire` (`tools/build-split-fire.mjs`): step 22 with `fire_3`'s settings (`Temperature 35`) and the fire sheet over each piece's life | **Look:** a sphere of bright fire, about 1 m, bursts into 20 burning triangles that fly out, turn, and shrink away by about 4 s? Two systems of 10, the structure that held in step 22 |
 
+**Step 23 passed by EDGEweb's run**, 2026-12-31 at 14:18 (game 2.51, REDnode 0.107.2, Little China), with the pictures looked at. A sphere of bright fire about 1 m wide, made of its triangles (their seams show), bursts. Its burning pieces fly out in every direction, turn and shrink: about a dozen in view at 2.5 s, small sparks at 3.8 s, none at 4.9 s. It played twice, about three bursts in all, each let run to its end. No crash, and no fault log. EDGEweb's remark: with the fire sheet, a piece in flight reads as a tongue of flame, not as a triangle with straight edges.
+
+**So the probe answers the owner's idea:** a shape broken into pieces that each carry a flat effect, burst by a push worked out in EDGEfx, plays in the game. It needs a white vertex colour in each piece's GLB, and at most 15 emitters to a particle system. Not run: the fall and land (effect 3) and 80 pieces (effect 4), which need building again on these terms.
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
