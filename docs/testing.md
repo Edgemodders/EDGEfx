@@ -17,7 +17,8 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Game Tab](#game-tab) | In VS Code and in the game | Pass, 2026-12-20, the owner's run, on their laptop: "Sitting 16 all worked" |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
-| [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By hand: not run |
+| [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | **Pass**, all 4 steps, passed by EDGEweb's run in the game on 589e164 (2026-12-28) |
+| [Plays in a granted test session](#plays-in-a-granted-test-session-the-split-of-fx_play) | In the game, by an assistant | **Pass**, steps 1 to 3, passed by EDGEweb's run on 92bc695 with REDnode 0.107.0 (2026-12-30); step 4 is REDnode's own rule |
 | [The wiki's book in the side bar's header](#the-wikis-book-in-the-side-bars-header) | In EDGEkit | Built 2026-12-22 (0.1.1). Waits on EDGEkit's next release, which shows that menu |
 | [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). On screen, 2026-12-21, EDGEweb's run on 1de97b4: 44 as expected; the header is cut while the pointer is on Effects with both on (the owner's question for every tool) |
 | [Adding parts](#adding-parts) | In the game | Pass, 2026-12-20, the owner's run: "Sitting 11 all worked". Parts added either way play, one can start later, a light can be added, and parts can be taken away |
@@ -283,6 +284,13 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **EDGEweb's run, 2026-12-29 at 23:04** (REDnode 0.106.3, app 0.2.3, a test session with all six boxes): step 1's first half as expected, `fx_pack` with no ask, from the Desk copy "lib_fire_medium blue". Its second half could not run: `test_call` answered that no REDnode tool `edgefx__swap` is offered now. REDnode's `docs/mcp.md` says mods' own tools are outside `test_call`, and each that is not read-only always asks. So steps 1 (second half), 2 and 3 are not run. **Waits on REDnode** letting a test session run mods' tools (EDGEweb told REDnode's session). Not a fault in EDGEfx.
 
+**EDGEweb's run, 2026-12-30 at 19:52** (REDnode 0.107.0, which runs mods' tools in a test session; app 0.2.3; `fx_pack` from the server built at 92bc695): **steps 1 to 3 passed by EDGEweb's run.**
+1. "lib_fire_medium blue" packed with no ask, `edgefx__swap` answered in 175 ms, and `edgefx__play` burned the blue fire 4 m ahead (the picture looked at).
+2. `edgefx__stop` answered stopped, and the fire was gone 3 s later.
+3. Another archive was refused in words ("swap takes only EDGEfx's own edgefx_try.archive, as fx_pack makes it").
+
+Step 4 was not run, since the ask would wait on the owner's screen. It is REDnode's own rule (`docs/mcp.md`: a mod's tool that is not read-only always asks), not EDGEfx's, so this test is done.
+
 **Before:** the game with REDnode, app 0.2.3 in it, a save, and a test session granted in the game with tools that may call mods. An assistant with REDnode's and EDGEfx's MCP servers.
 
 | | Do | Should see |
@@ -333,6 +341,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 2 | Point at **Play Live** while it plays | The ring stays |
 | 3 | Press **Stop** | The ring goes |
 | 4 | Press **Play This** on one emitter | Its button has a yellow border and text while it plays, as before |
+
+**Passed by EDGEweb's run** in the game on 589e164, 2026-12-28: all four steps (with test 2 of Parts, on the page).
 
 ## Adding parts
 
