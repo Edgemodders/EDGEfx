@@ -16,7 +16,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [Three small ones before the first release](#before-the-first-release-three-small-ones) | In VS Code and in the game | Steps 1 to 3 pass, 2026-12-20, on 0.0.30, the owner's run. Step 4, the report: no, a modder would not follow it. Written anew in 0.0.31, with **Fix**: below |
 | [Game Tab](#game-tab) | In VS Code and in the game | Pass, 2026-12-20, the owner's run, on their laptop: "Sitting 16 all worked" |
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
-| [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | Built 2026-12-20 (0.1.1). By script: pass. By hand: not run |
+| [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | **Pass**, all 7 steps, passed by EDGEweb's runs in the game (2026-12-28 to 30; step 7, `fx_parts`, on 92bc695) |
 | [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | **Pass**, all 4 steps, passed by EDGEweb's run in the game on 589e164 (2026-12-28) |
 | [Plays in a granted test session](#plays-in-a-granted-test-session-the-split-of-fx_play) | In the game, by an assistant | **Pass**, steps 1 to 3, passed by EDGEweb's run on 92bc695 with REDnode 0.107.0 (2026-12-30); step 4 is REDnode's own rule |
 | [The wiki's book in the side bar's header](#the-wikis-book-in-the-side-bars-header) | In EDGEkit | Built 2026-12-22 (0.1.1). Waits on EDGEkit's next release, which shows that menu |
@@ -165,6 +165,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 5 | Set **Starts at** of the ring to `1.5`, and **Play Live** | **Look:** does it come later? |
 | 6 | **Remove** on the smoke, and **Play Live** | It asks first. **Look:** is the smoke gone, and the rest as it was? |
 | 7 | Ask Claude Code: "Add the sparks of a small explosion to my purple burst, starting at 0.3 seconds, and play it." | It asks you first. **Look:** are they there? |
+
+**Step 7 passed by EDGEweb's run**, 2026-12-30 at 20:04 (REDnode 0.107.0, app 0.2.3, the server built at 92bc695, on a scratch copy of the Desk). `fx_parts` added `lib_explosion_small_01`'s `sparks_main` at 0.3 s to "Orange Magic Burst" ("Plays once, for 2.5 s, with 2 emitters"). It played through `fx_pack`, `edgefx__swap` and `edgefx__play`: in three pictures from about 0.4 s on, small orange-red sparks fly out of the burst to all sides and down to the pavement, and none before 0.3 s. The "asks you first" half is the server's ask-first mark, which `npm run smoke:mcp` checks; Claude Code's own prompt was not seen. **So Parts, on the page, is passed: steps 1 to 6 and 7 by EDGEweb's runs.**
 
 ## The wiki's book in the side bar's header
 
