@@ -35,6 +35,7 @@ A taste of what is on that page:
 | **Search...** and **Filter...** | The game's effects in the side bar, by kind. **Search...** takes a few loose words, such as `looping steam with sound`, and the list keeps the ones that have them all. **Filter...**, on every view, narrows what it shows to the rows with your words as typed in their name or path | [Getting started](start.html) |
 | An effect's page | What it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from | [Getting started](start.html) |
 | **Create** | A new effect: from a description, from one of four plain starts (one burst, again and again, many at once, rising), or from one of ten of the game's fires, smoke, steam, dust, sparks, electricity and an explosion | [Create a new effect](create.html) |
+| **Shatter** | A 3D effect, in **Create**: a sphere, cube or plane, or a GLB of your own, breaks into pieces that each carry the game's fire or a picture of yours, and burst, fall or drift apart | [Shatter a shape](shatter.html) |
 | **Clone to the Desk** | A copy of any of the game's effects, under a name of your own. The game's file is not touched | [The Desk, the Project and the Library](desk-library.html) |
 | **Change...** | Bigger or smaller, more or fewer, living longer or shorter, faster or slower, on every emitter or one | [Change an effect](change.html) |
 | **Colour...** | A colour wheel. The effect's light takes the colour too. Fire, sparks and lightning take their colour from heat, so their hue turns | [Change an effect](change.html) |
@@ -100,6 +101,7 @@ Only pictures drawn from your words: **Generate** in **Create**, and **From Word
 | [Getting started](start.html) | Installing EDGEfx, the first effect, and setting up Play Live |
 | [Things to try](examples.html) | Small examples, step by step, from the tests run in the game |
 | [Create a new effect](create.html) | From a description, from a plain start, or from one of the game's |
+| [Shatter a shape](shatter.html) | A 3D effect: a shape that breaks into burning pieces |
 | [Parts of an effect](parts.html) | Building an effect in layers: more parts, lights, and when each starts |
 | [Change an effect](change.html) | Bigger, more, longer, faster, another colour or hue, on a copy of your own, and one colour for a group |
 | [Another picture](picture.html) | Another picture sheet for an emitter, from the game, an image of your own, or your words |

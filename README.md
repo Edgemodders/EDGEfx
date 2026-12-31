@@ -37,6 +37,7 @@ Particle effects in the world come first. Screen effects come later.
 |---|---|
 | Find | The game's 4,382 effects in the side bar, by kind. **Find an Effect** keeps the ones with every word you type, such as `looping steam with sound`. Each has a page: what it plays in plain words, its timeline, every emitter, and the picture sheets they draw from |
 | [Create](docs/create.md) | A new effect from a description, from a plain start (one burst, again and again, many at once, or rising), or from one of ten of the game's: three fires, smoke, steam, dust, two kinds of sparks, electricity and an explosion |
+| [Shatter](docs/shatter.md) | A 3D effect: a sphere, cube or plane, or a GLB of your own, breaks into burning pieces that burst, fall or drift apart |
 | Clone | **Clone to the Desk** makes a copy of any game effect, under a name of your own |
 | [Change](docs/change.md) | **Change...**: bigger or smaller, more or fewer, living longer or shorter, faster or slower, on every emitter or one |
 | [Colour](docs/change.md) | **Colour...** opens a colour wheel, and the effect's light takes the colour too. Fire, smoke, sparks and lightning take their colour from heat, so EDGEfx turns their hue as near to your colour as it goes. **Recolour as a Group...** gives many effects one colour at once |
@@ -44,7 +45,7 @@ Particle effects in the world come first. Screen effects come later.
 | [Check](docs/check.md) | **Check the Packed Copy** says whether the game plays what an editor shows, names each value that differs and why. **Fix** makes the game play what the editor shows |
 | [Play Live](docs/play.md) | Plays an effect in the running game, in front of V or, picked in **Where**, on the wall or floor V looks at, until **Stop**. Copies of your own too, with no restart. **Play This** plays one emitter alone. **Install App** puts EDGEfx's small app for REDnode in the game. **Game Tab** runs the game in a tab beside the page, with REDcode 0.10.20 or later |
 | [Use it](docs/desk-library.md) | The **Desk** keeps the effects you work on, in folders. **Add to Project** takes them into your REDcode project, and **Replace the Game's Own in the Project...** puts a copy where the game's effect is, so the game plays yours everywhere. **Add to Library** keeps one for good in the EDGE Library |
-| [Assistants](docs/assistants.md) | An MCP server with 13 tools, so an AI assistant such as Claude Code can find, read, check, create, change and play effects. **Connect an Assistant (MCP)...** sets it up |
+| [Assistants](docs/assistants.md) | An MCP server with 14 tools, so an AI assistant such as Claude Code can find, read, check, create, change and play effects. **Connect an Assistant (MCP)...** sets it up |
 
 ![An effect's page in EDGEfx: Play Live and Stop on top, what it plays in plain words, its timeline, and each emitter with Play This](docs/assets/shots/effect-page.webp)
 

@@ -333,6 +333,32 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **So the probe answers the owner's idea:** a shape broken into pieces that each carry a flat effect, burst by a push worked out in EDGEfx, plays in the game. It needs a white vertex colour in each piece's GLB, and at most 15 emitters to a particle system. Not run: the fall and land (effect 3) and 80 pieces (effect 4), which need building again on these terms.
 
+## Shatter
+
+**The question:** does **Shatter**, the first slice of 3D effects (agreed by the owner on 2026-12-31), make shapes that play in the game as the probe's did, in each motion, and do their piece meshes go along? **Build:** EDGEfx main at 5c8254b and later ([Shatter a shape](shatter.md)).
+
+**By script, 2026-12-31:**
+- Unit tests (160): the shapes and their pieces, a GLB read back in the game's axes, a node's place, the motions, six and five modules a piece, at most 15 pieces to a system, and the meshes carried and removed with an effect.
+- The core against the probe's step 23, which played (`check-shatter-core.mjs` in the probe's folder): the same modules, material and masks.
+- End to end through the released REDbridge on a scratch Desk (`check-shatter-desk.mjs`): a 20-piece sphere in 10 s, 15+5 emitters, packed copies the same, and Try in Game's archive with all 20 piece meshes.
+- `npm run smoke:mcp`: `fx_shatter` makes a falling cube of 12, and `fx_pack` carries its 12 meshes.
+- The test GLBs (`make-test-glbs.mjs`): `diamond-8.glb` is read as 8 pieces standing upright; `sphere-320.glb` is refused in words.
+
+**Before:** an editor with EDGEfx at 5c8254b or later, and the game with a save and EDGEfx's app. Somewhere open, with ground in front of V. The test GLBs are in `E:\Modding\Cyberpunk 2077\Projects\EDGEfx_Probe\shatter-glbs`.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In **Create**, open **Start from** | A **Shatter** group: **Sphere, 20 pieces**, **Sphere, 80 pieces**, **Cube, 12 pieces**, **Plane, 32 pieces**, **A 3D file (GLB)...**. Picking one shows **Motion**, **Strength**, **Metres across** and **Seconds** in place of the plain starts' fields |
+| 2 | **Sphere, 20 pieces**, **Burst**, the rest as they are, **Create** | A note counts the pieces, then "Sphere burst is on the Desk, in 20 pieces". Its page opens: 20 parts, `piece_01` to `piece_20` |
+| 3 | **Play Live**, in front of V | **Look:** a sphere of fire about 1 m wide bursts into burning pieces that fly out, turn and burn away in about 4 s? |
+| 4 | **Cube, 12 pieces**, **Fall**, **Create**, then **Play Live** | **Look:** do the burning pieces drop and come to rest on the ground, not through it? (Collision is not tried in the game yet) |
+| 5 | **Plane, 32 pieces**, **Drift**, **Colour** blue, **Create**, then **Play Live** | **Look:** blue fire pieces spinning off slowly? |
+| 6 | **Sphere, 80 pieces**, **Burst**, **Create**, then **Play Live** | **Look:** 80 smaller burning pieces burst. Does the game keep its pace? (Six particle systems of up to 15) |
+| 7 | **A 3D file (GLB)...**, **Create**, pick `sphere-320.glb` | Refused in words: 320 triangles, up to 90 |
+| 8 | The same with `diamond-8.glb`, **Burst**, then **Play Live** | **Look:** a standing diamond of fire, taller than wide, bursts into 8 pieces? |
+| 9 | **Add to Project** on Sphere burst | In the project, `sphere_burst.effect` and `sphere_burst_piece01.mesh` to `piece20.mesh` beside it, renamed for the project's path |
+| 10 | Ask an assistant with EDGEfx's server for a falling cube (`fx_shatter`), then play it | It asks first; a cube of 12 pieces on the Desk, which plays as in step 4 |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.

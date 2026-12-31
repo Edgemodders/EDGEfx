@@ -273,6 +273,8 @@ How many pieces an effect can have before it slows is still step 4's question, a
 
 Left of the probe: fall and land (collision), and how many pieces before the game slows.
 
+**The first slice, agreed by the owner on 2026-12-31 and built the same day:** **Shatter** in **Create** ([Shatter a shape](shatter.md)): a sphere of 20 or 80, a cube, a plane, or a GLB of up to 90 triangles; Burst, Fall or Drift; the game's fire, or a picture from words. `fx_shatter` for assistants. The pieces' meshes travel with the effect. Its hand test is [Shatter](testing.md#shatter), with the fall and the 80 pieces the probe left. Later: chunks in place of triangles, one picture across the whole shape, paths worked out in advance.
+
 ## Screen effects, later
 
 The owner wants them too, after particles in the world. At least some of them are in the same `.effect` files, as other kinds of entry on the timeline: chromatic aberration (86 effects), exposure (74), motion blur (59), colour grading (70 entries, in two kinds), bloom (13), vignette (11) and film grain (10). Some emitters (797) also draw on the screen rather than in the world. So the same reader and timeline may serve both. Whether quickhacks and cyberware use these was **not read yet**. They get their own section and their own probe when the first slice works.

@@ -13,8 +13,10 @@ How to keep it (the Edgemodders convention):
 **New**
 
 - **Parts** on a copy's page: **Add Part...** adds a part, plain, from one of the game's effects or drawn from your words; **Add Light...** adds a light; **Starts at** sets when each part starts; **Remove** takes one away: https://edgemodders.github.io/EDGEfx/parts.html
+- **Shatter**, in **Create**: a 3D effect. A sphere, cube or plane, or a GLB of your own (up to 90 triangles), breaks into pieces that each carry the game's fire or a picture of yours, and burst, fall or drift apart. Its piece meshes go along with it to the game, your project and the Library: https://edgemodders.github.io/EDGEfx/shatter.html
 - The assistants' server has a twelfth tool, `fx_parts`, which does the same.
 - And a thirteenth, `fx_pack`: the first half of `fx_play`, which changes nothing in the game. It packs an effect of yours into EDGEfx's own archive, for EDGEfx's app in the game to play, so an assistant can play effects in a test session you granted there while you are away. `fx_play` still asks first.
+- And a fourteenth, `fx_shatter`, for Shatter.
 - EDGEfx's app for REDnode 0.2.3: its play, stop and swap are tools for assistants too, run without a click only in a test session you granted in the game (REDnode asks otherwise), and swap takes only EDGEfx's own `edgefx_try.archive`. EDGEfx still plays through 0.2.2.
 - **Connect an Assistant (MCP)...** has a **Connect ...** row for each assistant found on your PC: Claude Code and Codex through their own commands, and Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode by an entry written into their own settings file, after keeping a copy of it. Each row says whether EDGEfx is already connected, and when the EDGE plugin already brings EDGEfx to Claude Code, it adds nothing, since a second registration would run every tool twice: https://edgemodders.github.io/EDGEfx/assistants.html
 - An API for other extensions: they can make, change and play an effect through EDGEfx, in a folder of their own. EDGEfactory's effect blocks use it: https://edgemodders.github.io/EDGEfx/api.html

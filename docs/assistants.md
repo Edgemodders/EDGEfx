@@ -21,7 +21,7 @@ The server can also run without VS Code. It reads the game's files from your own
 1. In EDGEfx's side bar, open the **...** menu of the **Effects** view or the **Desk** view, and pick **Connect an Assistant (MCP)...**. The Command Palette has it too, as **EDGEfx: Connect an Assistant (MCP)...**.
 2. The list has a **Connect ...** row for each assistant EDGEfx finds on your PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf and OpenCode. Pick yours. EDGEfx registers itself for every session of it, in place of an older registration: through Claude Code's and Codex's own commands, and for the others by writing its entry into their own settings file. It says "EDGEfx is connected to ...".
 3. Start a new session of it. Start it in your project's folder (the one with the `.cpmodproj` file), so its effects go there.
-4. In Claude Code, type `/mcp`: it lists `edgefx` with thirteen tools.
+4. In Claude Code, type `/mcp`: it lists `edgefx` with fourteen tools.
 
 | Row | Shows when | What it does |
 |---|---|---|
@@ -44,7 +44,7 @@ When an assistant's command is not on the PATH (Claude Code's VS Code extension 
 
 VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given the server by EDGEfx with no step of yours. This is not tried by hand yet: unverified. Claude Code does not read what EDGEfx gives the editor, in any editor, so it needs **Connect Claude Code**. EDGEkit turns the editor's own chat off, so there **Connect Claude Code** is the way, and the list does not mention the editor's chat.
 
-## The thirteen tools
+## The fourteen tools
 
 | Tool | What it does | Asks first |
 |---|---|---|
@@ -56,6 +56,7 @@ VS Code's own chat (VS Code 1.101 and later, with its AI features on) is given t
 | `fx_add` | Copies an effect from the Desk or the Library into your project, or from the Desk into the Library. It will not write over a file or a Library item unless told to. The Library has to be set up first, with **Add to Library** in any EDGE tool in VS Code | Yes |
 | `fx_change` | [Changes a copy of yours](change.html): size, how many, how long they live, how fast they start, colour, or hue. On every emitter, or one. It also has **fix**, which makes the game play what an editor shows | Yes |
 | `fx_create` | [Creates a new effect](create.html) on the Desk, as the **Create** view does: a plain start, or one of the game's ten. Its picture can be an image on disk, or drawn from a description | Yes |
+| `fx_shatter` | [Shatters a shape](shatter.html) on the Desk, as **Create**'s Shatter does: a sphere, cube or plane, or a GLB file of up to 90 triangles, breaks into burning pieces that burst, fall or drift. Its pieces can carry an image on disk, or one drawn from a description | Yes |
 | `fx_parts` | [Parts](parts.html) of an effect of yours: adds one (plain, one of the game's, or drawn from a description), adds a light, moves one to another start, or takes one away | Yes |
 | `fx_picture` | [Gives one emitter another picture](picture.html): a sheet of the game's, an image on disk, or one drawn from a description | Yes |
 | `fx_play` | [Plays an effect in the running game](play.html), in front of V or where V looks, until `fx_stop`: one of the game's, a file of your own, or one emitter alone | Yes |
@@ -66,7 +67,7 @@ EDGEfx's app in the game (0.2.3 and later) offers its own `play`, `stop` and `sw
 
 ### Which ask first
 
-Seven tools write a file or touch the game: `fx_clone`, `fx_add`, `fx_change`, `fx_create`, `fx_parts`, `fx_picture` and `fx_play`. The server marks them so that Claude Code asks you before every call of these, and shows what the assistant asked for. You say yes or no each time. That it asks in every permission mode is from the code only, not tried by hand: unverified.
+Eight tools write a file or touch the game: `fx_clone`, `fx_add`, `fx_change`, `fx_create`, `fx_shatter`, `fx_parts`, `fx_picture` and `fx_play`. The server marks them so that Claude Code asks you before every call of these, and shows what the assistant asked for. You say yes or no each time. That it asks in every permission mode is from the code only, not tried by hand: unverified.
 
 The other five only read, or stop what plays: `fx_find`, `fx_describe`, `fx_check`, `fx_desk` and `fx_stop`. They run without asking.
 
@@ -104,7 +105,7 @@ Any start can take a colour. A plain start shows a puff of the game's smoke unti
 
 ## Pictures drawn from words cost money
 
-Only one thing costs money: a picture drawn from words. That is `fx_create`, `fx_parts` or `fx_picture` called with a description to draw (`drawFrom`). Everything else is free.
+Only one thing costs money: a picture drawn from words. That is `fx_create`, `fx_shatter`, `fx_parts` or `fx_picture` called with a description to draw (`drawFrom`). Everything else is free.
 
 | What is drawn | Price | Takes |
 |---|---|---|
