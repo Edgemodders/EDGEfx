@@ -295,6 +295,18 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **The cause: the probe's GLBs had no vertex colour** (`COLOR_0`). The import then writes the colour stream as zeros, so alpha 0, and the particle material draws the piece fully transparent. Read offline: the stream is `00000000` for each corner in 14 and `ffffffff` in 15. EDGEfx's own GLBs, when it makes pieces, must carry a white vertex colour. Whether #36's layout is needed as well is step 18. The burst again, with coloured pieces, is step 17, the last of the session.
 
+**Steps 18, 19 and 17, the same night** (`build-half3.mjs`, `build-burst3.mjs`):
+- **Step 18:** the white triangle **without** `layout: "template"` draws, as 15 did. So #36's layout is not needed for a piece to draw.
+- **Step 19:** one burst piece (the new modules, real fire settings, a coloured sphere piece of 0.42 m) **draws**: one burning piece, bright yellow-white with ragged fire edges, turning, about 2.6 m up. That is its start of 1.4 m plus the play's 1.2 m. It did not rise. `VelocityOverLife` with modulate multiplies the speed as it goes, so the 0.4 s hold at 0 most likely wiped the 3 m/s out. Not proved; it fits 8 and 19. Step 17 was built again without the hold (`shatter-c2`).
+- **Step 17 crashed the game again** (2026-12-30 at 23:54, one play, about a second after it). **Not as expected.** REDnode's fault log has the same fault as step 1's crash: reading `0xffffffffffffffff` at `Cyberpunk2077.exe+0xde7060`, on a `redDispatcher` worker, with the same 16 frames. So it is one cause, and not the meshes' colour or layout.
+
+**What is left to tell apart** (`tools/emitter-diff.mjs`): the burst's first emitter and step 19's piece differ only in values (place, speed, spin, mesh path, the fire's settings). The particle systems around them differ only in the emitter count, 20 against 1. Every effect of one emitter played safely; both effects of 20 crashed. So the next runs ask how many emitters, or how many different meshes. Each may crash the game, so each is run only at the end of a game session, with the owner's word (`tools/build-count.mjs`, `Projects\EDGEfx_Probe\shatter-count`):
+
+| | Archive | Asks |
+|---|---|---|
+| 20 | `20same`: the 20 emitters all drawing one mesh | If it plays, many different meshes are the cause; if it crashes, many emitters are |
+| 21 | `2`, then `5`, then `10`: the first pieces, each its own mesh | From how many it crashes |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
