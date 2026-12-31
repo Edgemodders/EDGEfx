@@ -314,7 +314,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 21 | `shatter-count15\15`: the first 15 pieces | As many as the game's own fullest system |
 | 22 | `shatter-split`: the 20 pieces in **two particle systems of 10**, both at 0 (`tools/build-split.mjs`) | If it plays where 20 in one crashed, the limit is emitters to a system, and EDGEfx splits |
 
-**Order**, safest first, one play each, stopping at the first crash: 2, 5, 10, 15, then the split 20 (step 22), then 20 on one mesh (step 20) last, which is expected to crash if the limit is emitters to a system. **Step 22 is not covered by the yes for 20 and 21**: it runs only once the owner has said yes to it too (asked 2026-12-31). Without it the order is 2, 5, 10, 15, 20 on one mesh.
+**Order**, safest first, one play each, stopping at the first crash: 2, 5, 10, 15, then the split 20 (step 22), then 20 on one mesh (step 20) last, which is expected to crash if the limit is emitters to a system. Step 22 has the owner's own yes, given in EDGEfx's chat on 2026-12-31.
 
 ## Plays in a granted test session (the split of fx_play)
 
