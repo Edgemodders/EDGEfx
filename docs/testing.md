@@ -307,6 +307,15 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 20 | `20same`: the 20 emitters all drawing one mesh | If it plays, many different meshes are the cause; if it crashes, many emitters are |
 | 21 | `2`, then `5`, then `10`: the first pieces, each its own mesh | From how many it crashes |
 
+**The owner's yes, 2026-12-31** (in EDGEweb's chat): EDGEweb may run steps 20 and 21 at the very end of a test session. Read the same day across all the game's particle systems (`per-system.mjs` in the scratch scan): **none has more than 15 emitters**, and the 69-emitter hologram spreads its emitters over several systems. Both bursts that crashed had 20 in one. Two more archives, for the same runs:
+
+| | Archive | Asks |
+|---|---|---|
+| 21 | `shatter-count15\15`: the first 15 pieces | As many as the game's own fullest system |
+| 22 | `shatter-split`: the 20 pieces in **two particle systems of 10**, both at 0 (`tools/build-split.mjs`) | If it plays where 20 in one crashed, the limit is emitters to a system, and EDGEfx splits |
+
+**Order**, safest first, one play each, stopping at the first crash: 2, 5, 10, 15, then the split 20 (step 22), then 20 on one mesh (step 20) last, which is expected to crash if the limit is emitters to a system.
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
