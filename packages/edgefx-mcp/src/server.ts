@@ -19,6 +19,7 @@ import { STARTS } from '../../../src/work/create.ts';
 import { SERVICE, price } from '../../../src/work/words.ts';
 import { projectAt } from '../../../src/mcp/project.ts';
 import { type BridgeClient, RedBridge, rednodeBridge } from '../../../src/mcp/redbridge.ts';
+import { answerFree } from '../../../src/mcp/freeBridge.ts';
 import { type Host, add, change, check, clone, create, describe, desk, find, givePictureTo, pack, parts, playIt, shatter, stopIt } from '../../../src/mcp/tools.ts';
 import { MOTIONS } from '../../../src/shatter/motion.ts';
 import { SHAPES } from '../../../src/shatter/shape.ts';
@@ -45,11 +46,13 @@ async function bridge(): Promise<BridgeClient> {
     if (!exe) throw new Error("REDbridge.exe was not found. Pass --bridge or set REDBRIDGE_EXE, or get REDbridge with REDcode in VS Code or with REDnode's Mod Manager.");
     if (!gameDir) throw new Error('The Cyberpunk 2077 folder was not found. Pass --game or set EDGEFX_GAME_PATH.');
     log(`REDbridge ${exe.path} (${exe.from}), game ${gameDir.path} (${gameDir.from})`);
-    own = new RedBridge({ exe: exe.path, gamePath: gameDir.path, dotnetRoot: findDotnet({ settings }), log });
+    // Ended after 15 minutes without a call, as REDcode's MCP server does, and at REDcode's Stop REDbridge (EDGEfx #2).
+    own = new RedBridge({ exe: exe.path, gamePath: gameDir.path, dotnetRoot: findDotnet({ settings }), log, idleMs: 15 * 60_000 });
   }
   return own.client;
 }
 if (shared) log("using REDnode's REDbridge");
+else answerFree(() => own);
 
 /**
  * The modder's OpenAI key, read at each call: OPENAI_API_KEY, else REDcode's shared keys, through a REDbridge started

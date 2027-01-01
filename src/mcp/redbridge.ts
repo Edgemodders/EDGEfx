@@ -59,6 +59,11 @@ export interface RedBridgeOptions {
   dotnetRoot?: string;
   /** Each line of the bridge's log (its stderr), and the client's own notes. */
   log?: (line: string) => void;
+  /**
+   * Ends the process after this long without a call, and starts it again at the next one: an idle REDbridge holds about
+   * 1 GB (EDGEfx #2, from REDcode; REDcode's MCP server waits 15 minutes). None: it runs until stopped.
+   */
+  idleMs?: number;
 }
 
 interface Waiting {
@@ -73,6 +78,8 @@ export class RedBridge {
   private buffer = Buffer.alloc(0);
   private nextId = 1;
   private readonly waiting = new Map<number, Waiting>();
+  private lastCall = 0;
+  private idle: NodeJS.Timeout | undefined;
 
   readonly options: RedBridgeOptions;
 
@@ -88,16 +95,49 @@ export class RedBridge {
   /** Calls a method, starting the bridge first if it is not running. Rejects with the bridge's own message when the call fails. */
   call(method: string, params: Record<string, unknown> = {}): Promise<unknown> {
     if (!this.running) this.start();
+    clearTimeout(this.idle);
     const id = this.nextId++;
     const body = JSON.stringify({ jsonrpc: "2.0", id, method, params });
-    return new Promise((resolve, reject) => {
+    const settled = () => { this.lastCall = Date.now(); this.rest(); };
+    return new Promise<unknown>((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
       this.child!.stdin!.write(`Content-Length: ${Buffer.byteLength(body, "utf8")}\r\n\r\n${body}`, "utf8");
-    });
+    }).then((v) => { settled(); return v; }, (e) => { settled(); throw e; });
+  }
+
+  /** The process, while one runs: what Stop REDbridge's answer names. */
+  get pid(): number | undefined {
+    return this.running ? this.child!.pid : undefined;
+  }
+
+  /**
+   * Ends the process now to free its memory, as the idle time does; the next call starts it again (REDcode's Stop
+   * REDbridge). It is kept while a call runs or ended less than `quietMs` ago ("busy").
+   */
+  free(quietMs = 0): "freed" | "off" | "busy" {
+    if (!this.running) return "off";
+    if (this.waiting.size > 0 || Date.now() - this.lastCall < quietMs) return "busy";
+    this.stop();
+    this.options.log?.("REDbridge was stopped to free its memory. The next call starts it again.");
+    return "freed";
+  }
+
+  /** Counts the idle time from now. */
+  private rest(): void {
+    clearTimeout(this.idle);
+    const ms = this.options.idleMs;
+    if (!ms || this.waiting.size > 0) return;
+    this.idle = setTimeout(() => {
+      if (this.waiting.size > 0 || !this.running) return;
+      this.stop();
+      this.options.log?.(`REDbridge was idle for ${Math.round(ms / 60_000)} minutes and was ended to free its memory. The next call starts it again.`);
+    }, ms);
+    this.idle.unref?.();
   }
 
   /** Ends the process; calls still waiting fail. */
   stop(): void {
+    clearTimeout(this.idle);
     const child = this.child;
     this.child = undefined;
     child?.kill();
