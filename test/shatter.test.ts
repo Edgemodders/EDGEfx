@@ -112,6 +112,10 @@ test("a piece's modules are the scrap's count: six that start it and five over i
     assert.equal(m.filter((x: any) => x.Data.$type.startsWith('CParticleInitializer')).length, 6);
     assert.equal(m.filter((x: any) => x.Data.$type.startsWith('CParticleModificator')).length, 5);
   }
+  // A fall's pieces stop turning once down; a burst's turn all their life.
+  const spinAtEnd = (physics: object) => (modules({ at: [0, 0, 0], v: [0, 0, 0], spin: [2, 0, 0] }, physics, 4, id).find((x: any) => x.Data.$type.endsWith('RotationRate3DOverLife')) as any).Data.rotationRate.Data.curves.Elements.at(-1).Value.X;
+  assert.equal(spinAtEnd({ gravity: 9.8, collide: true }), 0);
+  assert.equal(spinAtEnd({ drag: 1.2 }), 2);
   const ids = [...JSON.stringify(modules({ at: [0, 0, 0], v: [0, 0, 0], spin: [0, 0, 0] }, {}, 1, id)).matchAll(/"HandleId":"(\d+)"/g)].map((x) => x[1]);
   assert.equal(new Set(ids).size, ids.length);
 });

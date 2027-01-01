@@ -62,7 +62,9 @@ export function modules(s: Start, physics: Physics, life: number, id: () => stri
     mod('InitializerRotationRate3D', 'Rotation', 'Initial rotation rate 3D', { rotationRate: vconst([0, 0, 0]) }),
     mod('InitializerSize', 'Size', 'Initial size', { scale: 1, size: vconst([1, 1, 1]) }),
     mod('InitializerVelocity', 'Velocity', 'Initial velocity', { scale: 1, velocity: vconst(s.v), worldSpace: 0 }),
-    mod('ModificatorRotationRate3DOverLife', 'Rotation', '3D rotation rate over life', { rotationRate: vcurve([[0, s.spin], [1, s.spin]]) }),
+    // It sets the spin, it does not multiply it, so a fall's pieces stop turning once they are down (EDGEweb's run, 2026-12-31:
+    // held all their life, they kept turning on the ground). A fall lands in well under a second; the spin is gone by 30%.
+    mod('ModificatorRotationRate3DOverLife', 'Rotation', '3D rotation rate over life', { rotationRate: vcurve(physics.collide ? [[0, s.spin], [0.15, s.spin], [0.3, [0, 0, 0]], [1, [0, 0, 0]]] : [[0, s.spin], [1, s.spin]]) }),
     mod('ModificatorSizeOverLife', 'Size', 'Size over life', { modulate: 1, scale: 1, size: vcurve([[0, [1, 1, 1]], [0.7, [1, 1, 1]], [1, [0, 0, 0]]]) }),
     mod('ModificatorTextureAnimation', 'Material', 'Texture animation', { animationMode: 'TAM_LifeTime', animationSpeed: fconst(1), initialFrame: fconst(0) }),
   ];
