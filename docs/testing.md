@@ -375,6 +375,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 - **Step 10 by script** (the server built at 9654012, a scratch Desk): `fx_shatter` with a cube and Fall answered "Cube fall", 12 pieces. `fx_pack`, `edgefx__swap` and `edgefx__play` played the same falling cube as step 4. `fx_shatter` carries the ask-first mark; `fx_pack` does not.
 - **The plane's facing:** played twice at one place, V facing west, then south. Facing west it is edge-on, a thin line; facing south its whole face shows, a grid of 32 blue pieces that opens into a wide arch. **So a played effect keeps its world direction and ignores V's facing.** Turning it to face V is for EDGEfx's app in the game, not for Shatter: not known yet how the game's `PlayEffectDeviceOperation` can be given a turn (later).
 
+## The assistants' REDbridge, ended when not used
+
+**The question:** does EDGEfx's MCP server end its own REDbridge at REDcode's **Stop REDbridge**, and after 15 minutes without a call, and start it again at the next call (EDGEfx #2)? **Build:** EDGEfx main at 49ae071 and later. **By script, 2027-01-01:** unit tests against a stand-in REDbridge (ended when idle and started again; busy while a call runs or ran in the last 5 seconds; the answer in REDcode's folder, once for each request, a new one only). `npm run smoke:mcp` passes.
+
+**Before:** an assistant (Claude Code) with EDGEfx's server built at 49ae071, started outside REDnode so it runs a REDbridge of its own; REDcode with **Stop REDbridge**.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | Ask the assistant to find an effect (`fx_find`), then wait 10 s | A REDbridge process started by EDGEfx's server |
+| 2 | **REDcode: Stop REDbridge** | Among the answers, EDGEfx's: `tool` EDGEfx, `where` assistant, `result` freed. That REDbridge process is gone |
+| 3 | Ask the assistant to find another effect | It answers as before; a REDbridge runs again |
+| 4 | Leave it 15 minutes without a call | The REDbridge process ends by itself |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
