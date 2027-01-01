@@ -4,6 +4,7 @@
 import * as vscode from 'vscode';
 import { EffectsView, type Node } from './effectsView.ts';
 import { Hub, type Shown } from './hub.ts';
+import { placeOf } from './effects/catalog.ts';
 import { CREATE_URL, DOCS_URL, LIBRARY_URL, PLAY_URL, WIKI_URL, WORK_URL } from './links.ts';
 import { CreateView } from './createView.ts';
 import { EffectPage } from './page.ts';
@@ -75,7 +76,16 @@ export function activate(context: vscode.ExtensionContext): EdgefxApi {
   const filterLibrary = () => askFilter('the Library', library.filter.text, (t) => library.narrow(t, 'edgefx.filtering.library'));
 
   /** An effect from a row, from the page, or picked from the list when the command came by itself. */
-  const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | undefined): Promise<Shown | undefined> => {
+  const chosen = async (from: Node | DeskNode | LibraryNode | ProjectNode | Shown | string | undefined): Promise<Shown | undefined> => {
+    // A game path alone, as another EDGE tool sends it (edgemodders.opens in package.json, EDGEfx #3), or { path, name }
+    // as EDGEdb sent it before: the game's own entry, else one named from the file.
+    const bare = from && typeof from === 'object' && 'path' in from && !('kind' in from) ? (from as { path: unknown }).path : undefined;
+    if (typeof from === 'string' || typeof bare === 'string') {
+      const at = String(typeof from === 'string' ? from : bare).trim();
+      if (!/\.effect$/i.test(at)) throw new Error(`EDGEfx opens effects (.effect), not ${at}.`);
+      const { entries } = await hub.catalog();
+      return entries.find((e) => e.path.toLowerCase() === at.toLowerCase()) ?? { path: at, name: at.split('\\').pop()!.replace(/\.effect$/i, ''), kind: 'Other', place: placeOf(at), loops: false, length: 0, emitters: 0, also: [], beams: false, words: '' };
+    }
     if (from && 'entry' in from) return from.entry;
     if (from && 'path' in from) return from;
     if (from && 'project' in from) return shownFile(from.project);

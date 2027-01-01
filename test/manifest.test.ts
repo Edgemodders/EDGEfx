@@ -21,6 +21,20 @@ test('every command and view the manifest names is registered, and no other', ()
   assert.deepEqual(registered('createTreeView'), pkg.contributes.views.edgefx.filter((v: { type?: string }) => v.type !== 'webview').map((v: { id: string }) => v.id).sort());
 });
 
+test('the game files EDGEfx opens are declared for the other EDGE tools, in REDcode\'s shape (EDGEfx #3, REDcode #70)', () => {
+  const opens = pkg.edgemodders?.opens;
+  assert.ok(Array.isArray(opens) && opens.length > 0);
+  const known = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
+  for (const o of opens) {
+    assert.ok(o.files && !o.tweakdb, 'a files entry, not both');
+    assert.ok([...(o.files.ext ?? []), ...(o.files.also ?? [])].length > 0, 'at least one type');
+    for (const t of [...(o.files.ext ?? []), ...(o.files.also ?? [])]) assert.match(t, /^[a-z0-9]+$/, `${t}: a bare extension`);
+    assert.ok(known.has(o.command), o.command);
+    assert.ok(o.arg === undefined || o.arg === 'path');
+  }
+  assert.deepEqual(opens.map((o: { files: { ext: string[] } }) => o.files.ext).flat(), ['effect']);
+});
+
 test('every command a menu uses is there, and the pictures are', () => {
   const known = new Set(pkg.contributes.commands.map((c: { command: string }) => c.command));
   const used: string[] = [];

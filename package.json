@@ -46,6 +46,11 @@
   "extensionDependencies": [
     "edgemodders.redcode-cyberpunk"
   ],
+  "edgemodders": {
+    "opens": [
+      { "files": { "ext": ["effect"] }, "command": "edgefx.openEffect" }
+    ]
+  },
   "contributes": {
     "icons": {
       "edgefx-search-filled": {
