@@ -359,6 +359,16 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 9 | **Add to Project** on Sphere burst | In the project, `sphere_burst.effect` and `sphere_burst_piece01.mesh` to `piece20.mesh` beside it, renamed for the project's path |
 | 10 | Ask an assistant with EDGEfx's server for a falling cube (`fx_shatter`), then play it | It asks first; a cube of 12 pieces on the Desk, which plays as in step 4 |
 
+**EDGEweb's run, 2026-12-31, 19:45 to 20:01** (893620f in EDGEkit, app 0.2.3, REDnode 0.107.4, Play Live 8 m ahead, City Center plaza), no crash at any point. **Steps 1 to 9 passed by EDGEweb's run**, with the frames looked at:
+- The editor steps (1, 2, 7 and 9) as written. The 20-piece sphere was made in 0.9 s. The 320-triangle GLB was refused with its reason. In a project: `sphere_burst.effect` and its 20 meshes, renamed.
+- **Step 3:** a ball of burning pieces bursts; they turn, fly out and burn away in about 4 s.
+- **Step 4:** the pieces drop and stop on the ground, and none goes through it. But they kept turning in place there. Mended in the next commit: a fall's spin fades by 30% of its life. Step 4 again is asked of the next run.
+- **Step 5:** the blue pieces spin off slowly. But the plane stood edge-on to V, so from the front it read as a thin line. EDGEfx's app turns the empty entity it plays an effect on to face V's way. Whether the effect turns with it is not known; a second play, with V facing another way, tells.
+- **Step 6:** 80 pieces in six particle systems burst, at 31 to 32.8 frames a second against 31.7 with nothing playing: no cost seen.
+- **Step 8:** the diamond bursts into its 8 burning pieces.
+
+**Step 10 was not run:** EDGEfx's tools ask at every call, and the owner was away. It can be run by script instead, as Parts' step 7 was: `fx_shatter` through the server, then `fx_pack`, `edgefx__swap` and `edgefx__play` in a test session. The "asks first" half is the server's mark, which `npm run smoke:mcp` checks.
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
