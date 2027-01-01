@@ -388,6 +388,16 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 3 | Ask the assistant to find another effect | It answers as before; a REDbridge runs again |
 | 4 | Leave it 15 minutes without a call | The REDbridge process ends by itself |
 
+## Opened from another EDGE tool
+
+**The question:** does a game effect shown in REDcode's **Game Assets**, or in EDGEdb, open in EDGEfx (EDGEfx #3)? EDGEfx declares in `package.json` that it opens `.effect` files (`edgemodders.opens`, REDcode #70), and `edgefx.openEffect` takes a plain game path. **Build:** EDGEfx main at the commit after a348645, and REDcode at 6efd63b or later (its **Open In...** reads the list). **By script, 2027-01-01:** a manifest test (the entry well formed, in REDcode's shape, naming a command EDGEfx has).
+
+| | Do | Should see |
+|---|---|---|
+| 1 | In REDcode's **Game Assets**, right-click `base\fx\_library\fire\lib_fire_medium.effect` | **Open In...** lists **Open in EDGEfx**, then **Open in REDcode** |
+| 2 | **Open in EDGEfx** | EDGEfx's page for **lib_fire_medium**, as when it is opened from the Effects view |
+| 3 | In EDGEdb, open the same effect in its tool | The same page in EDGEfx |
+
 ## Plays in a granted test session (the split of fx_play)
 
 **Build:** EDGEfx main at 49e9289 and later (`fx_pack`), and EDGEfx's app 0.2.3 (its play, stop and swap as tools for assistants, swap only for `edgefx_try.archive`). The owner's yes of 2026-12-29 (EDGEweb's n1229-q1): playing, stopping and swapping work through REDnode while a test session the owner granted in the game runs; `fx_play` goes on asking. EDGEfx keeps playing through 0.2.2 (`APP_NEEDS`). **By script:** `npm run smoke:mcp` packs with `fx_pack` (no ask, nothing in the game); the app's unit tests refuse any archive but EDGEfx's own. **Deploy:** app 0.2.3 is in EDGEdeck's library as `edgefx-app-for-rednode` (2026-12-29), for its next deploy; the 0.2.2 in the game was put there by Install App.
