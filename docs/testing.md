@@ -383,10 +383,17 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 | | Do | Should see |
 |---|---|---|
-| 1 | Ask the assistant to find an effect (`fx_find`), then wait 10 s | A REDbridge process started by EDGEfx's server |
+| 1 | Ask the assistant to describe an effect (`fx_describe`; `fx_find` answers from the saved list and starts no REDbridge), then wait 10 s | A REDbridge process started by EDGEfx's server |
 | 2 | **REDcode: Stop REDbridge** | Among the answers, EDGEfx's: `tool` EDGEfx, `where` assistant, `result` freed. That REDbridge process is gone |
-| 3 | Ask the assistant to find another effect | It answers as before; a REDbridge runs again |
+| 3 | Ask the assistant to describe another effect | It answers as before; a REDbridge runs again |
 | 4 | Leave it 15 minutes without a call | The REDbridge process ends by itself |
+
+**Steps 1 to 3 passed by EDGEweb's script**, 2027-01-01, on 49ae071's build:
+1. A REDbridge ran under the server's Node.
+2. Stop REDbridge got `{"tool":"EDGEfx","where":"assistant","result":"freed"}`, and the process was gone. Asked within 5 seconds of a call, it answered busy, rightly.
+3. The next call answered in 6.2 s, with a new REDbridge.
+
+Step 4 is being watched.
 
 ## Opened from another EDGE tool
 
@@ -397,6 +404,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 | 1 | In REDcode's **Game Assets**, right-click `base\fx\_library\fire\lib_fire_medium.effect` | **Open In...** lists **Open in EDGEfx**, then **Open in REDcode** |
 | 2 | **Open in EDGEfx** | EDGEfx's page for **lib_fire_medium**, as when it is opened from the Effects view |
 | 3 | In EDGEdb, open the same effect in its tool | The same page in EDGEfx |
+
+**Passed by EDGEweb's script**, all three steps, 2027-01-01, on 7a0a167. The `.effect` listed **Open in EDGEfx**, then **Open in REDcode**. EDGEfx's `lib_fire_medium` page opened; the first time, after reading the game's 4,382 effects. EDGEdb's **Open in EDGEfx** opened the same page.
 
 ## Plays in a granted test session (the split of fx_play)
 
