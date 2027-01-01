@@ -49,6 +49,7 @@ On the effect's page it reads as a burst of many parts, one for each piece (`pie
 | Pieces hitting each other | They do not: the game has no physics between particles. Each piece flies from its own start, slowed by drag, or pulled down by gravity in a fall |
 | The picture | Each piece carries the whole picture. One picture across the whole shape, which breaks with it, is for later |
 | A piece in flight | With the fire, a piece reads as a tongue of flame, not as a triangle with straight edges. In the whole sphere, before it breaks, the triangles' seams show |
+| Facing | A played effect keeps its direction in the world, whichever way V faces. A round shape looks the same from every side, but the plane faces along the world's north and south: from the east or west it is a thin line. Turning an effect to face V is for later |
 
 How it was worked out, in the game: [3D effects in the design](design.html#3d-effects-pieces-that-carry-a-picture-draft-2026-12-29).
 

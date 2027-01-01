@@ -18,6 +18,7 @@ The two probes in [the design](design.md) came first, then the skeleton of the e
 | [The report, and Fix](#the-report-and-fix) | In VS Code | Pass, 2026-12-20, the owner's run: "Sitting test 15 all worked" |
 | [Parts, on the page](#parts-on-the-page) | In VS Code and in the game | **Pass**, all 7 steps, passed by EDGEweb's runs in the game (2026-12-28 to 30; step 7, `fx_parts`, on 92bc695) |
 | [Play Live, lit in any theme](#play-live-lit-in-any-theme) | In VS Code and in the game | **Pass**, all 4 steps, passed by EDGEweb's run in the game on 589e164 (2026-12-28) |
+| [Shatter](#shatter) | In VS Code and in the game | **Pass**, all 10 steps, passed by EDGEweb's runs in the game on 893620f and 9654012 (2026-12-31) |
 | [Plays in a granted test session](#plays-in-a-granted-test-session-the-split-of-fx_play) | In the game, by an assistant | **Pass**, steps 1 to 3, passed by EDGEweb's run on 92bc695 with REDnode 0.107.0 (2026-12-30); step 4 is REDnode's own rule |
 | [The wiki's book in the side bar's header](#the-wikis-book-in-the-side-bars-header) | In EDGEkit | Built 2026-12-22 (0.1.1). Waits on EDGEkit's next release, which shows that menu |
 | [Search and Filter](#search-and-filter) | In VS Code | Built 2026-12-20 (0.1.1). On screen, 2026-12-21, EDGEweb's run on 1de97b4: 44 as expected; the header is cut while the pointer is on Effects with both on (the owner's question for every tool) |
@@ -368,6 +369,11 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 - **Step 8:** the diamond bursts into its 8 burning pieces.
 
 **Step 10 was not run:** EDGEfx's tools ask at every call, and the owner was away. It can be run by script instead, as Parts' step 7 was: `fx_shatter` through the server, then `fx_pack`, `edgefx__swap` and `edgefx__play` in a test session. The "asks first" half is the server's mark, which `npm run smoke:mcp` checks.
+
+**EDGEweb's run on 9654012, 2026-12-31, 20:08 to 20:12**, no crash. **All ten steps are passed by EDGEweb's run.**
+- **Step 4 again:** the pieces tumble as they drop, turn a little after landing (to about 1.1 s), then lie still and burn out where they lie. None goes through the ground.
+- **Step 10 by script** (the server built at 9654012, a scratch Desk): `fx_shatter` with a cube and Fall answered "Cube fall", 12 pieces. `fx_pack`, `edgefx__swap` and `edgefx__play` played the same falling cube as step 4. `fx_shatter` carries the ask-first mark; `fx_pack` does not.
+- **The plane's facing:** played twice at one place, V facing west, then south. Facing west it is edge-on, a thin line; facing south its whole face shows, a grid of 32 blue pieces that opens into a wide arch. **So a played effect keeps its world direction and ignores V's facing.** Turning it to face V is for EDGEfx's app in the game, not for Shatter: not known yet how the game's `PlayEffectDeviceOperation` can be given a turn (later).
 
 ## Plays in a granted test session (the split of fx_play)
 
