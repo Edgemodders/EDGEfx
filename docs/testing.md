@@ -393,7 +393,7 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 2. Stop REDbridge got `{"tool":"EDGEfx","where":"assistant","result":"freed"}`, and the process was gone. Asked within 5 seconds of a call, it answered busy, rightly.
 3. The next call answered in 6.2 s, with a new REDbridge.
 
-Step 4 is being watched.
+**Step 4 passed by EDGEweb's run**, 2027-01-01. After one `fx_describe` at 08:55:45 and nothing since, the REDbridge (about 1.2 GB) stood under the server; at 09:10:55 the server ended it by itself and wrote "REDbridge was idle for 15 minutes and was ended to free its memory. The next call starts it again". The server stayed up. **So all four steps are passed.**
 
 ## Opened from another EDGE tool
 
