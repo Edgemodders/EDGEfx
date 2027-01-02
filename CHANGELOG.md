@@ -10,6 +10,8 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.1 (2027-01-02)
+
 **New**
 
 - **Parts** on a copy's page: **Add Part...** adds a part, plain, from one of the game's effects or drawn from your words; **Add Light...** adds a light; **Starts at** sets when each part starts; **Remove** takes one away: https://edgemodders.github.io/EDGEfx/parts.html
@@ -34,7 +36,6 @@ How to keep it (the Edgemodders convention):
 
 - A colour picked for a fire, sparks or smoke whose colour comes from heat now plays as picked: red played pink and blue cyan, a little too far round the colour wheel.
 - **Play This** says that the effect's lights and sounds still play with the part.
-
 - **Play Live** shows that it plays in every colour theme, with a ring set off by a gap. In the REDnode HUD theme, a lit **Play Live** looked like an unlit one.
 - The keyboard's ring on a button is cyan, with square corners as in the other EDGE tools: in the REDnode HUD theme its yellow read like a button switched on.
 
