@@ -36,6 +36,7 @@ A taste of what is on that page:
 | An effect's page | What it plays in plain words, its timeline, every emitter, and the picture sheets its particles are drawn from | [Getting started](start.html) |
 | **Create** | A new effect: from a description, from one of four plain starts (one burst, again and again, many at once, rising), or from one of ten of the game's fires, smoke, steam, dust, sparks, electricity and an explosion | [Create a new effect](create.html) |
 | **Shatter** | A 3D effect, in **Create**: a sphere, cube or plane, or a GLB of your own, breaks into pieces that each carry the game's fire or a picture of yours, and burst, fall or drift apart | [Shatter a shape](shatter.html) |
+| **Parts** | On a copy's page: **Add Part...** (plain, from one of the game's effects, or drawn from your words), **Add Light...**, **Starts at** for when each part starts, and **Remove** | [Parts of an effect](parts.html) |
 | **Clone to the Desk** | A copy of any of the game's effects, under a name of your own. The game's file is not touched | [The Desk, the Project and the Library](desk-library.html) |
 | **Change...** | Bigger or smaller, more or fewer, living longer or shorter, faster or slower, on every emitter or one | [Change an effect](change.html) |
 | **Colour...** | A colour wheel. The effect's light takes the colour too. Fire, sparks and lightning take their colour from heat, so their hue turns | [Change an effect](change.html) |
@@ -46,9 +47,7 @@ A taste of what is on that page:
 | **Play Live** | Plays an effect in the running game, in front of V or **Where V looks**, until **Stop**. **Play This** plays one emitter alone. **Install App** puts EDGEfx's small app for REDnode in the game | [Play in the game](play.html) |
 | **Game Tab** | Runs the game in a tab beside the effect's page, so you never leave VS Code. Shows only when your REDcode has **Run Game in Tab** | [Play in the game](play.html#game-tab) |
 | **Desk**, **Project**, **Library** | Your work in hand, in folders if you like; the effects of your REDcode project; and the EDGE Library every EDGE tool shares | [The Desk, the Project and the Library](desk-library.html) |
-| Assistants | An MCP server with 12 tools, so an AI assistant such as Claude Code can find, read, check, create, change, picture, build in parts and play effects with you | [Assistants (MCP)](assistants.html) |
-
-A later version adds parts to an effect, and takes them away.
+| Assistants | An MCP server with 14 tools, so an AI assistant such as Claude Code can find, read, check, create, shatter, change, picture, build in parts and play effects with you | [Assistants (MCP)](assistants.html) |
 
 ## A look around
 

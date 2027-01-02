@@ -24,7 +24,7 @@ const unit = (a: V3): V3 => mul(a, 1 / (Math.hypot(...a) || 1));
  * push comes from a point a little below the centre, so pieces nearer it fly faster, and its side push spins them.
  */
 export function startsOf(pieces: Piece[], motion: Motion, strength: number): { starts: Start[]; physics: Physics } {
-  if (!(strength > 0 && strength <= 50)) throw new Error('Strength is from 0 to 50 metres a second.');
+  if (!(strength >= 0.1 && strength <= 50)) throw new Error('Strength is from 0.1 to 50 metres a second.');
   const radius = Math.max(...pieces.map((p) => Math.hypot(...p.centre))) || 1;
   const from: V3 = [0, 0, -0.4 * radius];
   const speed = motion === 'burst' ? strength : motion === 'fall' ? strength * 0.2 : strength * 0.4;
