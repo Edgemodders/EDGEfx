@@ -377,6 +377,19 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 - **Step 10 by script** (the server built at 9654012, a scratch Desk): `fx_shatter` with a cube and Fall answered "Cube fall", 12 pieces. `fx_pack`, `edgefx__swap` and `edgefx__play` played the same falling cube as step 4. `fx_shatter` carries the ask-first mark; `fx_pack` does not.
 - **The plane's facing:** played twice at one place, V facing west, then south. Facing west it is edge-on, a thin line; facing south its whole face shows, a grid of 32 blue pieces that opens into a wide arch. **So a played effect keeps its world direction and ignores V's facing.** Turning it to face V is for EDGEfx's app in the game, not for Shatter: not known yet how the game's `PlayEffectDeviceOperation` can be given a turn (later).
 
+## Detail, the probe
+
+**The question:** what does each of the other textures a part's material reads look like in the game, turned on or changed ([design](design.md#detail-what-each-material-reads-survey-2027-01-02))? Agreed by the owner on 2027-01-02. **Build:** the probe, `tools/build-detail.mjs` in the probe's folder (never in a repo): four copies in the Desk folder **Detail probe**. Only each material's own settings change; nothing packed changes. The noise is `fx_low_frequency_noise_01_d.xbm`, the game's own, which a glowing incense tip uses for distortion. **By script:** each read back with its new settings.
+
+**Before:** the game with a save, EDGEfx's app, an editor with EDGEfx. Play the game's own effect first, then the copy, at the same spot.
+
+| | Do | Should see |
+|---|---|---|
+| 1 | `lib_fire_medium` (the game's), then **1 Fire, a moving mask** (a soft noise mask on its six fire emitters, tiling 1, scrolling, 0.6 strong) | **Look:** does the copy's fire break up in soft patches that drift through it, where the game's is whole? |
+| 2 | **2 Fire, the mask more** (tiling 2, three times as fast, fully strong, inverted) | **Look:** smaller patches, moving faster, more of the fire hidden, the other way round from 1? |
+| 3 | `d_loot_drop_blue` (the game's), then **3 Glow, distortion on** (distortion turned on where it had none: the noise, amount 0.3, drifting) | **Look:** does the copy's blue glow wobble and warp, where the game's is a still round glow? If the same, turning distortion on needs more than its texture |
+| 4 | `ktn_aberration_field` (the game's), then **4 Heat haze, three times** (strength 50 to 150) | **Look:** does the copy bend what is behind it much more? |
+
 ## The assistants' REDbridge, ended when not used
 
 **The question:** does EDGEfx's MCP server end its own REDbridge at REDcode's **Stop REDbridge**, and after 15 minutes without a call, and start it again at the next call (EDGEfx #2)? **Build:** EDGEfx main at 49ae071 and later. **By script, 2027-01-01:** unit tests against a stand-in REDbridge (ended when idle and started again; busy while a call runs or ran in the last 5 seconds; the answer in REDcode's folder, once for each request, a new one only). `npm run smoke:mcp` passes.
