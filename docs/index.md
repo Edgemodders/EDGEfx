@@ -116,7 +116,7 @@ Only pictures drawn from your words: **Generate** in **Create**, and **From Word
 
 ## Roadmap status
 
-As of 2026-12-20.
+As of 2027-01-02, EDGEfx 0.1.1.
 
 | Phase | Status |
 |---|---|
@@ -124,9 +124,9 @@ As of 2026-12-20.
 | X1 Read | Done, tested in the game on 2026-12-19: the game's effects by kind, found by words, read in plain words, and played in the game |
 | X2 Change | Done, tested in VS Code and in the game on 2026-12-19 and 20: the plain-terms changes, the colour wheel and the light, a group in one colour, the game's own replaced in a project, Play Live, Play This and Where V looks, the check with **Fix**, and the Desk, Project and Library views. Later: a Properties view, with each setting by hand, and changes over a particle's life |
 | X3 Pictures | Done, tested in the game on 2026-12-19: another picture sheet, from the game, an image of one's own, or one drawn from words |
-| X4 New | Begun: **Create** makes a new effect, tested in the game on 2026-12-19. Next: parts added and removed, whose test in the game passed on 2026-12-20; then **Detail...**, the other textures a part's material reads; then EDGEmat materials on solid pieces |
+| X4 New | Begun. In 0.1.1: **Create** (tested in the game on 2026-12-19), **Parts** (2026-12-30) and **Shatter**, the first 3D effects (2026-12-31). Next: **Detail...**, the other textures a part's material reads; then EDGEmat materials on solid pieces |
 | X5 Use | Planned: an effect handed to EDGEbuilder, EDGEdirector and EDGEhack |
 | X6 Screen effects | Planned: to be designed |
-| Beside these | The MCP server for assistants, 11 tools, tried with Claude Code on 2026-12-19 and 20 |
+| Beside these | The MCP server for assistants, 14 tools, tried with Claude Code from 2026-12-19 on; Connect an Assistant for seven assistants; an API for other extensions |
 
 EDGEfx is not affiliated with CD PROJEKT RED. Source code and issues: [github.com/Edgemodders/EDGEfx](https://github.com/Edgemodders/EDGEfx)
