@@ -199,6 +199,31 @@ Agreed with the owner on 2026-12-20, in this order.
 - The 40 meshes thrown most carry 31 `metal_base` materials and 7 layered ones, the kind EDGEmat edits.
 - **Not tried:** an EDGEmat material on a particle, and what each of the three maps looks like in the game. What they do is read from their names.
 
+### Detail: what each material reads (survey, 2027-01-02)
+
+Every emitter of the game's 10,011 effect and particle files (44,804; 913 have no material instance of their own), by its material, with what the emitters set and what the material offers (its parameters, read from the `.mt`). Fourteen materials hold most of them:
+
+| Material | Emitters | Drawn as | Its other textures, beside the picture | Settings that matter to a modder |
+|---|---|---|---|---|
+| Fire, smoke and sparks (`blackbodyradiation`) | 23,853 | Flat 13,607, streaks 8,955, meshes 470 | **A moving mask**: `MaskTexture`, with `MaskTilingAndSpeed`, `MaskIntensity`, `InvertMask` | `Temperature`, `HueShift`, `HueSpread`, `Saturation`, `LightSmoke` and `DarkSmoke` colours, `SoftAlpha`, `maxAlpha`, `ScatterPower`, `AdditiveAlphaBlend`, `DoNotApplyLighting` |
+| The same, without TXAA (`blackbodyradiation_notxaa`), and a second version (`_v2`) | 783 and 522 | Mostly streaks, flat | The mask, and **distortion**: `Distort`, `TexCoordDtortScale`, `TexCoordDtortSpeed`, `DistortAmount`; `_v2` has two smoke colour pairs and depth and fresnel fades | As above |
+| The generic particle (`particles_generic`) | 3,547 | Flat 1,545, meshes 692, streaks 589 | **Distortion** (`Distortion`, `DistortAmount`, scale and speed), an **alpha mask** (`AlphaMask`, `UseAlphaMask`), and the picture **scrolling** (`TexCoordScale`, `TexCoordSpeed`) | `Color`, `ColorMultiplier`, `ColorPower`, `Desaturate`, `AlphaGlobal`, `AlphaSoft`, a fresnel fade, `UseOneChannel` |
+| Props' metal, on thrown pieces (`metal_base`) | 3,363 | Meshes only | `BaseColor`, `Normal`, `Roughness`, `Metalness`, `Emissive` | Their scales and biases, `EmissiveColor`, `EmissiveEV`: the EDGEmat step below |
+| Lightning (`lightning_plasma`) | 1,380 | Meshes 1,365 | `TemperatureTexture`, and `DisplaceAlongUV`, which bends the bolt | Temperature and its flicker, world noise, where it touches (`ContactPoint`), 43 in all |
+| Heat haze (`simple_refraction`) | 1,247 | Flat 1,074 | `Refraction`, the pattern that bends what is behind it | `RefractionStrength`, its speed and offset, `UseDepth` |
+| Liquids (`transparent_liquid`) | 895 | Flat, streaks | `Normal`, `Distort`, `Mask` | `Albedo`, the scattering colours, `IOR`, `Roughness` |
+| Glass shards (`glass`) | 478 | Meshes only | `Normal`, `Roughness`, `MaskTexture`, `GlassTint` | `TintColor`, `IOR`, the reflections |
+| Blood (`blood_metal_base`) | 522 | Flat, streaks | `NormalAndDensity`, `VelocityMap` (a flow) | The thin and thick colours, flow strength and speed |
+
+The rest are the Blackwall's and the screen's own (`blackwall_onscreen`, `screen_glitch`, `blackwall_dynamic`, `blackwall_horizon_cover`): for screen effects, later.
+
+**What it means for Detail.** Fire alone is more than half of all emitters, and its one other texture is a moving mask. With the generic particle and the heat haze, three materials cover about 29,000 of the 44,804 emitters. So Detail's first slice could show, for a part of these three:
+- **Fire:** the mask (a picture of the game's, one of your own, or from words), how it scrolls, how strong, inverted or not.
+- **The generic particle:** distortion (its pattern, how much, how fast), the alpha mask, the picture scrolling.
+- **Heat haze:** the pattern, how strong, how fast.
+
+Each with its settings in plain words. **Not tried:** what any of these looks like changed in the game, and whether a mask or distortion turned on in an emitter that had none plays. A probe comes first, as for every feature here: one of each, changed, played.
+
 ## 3D effects: pieces that carry a picture (draft, 2026-12-29)
 
 **The owner's idea, 2026-12-29:** a 3D shape whose parts move, with a flat effect drawn on its parts. For example, a low-poly sphere of triangles that explodes: its triangles come apart and spin off in different directions, worked out from the push of the explosion. The sphere and its triangles cannot be seen themselves. They are only places for the picture to sit on. The picture could be unwrapped from the shape, so that it fits the shape and its parts. The shape can come from anywhere, such as a simple shape made in EDGEfab. EDGEfx breaks it into some number of pieces, which then spin off into space, fall to the ground, or move in another way the modder picks.
