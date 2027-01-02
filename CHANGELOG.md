@@ -12,6 +12,15 @@ How to keep it (the Edgemodders convention):
 
 ## 0.1.1 (2027-01-02)
 
+<!-- nexus
+New: Shatter, in Create: a sphere, cube, plane or shape of your own breaks into burning pieces
+New: Parts: build an effect in layers, with parts from the game's effects, lights, and when each starts
+New: Search and Filter on every side bar view, as in every EDGE tool
+New: Connect an Assistant has a row for each AI assistant on your PC; 14 tools for assistants
+New: Effects opened from REDcode's Game Assets or EDGEdb open in EDGEfx
+Fixed: A fire's colour plays as picked (red had played pink, blue cyan)
+-->
+
 **New**
 
 - **Parts** on a copy's page: **Add Part...** adds a part, plain, from one of the game's effects or drawn from your words; **Add Light...** adds a light; **Starts at** sets when each part starts; **Remove** takes one away: https://edgemodders.github.io/EDGEfx/parts.html
