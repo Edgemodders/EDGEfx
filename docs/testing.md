@@ -240,6 +240,8 @@ Then, on the merged code: 128 unit tests; the probe over 626 of the game's effec
 
 **Step 1 passed by EDGEweb's run** on 0.1.1, 2026-12-30, nothing pressed. Rows show for Codex, Gemini CLI, Cursor, Windsurf and OpenCode too, which the owner does not use, because their commands or folders are still on the PC, so the list is right.
 
+**Steps 4 and 6 passed, the owner's run**, 2027-01-02, marked on the Current Tests page: Connect Claude Code; and Connect Claude Desktop, which lists effects from EDGEfx's tools and still says connected after it quit. **So Connect an Assistant is passed** for the assistants the owner uses: steps 1, 4 and 6. Steps 2, 3, 5, 7 and 8 were skipped, not tried.
+
 ## 3D effects, the probe
 
 **The question:** can EDGEfx break a shape into pieces that carry a flat effect and fly apart ([design](design.md#3d-effects-pieces-that-carry-a-picture-draft-2026-12-29))? **Build:** the probe, 2026-12-29, `tools/build-shatter.mjs` in the probe's folder (never in a repo). It made four effects in the Desk folder **Shatter probe**, from the game's paper scrap (`lib_explosion_grenade_trash_01`, `paper-2`; drawn by the fire material at `Temperature 0`, so it does not glow): a 20-face sphere with a radius of 0.5 m, 1 m above the spot, each triangle a mesh of its own drawn by an emitter with one particle, with the game's medium gas fire sheet over its life. **By script:** each effect read back the same, and all 140 packed copies are the same as their readable side; 120 meshes packed with no warnings. **Waits on:** EDGEdeck's next deploy of `edgefx-shatter-probe-meshes`, which holds the meshes, since Try in Game carries only pictures.
